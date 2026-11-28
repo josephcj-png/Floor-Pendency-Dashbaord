@@ -306,7 +306,7 @@ footer{font-size:12px;color:var(--muted);padding-block:0 32px}
 .picker2 label.pp small{display:block;color:var(--muted);font-size:11.5px}
 .picker2 input[type=search],.picker2 textarea{font:13px var(--font-ui);border:1px solid var(--line-strong);border-radius:8px;padding:7px 10px;width:100%;box-sizing:border-box;background:var(--panel);color:var(--ink)}
 .hright{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
-.brandlogo{height:30px;width:auto;display:block}
+.brandlogo{height:30px;width:auto;display:block;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.brandword{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:default}
 .brandword{font-family:var(--font-display);font-weight:700;letter-spacing:.14em;color:var(--teal-deep);font-size:16px}
 @media (max-width:760px){.hright{align-items:flex-start}}
 .pvbody{display:grid;grid-template-columns:minmax(0,1fr) 340px;position:relative}
@@ -3042,7 +3042,7 @@ setTimeout(()=>{
 
 </script>
 <script>
-// Hidden mini game: "Floor Sweep". Type "play" anywhere (outside a text box) to open it.
+// Hidden mini game: "Floor Sweep". Type "play" anywhere (outside a text box), or tap the Shadowfax logo 5 times on a phone.
 // Scan parcels before they slip away, grab the HOV ones, leave the fake shipments alone. 45 seconds.
 window.FloorSweep=(function(){
 const GAME_S=45,ROWS=3,COLS=4;
@@ -3117,7 +3117,7 @@ function intro(){body().innerHTML=`<h2>Floor <span>Sweep</span></h2><div class="
     <div>${ART.fake}<span><b>Fake shipments</b>: handwritten barcode. Don't scan · −25</span></div>
     <div>${ART.clock}<span><b>Stopwatch</b> · 3 extra seconds</span></div>
   </div><div class="fs-note" style="margin:-4px 0 12px">Scan in a row to build a combo: ×2 at 5, ×3 at 12. A miss or a fake resets it.</div>
-  <button class="fs-btn" type="button">Start shift</button><div class="fs-note">Your best: <b style="color:#fff">${deps.fmt(best())}</b> · press Enter to start, Esc to leave</div>
+  <button class="fs-btn" type="button">Start shift</button><div class="fs-note">Your best: <b style="color:#fff">${deps.fmt(best())}</b> · ${matchMedia('(pointer:coarse)').matches?'tap × to leave':'press Enter to start, Esc to leave'}</div>
   <div class="fs-lb"></div></div>`;
   body().querySelector('.fs-btn').onclick=start;loadBoard(body().querySelector('.fs-lb'))}
 
@@ -3203,6 +3203,9 @@ document.addEventListener('keydown',e=>{if(typing(e)||e.ctrlKey||e.metaKey||e.al
   if(buf.endsWith('play')){buf='';if(window.FloorSweep)window.FloorSweep.open({API,esc,fmt,confetti:X.confetti});return}
   // Konami code
   KON=e.key===KSEQ[KI]?KI+1:(e.key===KSEQ[0]?1:0);KI=KON;if(KI===KSEQ.length){KI=0;ride()}});
+// ---- phones: tap the Shadowfax logo 5 times quickly to open Floor Sweep (no keyboard needed)
+let taps=[];document.addEventListener('pointerup',e=>{const t=e.target&&e.target.closest&&e.target.closest('.brandlogo,.brandword');if(!t)return;
+  const now=Date.now();taps=taps.filter(x=>now-x<2500);taps.push(now);if(taps.length>=5){taps=[];if(window.FloorSweep)window.FloorSweep.open({API,esc,fmt,confetti:X.confetti})}});
 const KSEQ=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];let KI=0,KON=0;
 function ride(){if(calm){toast('📦 Delivered!');return}if(document.querySelector('.bike'))return;
   const d=document.createElement('div');d.className='bike';d.setAttribute('aria-hidden','true');
