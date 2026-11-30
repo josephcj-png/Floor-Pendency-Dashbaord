@@ -615,7 +615,7 @@ html[data-theme="dark"] .theme-tog .ic .moon{opacity:0;transform:rotate(90deg) s
 </div></header>
 
 <div id="view-forward">
-  <div class="filters wrap"><div class="vbar"><div class="inner"><span class="vtitle">Forward pendency</span><span class="vsub" id="vsub"></span><span class="spacer"></span><button class="btn ghost fpbtn" id="fpbtn" type="button" aria-haspopup="dialog" title="Choose what each table shows under current location, like Excel’s PivotTable Fields"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 2.5h12v11H2zM2 6h12M6 6v7.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>Field list</button><button class="btn ghost dlbase" id="dlbase" type="button" title="The whole uploaded forward base file, every row and column">Download base file (CSV)</button></div></div><div class="inner" id="filterbar">
+  <div class="filters wrap"><div class="vbar"><div class="inner"><span class="vtitle">Forward pendency</span><span class="vsub" id="vsub"></span><span class="spacer"></span><button class="btn ghost fpbtn" id="fpbtn" type="button" aria-haspopup="dialog" title="Choose what each table shows under current location, like Excel’s PivotTable Fields"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 2.5h12v11H2zM2 6h12M6 6v7.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>Field list</button><button class="btn ghost awbbtn" id="awbbtn" type="button" title="Find one or many AWBs: which table, DC and ageing day each is in, plus every base column"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.4 10.4L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="t">Search AWBs</span></button><button class="btn ghost dlbase" id="dlbase" type="button" title="The whole uploaded forward base file, every row and column">Download base file (CSV)</button></div></div><div class="inner" id="filterbar">
     <span class="flabel">Filters</span>
     <span class="chip scope" id="scopeChip" hidden></span>
     <div class="ms" data-dim="pivot"></div>
@@ -656,7 +656,7 @@ html[data-theme="dark"] .theme-tog .ic .moon{opacity:0;transform:rotate(90deg) s
 </div>
 
 <div id="view-reverse" hidden>
-  <div class="filters wrap"><div class="vbar"><div class="inner"><span class="vtitle">Reverse pendency</span><span class="vsub" id="rvsub"></span><span class="spacer"></span><button class="btn ghost fpbtn" id="rfpbtn" type="button" aria-haspopup="dialog" title="Choose what each table shows under current location, like Excel’s PivotTable Fields"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 2.5h12v11H2zM2 6h12M6 6v7.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>Field list</button><button class="btn ghost dlbase" id="rdlbase" type="button" title="The whole uploaded reverse base file, every row and column">Download base file (CSV)</button></div></div><div class="inner">
+  <div class="filters wrap"><div class="vbar"><div class="inner"><span class="vtitle">Reverse pendency</span><span class="vsub" id="rvsub"></span><span class="spacer"></span><button class="btn ghost fpbtn" id="rfpbtn" type="button" aria-haspopup="dialog" title="Choose what each table shows under current location, like Excel’s PivotTable Fields"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 2.5h12v11H2zM2 6h12M6 6v7.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>Field list</button><button class="btn ghost awbbtn" id="rawbbtn" type="button" title="Find one or many AWBs: which table, DC and ageing day each is in, plus every base column"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.4 10.4L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="t">Search AWBs</span></button><button class="btn ghost dlbase" id="rdlbase" type="button" title="The whole uploaded reverse base file, every row and column">Download base file (CSV)</button></div></div><div class="inner">
     <span class="flabel">Filters</span>
     <span class="chip scope" id="rscopeChip" hidden></span>
     <div class="ms" data-dim="pivot"></div>
@@ -966,6 +966,7 @@ function changed(dim){
 }
 document.addEventListener('click',()=>{if(openDim){openDim=null;drawButtons()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&openDim){const d=openDim;openDim=null;drawButtons();$id('ms-'+d)?.focus()}});
+$id('awbbtn')&&($id('awbbtn').onclick=()=>window.SFX&&window.SFX.awbSearch&&window.SFX.awbSearch(SIDE));
 $id('dlbase')&&($id('dlbase').onclick=e=>window.APP&&window.APP.downloadBase&&window.APP.downloadBase(SIDE,e.currentTarget));
 $id('show21')&&($id('show21').onchange=e=>{SHOW21=e.target.checked;drawButtons();render()});
 $id('reset').onclick=()=>{for(const k in S)S[k].clear();save();drawButtons();render()};
@@ -1441,6 +1442,15 @@ const API_={dims,D,
   locRegion:(()=>{const m={};regLocs.forEach((s,ri)=>s.forEach(l=>{m[dims.loc[l]]=dims.region[ri]}));return m})(),
   shown:()=>{fitFilters();if(INS_DIRTY)renderInsights()},
   closeFields:()=>{if(FP.open){FP.open=false;drawPane()}},
+  // AWB search: light up a DC row and its ageing cell(s) in the pivot's count table; returns what it could show
+  showAwbs(pivot,loc,ages){const root=$id('pivots');const pi=dims.pivot.indexOf(pivot),li=dims.loc.indexOf(loc);if(!root||pi<0)return 'missing';
+    const tbs=[...root.querySelectorAll('table.pt[data-pv="'+pi+'"]')];const tb=tbs.find(t=>isCnt(t.dataset.kind))||tbs[0];if(!tb)return 'notable';
+    root.querySelectorAll('.awb-hit').forEach(e=>e.classList.remove('awb-hit'));root.querySelectorAll('.awb-row').forEach(e=>e.classList.remove('awb-row'));
+    const tr=li<0?null:tb.querySelector('tr[data-rl="'+li+'"]');if(!tr){tb.closest('.tblbox').scrollIntoView({block:'start',behavior:'smooth'});return 'filtered'}
+    tr.classList.add('awb-row');let first=null;(ages||[]).forEach(a=>{const k=typeof a==='number'?ageKey(a):String(a);const td=tr.querySelector('td[data-l="'+li+'"][data-k="'+k+'"]');if(td){td.classList.add('awb-hit');first=first||td}});
+    (first||tr.firstElementChild).scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+    clearTimeout(window.__awbHT);window.__awbHT=setTimeout(()=>{document.querySelectorAll('.awb-hit').forEach(e=>e.classList.remove('awb-hit'));document.querySelectorAll('.awb-row').forEach(e=>e.classList.remove('awb-row'))},9000);
+    return first?'cell':'row'},
   refreshInsights:()=>{renderInsights();if(PRIMARY&&window.SFX.rev)window.SFX.rev.refreshInsights()}};
 function confetti(x,y,n){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const box=document.createElement('div');box.className='confetti';box.style.left=x+'px';box.style.top=y+'px';
   const cols=['#13896B','#D4A017','#2a78d6','#eb6834','#e87ba4','#1baf7a'];for(let k=0;k<(n||36);k++){const s=document.createElement('i');const a=Math.random()*Math.PI*2,r=60+Math.random()*120;
@@ -2191,6 +2201,150 @@ function loadAwbData(side){if(LOCD[side])return Promise.resolve(LOCD[side]);if(L
     for(let i=0;i<C.awb.length;i++){const k=C.p[i]*100000+C.l[i];let a=ix.get(k);if(!a){a=[];ix.set(k,a)}a.push(i)}
     LOCD[side]={A,ix,tmap:r.tmap||{},prod:r.prod||null,baseAt:r.baseAt||''};CELLC.clear();return LOCD[side]}).catch(()=>{LOADD[side]=null;return null});return LOADD[side]}
 X.loadAwbData=loadAwbData;
+// ---------- AWB search: paste one or many AWBs, see which table, DC and ageing day each sits in (forward and reverse) ----------
+const AS={q:'',res:null,raw:null,busy:false};
+const PLB={'At Dock':'At Dock','RECEIVED_AT_DC':'Received at DC','Picked_From_Client':'Picked from Client','BRSNR':'BRSNR'};
+const PORD={'At Dock':0,'RECEIVED_AT_DC':1,'Picked_From_Client':2,'BRSNR':3};
+const akey=a=>a>20?'21+':String(a);
+const awbTokens=s=>[...new Set(String(s||'').split(/[\s,;|]+/).map(x=>x.replace(/^['"`]+|['"`]+$/g,'').trim().toUpperCase()).filter(x=>x.length>=4))].slice(0,5000);
+(function(){const st=document.createElement('style');st.textContent=`
+.awbbtn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+#awbModal .modal{width:min(1180px,100%)}
+.as-form textarea{width:100%;box-sizing:border-box;min-height:62px;max-height:220px;font:13px/1.45 var(--font-mono,ui-monospace,monospace);border:1px solid var(--line-strong);border-radius:10px;padding:9px 11px;background:var(--bg);color:var(--ink);resize:vertical}
+.as-form textarea:focus{outline:2px solid var(--teal);outline-offset:1px}
+.as-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0 2px;flex-wrap:wrap}
+.as-card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--panel)}
+.as-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.as-top .aw{font:700 16px var(--font-mono,ui-monospace,monospace);margin-right:4px;color:var(--ink)}
+.as-chip{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;background:var(--teal-soft);color:var(--teal-deep);white-space:nowrap}
+.as-chip.hov{background:#F3EC9C;color:#4E4300}.as-chip.warn{background:var(--bad-soft);color:var(--bad)}.as-chip.rev{background:#E6E0FA;color:#4B3A9A}
+[data-theme=dark] .as-chip.hov{background:rgba(0,229,255,.16);color:#7FF3FF}[data-theme=dark] .as-chip.rev{background:rgba(190,120,255,.18);color:#D9B8FF}
+.as-kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px 16px;margin:6px 0 10px}
+.as-kv span{display:block;font-size:11px;color:var(--muted)}.as-kv b{font-weight:600;font-size:13px;word-break:break-word}
+.as-act{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.as-miss{display:flex;flex-wrap:wrap;gap:6px;max-height:130px;overflow:auto;margin:6px 0 8px}
+.as-miss code{font:12px var(--font-mono,ui-monospace,monospace);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:2px 7px}
+.as-note{font-size:12.5px;color:var(--muted);margin:4px 0 8px;line-height:1.45}
+#awbModal table.hp td,#awbModal table.hp th{white-space:nowrap}#awbModal table.hp td.wrap{white-space:normal;min-width:160px}
+.as-lnk{appearance:none;border:0;background:none;padding:0;color:var(--teal-deep);font:inherit;text-decoration:underline;cursor:pointer}
+.pt td.awb-hit{outline:3px solid #eb6834;outline-offset:-3px;animation:awbPulse .9s ease-in-out 4}
+.pt tr.awb-row>td:first-child{box-shadow:inset 4px 0 0 #eb6834;font-weight:700}
+@keyframes awbPulse{50%{outline-color:transparent}}
+@media (max-width:640px){.awbbtn .t{display:none}#awbModal .kstrip{grid-template-columns:repeat(3,1fr);gap:6px}#awbModal .kt{padding:6px 8px}#awbModal .kt b{font-size:17px}#awbModal .kt small{display:none}#awbModal .kt span{font-size:10px}.as-form textarea{min-height:52px}.as-kv{grid-template-columns:1fr 1fr;gap:6px 12px}}`;document.head.appendChild(st)})();
+function awbHit(L,side,i){const A=L.A,C=A.cols,D=A.dims;const nm=k=>(D[k]&&C[k]&&C[k][i]>=0)?(D[k][C[k][i]]||''):'';
+  const awb=C.awb[i],pivot=D.pivot[C.p[i]],loc=D.loc[C.l[i]],hov=!!C.hov[i];
+  let pdc=nm('pdc'),pcat=nm('pcat'),psub=nm('psub');if(L.prod&&hov&&!pdc&&!pcat){const m=L.prod[awb];if(m){pdc=m[0]||'';pcat=m[1]||'';psub=m[2]||''}}
+  const hrm=nm('hrm');
+  return {awb,side,pivot,loc,region:(X.locRegion||{})[loc]||'',age:C.a[i],hold:side==='rev'?'':(D.hold[C.h[i]]||''),hov,pv:C.pv[i]||0,vol:!!(C.vol&&C.vol[i]),
+    mc:C.mc[i]||'',md:(D.md&&D.md[C.md[i]])||'',cl:nm('cl'),se:nm('se'),esl:nm('esl'),esd:nm('esd'),dh:nm('dh'),ph:nm('ph'),bin:nm('bin'),bn:nm('bn'),msg:nm('msg'),au:nm('au'),mo:nm('mo'),srca:nm('srca'),
+    hrm:hrm==='(no remark)'?'':hrm,pdc,pcat,psub,task:(L.tmap||{})[awb]||null}}
+async function awbFind(list){
+  const [F,R]=await Promise.all([loadAwbData('fwd').catch(()=>null),loadAwbData('rev').catch(()=>null)]);
+  const ixU=L=>{if(!L||!L.A||!L.A.cols||!L.A.cols.awb)return null;if(!L.awbIxU){const m=new Map();L.A.cols.awb.forEach((a,i)=>{const k=String(a).trim().toUpperCase();if(!m.has(k))m.set(k,i)});L.awbIxU=m}return L.awbIxU};
+  const hits=[],miss=[];const sides=[['fwd',F],['rev',R]];
+  list.forEach(a=>{let any=false;sides.forEach(([s,L])=>{const ix=ixU(L);const i=ix&&ix.get(a);if(i!=null){hits.push(awbHit(L,s,i));any=true}});if(!any)miss.push(a)});
+  hits.sort((a,b)=>(a.side>b.side?1:a.side<b.side?-1:0)||(PORD[a.pivot]-PORD[b.pivot])||a.loc.localeCompare(b.loc)||b.age-a.age);
+  return {list,hits,miss,noF:!(F&&F.A),noR:!(R&&R.A)};
+}
+const sideLbl=s=>s==='rev'?'Reverse':'Forward';
+const tblLbl=h=>PLB[h.pivot]||h.pivot;
+const cellFor=g=>{const ages=[...new Set(g.ages.map(akey))].sort((a,b)=>(a==='21+'?99:+a)-(b==='21+'?99:+b));
+  return {side:g.side,shown:'',pivot:g.pivot,pivotLabel:(g.side==='rev'?'Reverse · ':'')+(PLB[g.pivot]||g.pivot),loc:g.loc,ages,ageLabel:ages.length>1?(ages.length>4?'Days '+ages[0]+' to '+ages[ages.length-1]:'Days '+ages.join(', ')):'Day '+ages[0],hold:[],hovOnly:false,volOnly:false,valueMode:false,count:'',sub:{},f:{}}};
+// jump to the forward / reverse view and light up the DC row and the ageing cell(s)
+function awbShow(g){const v=g.side==='rev'?'reverse':'forward';const bg=document.getElementById('awbModal');if(bg)bg.remove();
+  if(location.hash.slice(1)!==v)location.hash=v;else if(window.__setTab)window.__setTab(v);
+  setTimeout(()=>{const M=g.side==='rev'?X.rev:X;const r=M&&M.showAwbs?M.showAwbs(g.pivot,g.loc,g.ages):'missing';
+    if(r==='filtered')toast(`${g.loc} isn't showing in the ${PLB[g.pivot]||g.pivot} table right now. A filter (or the HOV / volumetric toggle) is hiding it.`);
+    else if(r==='notable'||r==='missing')toast(`The ${PLB[g.pivot]||g.pivot} table isn't on screen. Clear the filters and try again.`);
+    else if(r==='row')toast(`${g.loc} is highlighted. Its ageing day is hidden by a filter or the table layout.`)},160)}
+function awbDetails(g){if(X.onCell)X.onCell(cellFor(g))}
+const groupsOf=hits=>{const m=new Map();hits.forEach(h=>{const k=h.side+'|'+h.pivot+'|'+h.loc;let g=m.get(k);if(!g){g={side:h.side,pivot:h.pivot,loc:h.loc,region:h.region,ages:[],n:0,hov:0,pv:0,tasks:0};m.set(k,g)}g.ages.push(h.age);g.n++;if(h.hov)g.hov++;g.pv+=h.pv;if(h.task)g.tasks++});
+  return [...m.values()].sort((a,b)=>(a.side>b.side?1:a.side<b.side?-1:0)||(PORD[a.pivot]-PORD[b.pivot])||b.n-a.n)};
+const taskCell=id=>{if(!id)return '<span class="note">Not assigned</span>';const t=RT.tasks.get(id);if(!t)return '<span class="note">In a task</span>';return `<button class="as-lnk" type="button" data-astask="${esc(id)}" title="${esc(t.title||'')}">${esc(t.status||'Open')}</button> <span class="note">${esc((owners(t)||[]).map(pname).join(', '))}</span>`};
+const AS_COLS=[['cl','Client'],['se','Seller'],['mc','Manifest code'],['md','Manifest destination'],['mo','Manifest origin'],['esl','Error scan location'],['esd','Error scan remarks',1],['dh','Delivery hub'],['ph','Pickup hub'],['bin','Bin level'],['bn','Bin name'],['msg','Message',1],['au','Action user'],['srca','Shipment RCA'],['pdc','Product',1],['pcat','Category'],['psub','Sub category']];
+const colLbl=(k,l,side)=>k==='se'&&side==='rev'?'Seller code':l;
+function awbCard(h,i){const kv=(l,v)=>v?`<div><span>${esc(l)}</span><b>${esc(v)}</b></div>`:'';
+  return `<div class="as-card"><div class="as-top"><span class="aw">${esc(h.awb)}</span><span class="as-chip${h.side==='rev'?' rev':''}">${sideLbl(h.side)} · ${esc(tblLbl(h))}</span><span class="as-chip">${esc(h.loc)}${h.region?' · '+esc(h.region):''}</span><span class="as-chip">Day ${h.age}</span>${h.hov?`<span class="as-chip hov">HOV · ${rs(h.pv)}</span>`:''}${h.hold&&/hold/i.test(h.hold)&&!/not/i.test(h.hold)?`<span class="as-chip warn">${esc(h.hold)}</span>`:''}${h.vol?'<span class="as-chip">Volumetric</span>':''}</div>
+   <div class="as-kv">${h.hov?'':kv('Product value',h.pv?rs(h.pv):'')}${AS_COLS.map(([k,l])=>kv(colLbl(k,l,h.side),h[k])).join('')}${h.side==='rev'?'':kv('Hold flag',h.hold)}<div><span>Task</span><b>${taskCell(h.task)}</b></div></div>
+   ${h.hov?`<table class="hp" style="margin:0 0 10px"><thead><tr><th>Images</th><th>HOV remark (HOV Working sheet)</th></tr></thead><tbody><tr><td class="imgc" data-img="${esc(h.awb)}"><span class="note">…</span></td><td class="rmc wrap" data-rm="${esc(h.awb)}">${esc(h.hrm)}</td></tr></tbody></table>`:''}
+   <div class="as-act"><button class="btn" type="button" data-asshow="h${i}">Show in table</button><button class="btn ghost" type="button" data-asdet="h${i}">${esc(h.loc)} · Day ${esc(akey(h.age))} details</button></div></div>`}
+function awbRender(){const bg=document.getElementById('awbModal');if(!bg)return;const out=bg.querySelector('#asOut');const R=AS.res;if(!R){out.innerHTML='';return}
+  const H=R.hits,G=groupsOf(H),found=new Set(H.map(h=>h.awb));
+  const nF=H.filter(h=>h.side==='fwd').length,nR=H.length-nF,hov=H.filter(h=>h.hov),inT=H.filter(h=>h.task).length;
+  const k=(l,v,s,cls)=>`<div class="kt ${cls||''}"><span>${l}</span><b>${v}</b>${s?`<small>${s}</small>`:''}</div>`;
+  let html=`<div class="kstrip">${k('Searched',fmt(R.list.length))}${k('In the tables',fmt(found.size),[nF?fmt(nF)+' forward':'',nR?fmt(nR)+' reverse':''].filter(Boolean).join(' · '),found.size?'ok':'')}${k('HOV',fmt(hov.length),hov.length?rs(hov.reduce((s,h)=>s+h.pv,0)):'')}${k('Shipment value',rs(H.reduce((s,h)=>s+h.pv,0)))}${k('In assigned tasks',fmt(inT),H.length?Math.round(inT*100/H.length)+'%':'')}${k('Not in the tables',fmt(R.miss.length),'',R.miss.length?'warn':'')}</div>`;
+  if(R.noF||R.noR)html+=`<div class="as-note">${R.noF&&R.noR?'No base file is loaded yet, so there is nothing to search.':`Only the ${R.noF?'reverse':'forward'} base was searched: the ${R.noF?'forward':'reverse'} AWB details aren't loaded.`}</div>`;
+  if(H.length&&H.length<=3)html+=H.map(awbCard).join('');
+  else if(H.length){
+    html+=`<h4>Where they are (${fmt(G.length)} table${G.length>1?' rows':' row'})</h4><div class="scroll" style="max-height:260px"><table class="hp"><thead><tr><th>Side</th><th>Table</th><th>Current location</th><th>Region</th><th>Ageing</th><th style="text-align:center">AWBs</th><th style="text-align:center">HOV</th><th style="text-align:center">Value (₹)</th><th style="text-align:center">In tasks</th><th></th></tr></thead><tbody>${G.map((g,i)=>{const a=[...new Set(g.ages)].sort((x,y)=>x-y);return `<tr><td>${sideLbl(g.side)}</td><td>${esc(PLB[g.pivot]||g.pivot)}</td><td>${esc(g.loc)}</td><td>${esc(g.region)}</td><td>${a.length>1?'Day '+a[0]+'–'+a[a.length-1]:'Day '+a[0]}</td><td class="n">${fmt(g.n)}</td><td class="n">${g.hov?fmt(g.hov):'<span class="note">–</span>'}</td><td class="n">${fmt(g.pv)}</td><td class="n">${g.tasks?fmt(g.tasks):'<span class="note">–</span>'}</td><td><button class="mini" type="button" data-asshow="g${i}">Show in table</button> <button class="mini" type="button" data-asdet="g${i}">Details</button></td></tr>`}).join('')}</tbody></table></div>`;
+    const cols=AS_COLS.filter(([c])=>H.some(h=>h[c])),IMG=hov.length,HOLD=H.some(h=>h.hold);
+    html+=`<h4 style="display:flex;justify-content:space-between;align-items:center;gap:8px">AWB details (${fmt(H.length)}) <button class="mini" type="button" id="asCsv">Download CSV</button></h4><div class="scroll" style="max-height:380px"><table class="hp" id="asTbl"><thead><tr><th>AWB</th><th>Side</th><th>Table</th><th>Current location</th><th>Region</th><th style="text-align:center">Ageing</th><th style="text-align:center">Value (₹)</th><th>HOV</th>${HOLD?'<th>Hold</th>':''}<th>Volumetric</th>${cols.map(([c,l])=>`<th>${esc(c==='se'&&nR&&!nF?'Seller code':l)}</th>`).join('')}${IMG?'<th>Images</th><th>HOV remark</th>':''}<th>Task</th><th></th></tr></thead><tbody>${H.map((h,i)=>`<tr><td>${esc(h.awb)}</td><td>${sideLbl(h.side)}</td><td>${esc(tblLbl(h))}</td><td>${esc(h.loc)}</td><td>${esc(h.region)}</td><td class="n">${h.age}</td><td class="n">${fmt(h.pv)}</td><td>${h.hov?'HOV':''}</td>${HOLD?`<td>${esc(h.hold)}</td>`:''}<td>${h.vol?'Yes':''}</td>${cols.map(([c,,w])=>`<td${w?' class="wrap"':''}>${esc(h[c])}</td>`).join('')}${IMG?(h.hov?`<td class="imgc" data-img="${esc(h.awb)}"><span class="note">…</span></td><td class="rmc wrap" data-rm="${esc(h.awb)}">${esc(h.hrm)}</td>`:'<td></td><td></td>'):''}<td>${taskCell(h.task)}</td><td><button class="mini" type="button" data-asshow="h${i}" title="Show in table">Show</button></td></tr>`).join('')}</tbody></table></div>`}
+  if(R.miss.length){const seeAll=RT.admin||RT.viewer;
+    html+=`<h4 style="display:flex;justify-content:space-between;align-items:center;gap:8px">Not in the tables (${fmt(R.miss.length)}) <button class="mini" type="button" id="asCopyMiss">Copy list</button></h4>
+    <div class="as-miss">${R.miss.slice(0,400).map(a=>`<code>${esc(a)}</code>`).join('')}${R.miss.length>400?`<span class="note">+${fmt(R.miss.length-400)} more</span>`:''}</div>
+    <div class="as-note">These AWBs aren't in any table of the latest base files. They may be closed, below a table's ageing window (for example At Dock under 5 days), excluded (Ecom Data #N/A)${seeAll?'':', at a DC outside your access'}, or not in the base at all. Check the full base files below to see which.</div>`}
+  if(H.length||R.miss.length)html+=`<div class="as-act" style="margin-top:10px"><button class="btn ghost" type="button" id="asRaw">${R.miss.length?'Check the full base files':'Show every base column'}</button><span class="note" id="asRawSt"></span></div><div id="asRawOut"></div>`;
+  out.innerHTML=html;
+  const pick=s=>s[0]==='g'?G[+s.slice(1)]:(h=>h&&{side:h.side,pivot:h.pivot,loc:h.loc,ages:[h.age]})(H[+s.slice(1)]);
+  out.querySelectorAll('[data-asshow]').forEach(b=>b.onclick=()=>{const g=pick(b.dataset.asshow);if(g)awbShow(g)});
+  out.querySelectorAll('[data-asdet]').forEach(b=>b.onclick=()=>{const g=pick(b.dataset.asdet);if(g)awbDetails(g)});
+  out.querySelectorAll('[data-astask]').forEach(b=>b.onclick=()=>{const id=b.dataset.astask;if(RT.tasks.has(id)){bg.remove();openTask(id)}});
+  out.querySelector('#asCsv')?.addEventListener('click',()=>X.tableCsv(out.querySelector('#asTbl'),'AWB search '+new Date().toISOString().slice(0,10)));
+  out.querySelector('#asCopyMiss')?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(R.miss.join('\n'));toast('Copied '+fmt(R.miss.length)+' AWBs')}catch(e){toast('Couldn’t copy. Select the list and copy it instead.')}});
+  out.querySelector('#asRaw')?.addEventListener('click',()=>awbRaw());
+  if(hov.length){const hv=[...new Set(hov.map(h=>h.awb))];loadHovImages(out,hv);loadHovRemarks(out,hv)}
+  if(AS.raw)awbRawRender();
+}
+// the full uploaded base files (every column), streamed in this browser; POCs only see rows of their own DCs
+async function awbRaw(){const bg=document.getElementById('awbModal');const R=AS.res;if(!bg||!R||AS.busy)return;
+  const st=bg.querySelector('#asRawSt'),btn=bg.querySelector('#asRaw');if(!window.APP||!window.APP.rawFind){st.textContent='This needs the latest dashboard page. Refresh and try again.';return}
+  AS.busy=true;btn.disabled=true;const want=new Set(R.list);const res={};
+  try{for(const side of ['fwd','rev']){st.textContent=`Reading the ${sideLbl(side).toLowerCase()} base file… 0%`;
+      res[side]=await window.APP.rawFind(side,want,p=>{st.textContent=`Reading the ${sideLbl(side).toLowerCase()} base file… ${Math.round(p*100)}%`})}
+    AS.raw={res,list:R.list};st.textContent='';awbRawRender()}
+  catch(e){st.textContent='Couldn’t read the base files: '+(e.message||e)}
+  finally{AS.busy=false;if(btn&&document.body.contains(btn))btn.disabled=false}}
+function awbRawRender(){const bg=document.getElementById('awbModal');const box=bg&&bg.querySelector('#asRawOut');if(!box||!AS.raw)return;
+  const {res,list}=AS.raw;const seeAll=RT.admin||RT.viewer;const mine=new Set((RT.me&&RT.me.dcs)||[]);
+  const col=(head,names)=>{const lo=head.map(h=>String(h).trim().toLowerCase());for(const n of names){const i=lo.indexOf(n.toLowerCase());if(i>=0)return i}return -1};
+  const per=[];const tables=[];let hidden=0;
+  ['fwd','rev'].forEach(side=>{const x=res[side];if(!x||!x.head)return;const H=x.head;const iL=col(H,['Current_location','Current Location']),iP=col(H,['Pivot','Reason of Loss','Reason_of_Loss']),iA=col(H,side==='rev'?['Ageing','Ageing_from_Bag_Rec']:['Ageing_from_Bag_Rec','Ageing']);
+    const rows=[];x.rows.forEach((r,awb)=>{const loc=iL>=0?String(r[iL]||'').trim():'';if(!seeAll&&loc&&!mine.has(loc)){hidden++;return}rows.push([awb,r]);per.push({awb,side,piv:iP>=0?r[iP]:'',loc,age:iA>=0?r[iA]:''})});
+    if(rows.length)tables.push({side,H,rows,name:x.name})});
+  const inBase=new Set(per.map(p=>p.awb));const nowhere=list.filter(a=>!inBase.has(a));
+  const ageTxt=v=>{const n=parseFloat(v);return isFinite(n)?String(Math.trunc(n)):String(v||'')};
+  let html=`<h4>From the full base files</h4>`;
+  if(!res.fwd&&!res.rev){box.innerHTML=html+'<div class="as-note">The full base files aren’t on the server yet. They are saved with each upload from now on.</div>';return}
+  html+=`<div class="as-note">${fmt(inBase.size)} of ${fmt(list.length)} searched AWBs are in the latest base files${nowhere.length?`; ${fmt(nowhere.length)} ${nowhere.length>1?'aren’t':'isn’t'} in either base (not pending, or a different AWB)`:''}.${hidden?` ${fmt(hidden)} row${hidden>1?'s are':' is'} at DCs outside your access and not shown.`:''}${!res.fwd||!res.rev?` The ${!res.fwd?'forward':'reverse'} full base file isn’t saved on the server yet, so only the ${!res.fwd?'reverse':'forward'} one was checked.`:''}</div>`;
+  if(per.length)html+=`<div class="scroll" style="max-height:220px"><table class="hp"><thead><tr><th>AWB</th><th>Side</th><th>Pivot / reason</th><th>Current location</th><th style="text-align:center">Ageing</th><th>In the dashboard tables?</th></tr></thead><tbody>${per.map(p=>{const inT=AS.res&&AS.res.hits.some(h=>h.awb===p.awb&&h.side===p.side);return `<tr><td>${esc(p.awb)}</td><td>${sideLbl(p.side)}</td><td>${esc(PLB[p.piv]||p.piv)}</td><td>${esc(p.loc)}</td><td class="n">${esc(ageTxt(p.age))}</td><td>${inT?'Yes':'<span class="note">No: outside the table windows or excluded</span>'}</td></tr>`}).join('')}</tbody></table></div>`;
+  if(nowhere.length)html+=`<div class="as-note">Not in either base: ${nowhere.slice(0,60).map(a=>`<code>${esc(a)}</code>`).join(' ')}${nowhere.length>60?' +'+fmt(nowhere.length-60)+' more':''}</div>`;
+  tables.forEach((t,ti)=>{const one=t.rows.length===1;
+    html+=`<h4 style="display:flex;justify-content:space-between;align-items:center;gap:8px">Every column · ${sideLbl(t.side)} base (${fmt(t.rows.length)} AWB${t.rows.length>1?'s':''}) <button class="mini" type="button" data-rawcsv="${ti}">Download CSV</button></h4>`;
+    html+=one?`<div class="scroll" style="max-height:420px"><table class="hp" data-rawt="${ti}"><thead><tr><th>Column</th><th>${esc(t.rows[0][0])}</th></tr></thead><tbody>${t.H.map((h,j)=>`<tr><td>${esc(h)}</td><td class="wrap">${esc(t.rows[0][1][j]||'')}</td></tr>`).join('')}</tbody></table></div>`
+      :`<div class="scroll" style="max-height:420px"><table class="hp" data-rawt="${ti}"><thead><tr>${t.H.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map(([,r])=>`<tr>${t.H.map((h,j)=>`<td>${esc(r[j]||'')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`});
+  box.innerHTML=html;
+  box.querySelectorAll('[data-rawcsv]').forEach(b=>b.onclick=()=>{const t=tables[+b.dataset.rawcsv];X.downloadCsv?X.downloadCsv(`AWB search ${sideLbl(t.side)} base columns`,[t.H,...t.rows.map(([,r])=>t.H.map((h,j)=>r[j]||''))]):X.tableCsv(box.querySelector(`[data-rawt="${b.dataset.rawcsv}"]`),'AWB search base columns')});
+  const st=bg.querySelector('#asRaw');if(st)st.textContent='Check the full base files again'}
+async function awbRun(){const bg=document.getElementById('awbModal');if(!bg)return;const q=bg.querySelector('#asQ');AS.q=q.value;const list=awbTokens(AS.q);
+  const out=bg.querySelector('#asOut');if(!list.length){out.innerHTML='<div class="as-note">Paste at least one AWB number.</div>';return}
+  out.innerHTML='<p class="note">Searching '+fmt(list.length)+' AWB'+(list.length>1?'s':'')+'…</p>';AS.raw=null;
+  try{AS.res=await awbFind(list)}catch(e){out.innerHTML='<p class="note">Couldn’t search: '+esc(dbMsg(e))+'</p>';return}awbRender()}
+X.awbSearch=function(side){let bg=document.getElementById('awbModal');
+  if(!bg){bg=document.createElement('div');bg.id='awbModal';bg.className='modal-bg';document.body.appendChild(bg);bg.addEventListener('click',e=>{if(e.target===bg)bg.remove()})}
+  bg.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Search AWBs"><div class="dh"><div><div class="eyebrow">Forward and reverse · latest base files</div><h2>Search AWBs</h2></div><button class="xbtn" type="button" aria-label="Close" id="asX">×</button></div>
+    <form class="as-form" id="asForm" autocomplete="off"><textarea id="asQ" rows="3" spellcheck="false" placeholder="Paste one or more AWB numbers: one per line, or separated by spaces or commas">${esc(AS.q)}</textarea>
+    <div class="as-row"><span class="note" id="asN"></span><button class="btn" type="submit">Search</button></div></form><div id="asOut"></div></div>`;
+  bg.querySelector('#asX').onclick=()=>bg.remove();
+  const q=bg.querySelector('#asQ'),n=bg.querySelector('#asN');const cnt=()=>{const k=awbTokens(q.value).length;n.textContent=k?fmt(k)+' AWB'+(k>1?'s':'')+(k>=5000?' (first 5,000)':'')+(matchMedia('(pointer:coarse)').matches?'':' · Enter to search, Shift+Enter for a new line'):'Searches both the forward and reverse tables'};cnt();
+  q.oninput=cnt;q.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();awbRun()}};
+  q.addEventListener('paste',()=>setTimeout(()=>{cnt();if(awbTokens(q.value).length)awbRun()},0));
+  bg.querySelector('#asForm').onsubmit=e=>{e.preventDefault();awbRun()};
+  if(AS.res&&awbTokens(AS.q).join()===AS.res.list.join())awbRender();
+  setTimeout(()=>{q.focus();q.select()},30);
+  // warm up the AWB detail for both sides
+  loadAwbData('fwd');loadAwbData('rev')};
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const m=document.getElementById('awbModal');if(!m)return;if(document.getElementById('cellModal')||document.getElementById('imgBox'))return;const dr=document.getElementById('drawer');if(dr&&!dr.hidden)return;m.remove()},true);
+
 const sideOfTask=t=>(t.side==='rev'||String(t.pivot||'').indexOf('Rev ')===0)?'rev':'fwd';
 // fill blank hub / client / seller cells of a task's AWB table from the current base's AWB detail
 async function fillTaskAwbs(el,side){const cells=[...el.querySelectorAll('td[data-tx]')].filter(td=>!td.textContent.trim());if(!cells.length)return;
@@ -3549,6 +3703,19 @@ window.APP.closureFromFile=function(file,onStep){return new Promise((ok,no)=>{
 
 // ---------- download the whole uploaded base file (gzip CSV parts on Drive, unzipped here) ----------
 let RAW={};const DL={};
+// AWB search: stream the stored full base file and keep only the searched AWBs' rows (compressed parts kept for the session)
+const RAWC={};
+window.APP.rawFind=async function(side,want,onPct){const x=RAW[side];if(!x||!x.n)return null;
+  let parts=RAWC[side];
+  if(!parts){const P=[];let done=0;const get=async i=>{const r=await window.API('rawGet',{side,idx:i});const bin=atob(r.b64);const u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);P[i]=u;done++;if(onPct)onPct(done/x.n)};
+    for(let i=0;i<x.n;i+=2)await Promise.all([i,i+1].filter(k=>k<x.n).map(get));parts=RAWC[side]=P}
+  if(onPct)onPct(1);
+  const rd=new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip')).pipeThrough(new TextDecoderStream()).getReader();
+  let head=null,ai=-1;const rows=new Map();
+  const C=csvRows(r=>{if(!head){head=r.map((h,j)=>j===0?String(h).replace(/^\ufeff/,''):h);const lo=head.map(h=>String(h).trim().toLowerCase());ai=['awb_number','awb number','awb','awbno','awb_no'].map(n=>lo.indexOf(n)).find(i=>i>=0);if(ai==null)ai=-1;return}
+    if(ai<0)return;const a=String(r[ai]||'').trim().toUpperCase();if(a&&want.has(a)&&!rows.has(a))rows.set(a,r)});
+  for(;;){const {done,value}=await rd.read();if(done)break;C.push(value)}C.end();
+  return {head:head||[],rows,name:x.name||''}};
 window.APP.downloadBase=async function(side,btn){
   const x=RAW[side];const nm=SIDE_NAME[side];
   if(!x){window.SFX.toast('The full '+nm.toLowerCase()+' base file isn’t on the server yet. It is saved with the next upload.');return}
