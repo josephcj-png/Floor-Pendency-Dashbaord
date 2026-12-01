@@ -1576,9 +1576,12 @@ async function parseBase(getChunks,size,opts){
         COL['_sct']=H.indexOf('scanned_time');COL['_ph']=H.indexOf('Pickup_Hub');COL['_rqt']=H.indexOf('rto_queued_time')}
       else{const miss=[];for(const k in REV_MAP){const c=REV_MAP[k];if(c==='=')COL[k]=k;else{COL[k]=H.indexOf(c);if(COL[k]<0)miss.push(c)}}
         for(const k in REV_LAST){COL[k]=H.lastIndexOf(REV_LAST[k]);if(COL[k]<0)miss.push(REV_LAST[k])}
-        const must=['Ageing','Reason of Loss','Awb_number','Current_location','Shipment RCA','PV','product_value'];const bad=miss.filter(m=>must.includes(m));
+        const must=['Ageing','Reason of Loss','Awb_number','Current_location','PV','product_value'];/* Shipment RCA is optional: without it the RCA view stays blank */const bad=miss.filter(m=>must.includes(m));
         if(bad.length)throw new Error('Missing columns in the reverse base sheet: '+bad.join(', '));
         Object.keys(COL).forEach(k=>{if(COL[k]===-1)COL[k]=-1})}
+      {const lo=H.map(h=>String(h).trim().toLowerCase());const hix=ns=>{for(const n of ns){const i=lo.indexOf(n.toLowerCase());if(i>=0)return i}return -1};
+       COL['_mrm']=hix(['Manifest Remark','Manifest Remarks','Manifest_Remark','Manifest_Remarks','Manifest RCA','Manifest_RCA']);
+       COL['_gar']=hix(['Moved to GA Remarks','Moved to GA Remark','Moved_to_GA_Remarks','MOVED TO GA','Moved_to_GA','GA Remarks','GA Remark'])}
       want=new Set(Object.values(COL).filter(v=>typeof v==='number'&&v>=0));
       if(raw)raw.line(H.map(csvCell));return}
     if(raw){const cells=new Array(NC);for(let c=0;c<NC;c++)cells[c]=csvCell(all[c]);raw.line(cells)}
@@ -1597,6 +1600,7 @@ async function parseBase(getChunks,size,opts){
   prog('Building views',1);
   const out=build(rows,COL,planRows,Object.assign({},opts,{side}));
   out.side=side;out.data.side=side;out.suggestions.side=side;if(out.awbs)out.awbs.side=side;
+  if(side==='rev'&&!(COL['srca']>=0))out.data.noRca=true;
   if(raw){out.raw=raw.done();out.rawName=(base.name||'base')+(opts.asOf?' '+opts.asOf:'')+'.csv'}
   return out;
 }
@@ -1789,8 +1793,8 @@ function build(rows,COL,planRows,opts){
     if(isNaN(d))return 'No scan';if(D0==null)return 'Earlier';const k=D0-d;return k<=0?'Today':k===1?'Yesterday':'Earlier'};
   const xval=(r,k)=>k==='pdesc'?s(g(r,'Product Description')).replace(/\s+/g,' ').slice(0,50).trim():k==='mcat'?catOf(s(g(r,REV?'_mcat':'Product Category'))):k==='scat'?(REV?s(g(r,'_scat')):''):k==='rqa'?(REV?'':rqaOf(r)):k==='hrm'?rmOf(r):k==='dh'?s(g(r,'Delivery_hub')):k==='ph'?s(g(r,'_ph')):k==='mor'?s(g(r,'Manifest_origin')):k==='sct'?sctOf(r):k==='et'?etOf(s(g(r,'Error Type'))):k==='liq'?(REV?(s(g(r,'liq'))||'No'):liqOf(s(g(r,'Product Description')),s(g(r,'Product Category')))):s(g(r,k));
   const xon=k=>k==='et'||k==='liq'||k==='sct'||k==='dh'||k==='ph'||k==='mor'||k==='hrm'||k==='pdesc'||k==='mcat'||k==='rqa'||REV;
-  const A={awb:[],p:[],l:[],a:[],h:[],md:[],mc:[],pv:[],hov:[],vol:[],rq:[],mp:[],cl:[],se:[],esd:[],esl:[],bin:[],msg:[],ln:[],bn:[],au:[],mo:[],pdc:[],pcat:[],psub:[]};XTRA.forEach(k=>A[k]=[]);
-  const AD={cl:new Map(),se:new Map(),esd:new Map(),esl:new Map(),bin:new Map(),msg:new Map(),ln:new Map(),bn:new Map(),au:new Map(),mo:new Map(),pdc:new Map(),pcat:new Map(),psub:new Map()};XTRA.forEach(k=>AD[k]=new Map());
+  const A={awb:[],p:[],l:[],a:[],h:[],md:[],mc:[],pv:[],hov:[],vol:[],rq:[],mp:[],cl:[],se:[],esd:[],esl:[],bin:[],msg:[],ln:[],bn:[],au:[],mo:[],pdc:[],pcat:[],psub:[],mrm:[],gar:[],est:[]};XTRA.forEach(k=>A[k]=[]);
+  const AD={cl:new Map(),se:new Map(),esd:new Map(),esl:new Map(),bin:new Map(),msg:new Map(),ln:new Map(),bn:new Map(),au:new Map(),mo:new Map(),pdc:new Map(),pcat:new Map(),psub:new Map(),mrm:new Map(),gar:new Map()};XTRA.forEach(k=>AD[k]=new Map());
   const ai2=(k,v)=>{const m=AD[k];if(!m.has(v))m.set(v,m.size);return m.get(v)};
   for(const r of base){const piv=s(g(r,'Pivot'));const w=WIN[piv];if(!w)continue;const a=g(r,'Ageing_from_Bag_Rec');if(typeof a!=='number')continue;const ai=Math.trunc(a);if(ai<w[0]||ai>w[1])continue;
     A.awb.push(s(g(r,'Awb_number')));A.p.push(pIdx.indexOf(piv));A.l.push(lIdx.indexOf(s(g(r,'Current_location'))));A.a.push(ai);A.h.push(hIdx.indexOf(s(g(r,'Hold_Flag'))));
@@ -1800,6 +1804,8 @@ function build(rows,COL,planRows,opts){
     A.se.push(!REV?ai2('se',s(g(r,'seller_name'))):(COL['_sclc']>=0?ai2('se',s(g(r,'_sclc'))):-1));A.esd.push(ai2('esd',s(g(r,'Error Scan Details'))));A.esl.push(ai2('esl',s(g(r,'Error Scan Location'))));
     A.bin.push(rdcR?ai2('bin',s(g(r,'bin_level'))):-1);A.msg.push(rdcR?ai2('msg',s(g(r,'message'))):-1);A.ln.push(rdcR?ai2('ln',s(g(r,'layout_name'))):-1);A.bn.push(rdcR?ai2('bn',s(g(r,'bin_name'))):-1);A.au.push(rdcR?ai2('au',s(g(r,'action_user'))):-1);
     A.mo.push(piv==='BRSNR'?ai2('mo',s(g(r,'Manifest_origin'))):-1);
+    // for AWB search: manifest remark + error scan time on At Dock AWBs, Moved-to-GA remark on all
+    {const ad=piv==='At Dock';A.mrm.push(ad&&COL['_mrm']>=0?ai2('mrm',s(r[COL['_mrm']]).slice(0,160)):-1);A.gar.push(COL['_gar']>=0?ai2('gar',s(r[COL['_gar']]).slice(0,160)):-1);A.est.push(ad?xdate(g(r,'Error Scan Time')):'')}
     // product details for HOV AWBs (shown when a HOV cell is double-clicked); forward has no sub-category column
     {const hv1=A.hov[A.hov.length-1]===1;A.pdc.push(hv1?ai2('pdc',s(g(r,'Product Description')).slice(0,90)):-1);A.pcat.push(hv1?ai2('pcat',s(g(r,REV?'_mcat':'Product Category'))):-1);A.psub.push(hv1&&REV?ai2('psub',s(g(r,'_scat'))):-1)}XTRA.forEach(k=>A[k].push(xon(k)?ai2(k,xval(r,k)):-1))}
   // ---- detail cube: feeds the summary panels and the drop-downs under each current location ----
@@ -2237,7 +2243,8 @@ function awbHit(L,side,i){const A=L.A,C=A.cols,D=A.dims;const nm=k=>(D[k]&&C[k]&
   const hrm=nm('hrm');
   return {awb,side,pivot,loc,region:(X.locRegion||{})[loc]||'',age:C.a[i],hold:side==='rev'?'':(D.hold[C.h[i]]||''),hov,pv:C.pv[i]||0,vol:!!(C.vol&&C.vol[i]),
     mc:C.mc[i]||'',md:(D.md&&D.md[C.md[i]])||'',cl:nm('cl'),se:nm('se'),esl:nm('esl'),esd:nm('esd'),dh:nm('dh'),ph:nm('ph'),bin:nm('bin'),bn:nm('bn'),msg:nm('msg'),au:nm('au'),mo:nm('mo'),srca:nm('srca'),
-    hrm:hrm==='(no remark)'?'':hrm,pdc,pcat,psub,task:(L.tmap||{})[awb]||null}}
+    hrm:hrm==='(no remark)'?'':hrm,pdc,pcat,psub,task:(L.tmap||{})[awb]||null,
+    pdesc:nm('pdesc')||pdc,mrm:nm('mrm'),gar:nm('gar')||nm('ga'),est:(C.est&&C.est[i])||'',newF:!!C.mrm}}
 async function awbFind(list){
   const [F,R]=await Promise.all([loadAwbData('fwd').catch(()=>null),loadAwbData('rev').catch(()=>null)]);
   const ixU=L=>{if(!L||!L.A||!L.A.cols||!L.A.cols.awb)return null;if(!L.awbIxU){const m=new Map();L.A.cols.awb.forEach((a,i)=>{const k=String(a).trim().toUpperCase();if(!m.has(k))m.set(k,i)});L.awbIxU=m}return L.awbIxU};
@@ -2261,12 +2268,14 @@ function awbDetails(g){if(X.onCell)X.onCell(cellFor(g))}
 const groupsOf=hits=>{const m=new Map();hits.forEach(h=>{const k=h.side+'|'+h.pivot+'|'+h.loc;let g=m.get(k);if(!g){g={side:h.side,pivot:h.pivot,loc:h.loc,region:h.region,ages:[],n:0,hov:0,pv:0,tasks:0};m.set(k,g)}g.ages.push(h.age);g.n++;if(h.hov)g.hov++;g.pv+=h.pv;if(h.task)g.tasks++});
   return [...m.values()].sort((a,b)=>(a.side>b.side?1:a.side<b.side?-1:0)||(PORD[a.pivot]-PORD[b.pivot])||b.n-a.n)};
 const taskCell=id=>{if(!id)return '<span class="note">Not assigned</span>';const t=RT.tasks.get(id);if(!t)return '<span class="note">In a task</span>';return `<button class="as-lnk" type="button" data-astask="${esc(id)}" title="${esc(t.title||'')}">${esc(t.status||'Open')}</button> <span class="note">${esc((owners(t)||[]).map(pname).join(', '))}</span>`};
-const AS_COLS=[['cl','Client'],['se','Seller'],['mc','Manifest code'],['md','Manifest destination'],['mo','Manifest origin'],['esl','Error scan location'],['esd','Error scan remarks',1],['dh','Delivery hub'],['ph','Pickup hub'],['bin','Bin level'],['bn','Bin name'],['msg','Message',1],['au','Action user'],['srca','Shipment RCA'],['pdc','Product',1],['pcat','Category'],['psub','Sub category']];
+const AS_COLS=[['pdesc','Product description',1],['gar','Moved to GA remark',1],['srca','Shipment RCA'],['mrm','Manifest remark',1],['esl','Error scan location'],['est','Error scan time'],['esd','Error scan remarks',1],['cl','Client'],['se','Seller'],['mc','Manifest code'],['md','Manifest destination'],['mo','Manifest origin'],['dh','Delivery hub'],['ph','Pickup hub'],['bin','Bin level'],['bn','Bin name'],['msg','Message',1],['au','Action user'],['pcat','Category'],['psub','Sub category']];
 const colLbl=(k,l,side)=>k==='se'&&side==='rev'?'Seller code':l;
+// fields asked for on every card: product description + Moved to GA remark; Shipment RCA on reverse Received at DC; manifest remark + error scan location/time on At Dock
+const must=h=>[['pdesc','Product description'],['gar','Moved to GA remark'],...(h.side==='rev'&&h.pivot==='RECEIVED_AT_DC'?[['srca','Shipment RCA']]:[]),...(h.pivot==='At Dock'?[['mrm','Manifest remark'],['esl','Error scan location'],['est','Error scan time']]:[])];
 function awbCard(h,i){const kv=(l,v)=>v?`<div><span>${esc(l)}</span><b>${esc(v)}</b></div>`:'';
   return `<div class="as-card"><div class="as-top"><span class="aw">${esc(h.awb)}</span><span class="as-chip${h.side==='rev'?' rev':''}">${sideLbl(h.side)} · ${esc(tblLbl(h))}</span><span class="as-chip">${esc(h.loc)}${h.region?' · '+esc(h.region):''}</span><span class="as-chip">Day ${h.age}</span>${h.hov?`<span class="as-chip hov">HOV · ${rs(h.pv)}</span>`:''}${h.hold&&/hold/i.test(h.hold)&&!/not/i.test(h.hold)?`<span class="as-chip warn">${esc(h.hold)}</span>`:''}${h.vol?'<span class="as-chip">Volumetric</span>':''}</div>
-   <div class="as-kv">${h.hov?'':kv('Product value',h.pv?rs(h.pv):'')}${AS_COLS.map(([k,l])=>kv(colLbl(k,l,h.side),h[k])).join('')}${h.side==='rev'?'':kv('Hold flag',h.hold)}<div><span>Task</span><b>${taskCell(h.task)}</b></div></div>
-   ${h.hov?`<table class="hp" style="margin:0 0 10px"><thead><tr><th>Images</th><th>HOV remark (HOV Working sheet)</th></tr></thead><tbody><tr><td class="imgc" data-img="${esc(h.awb)}"><span class="note">…</span></td><td class="rmc wrap" data-rm="${esc(h.awb)}">${esc(h.hrm)}</td></tr></tbody></table>`:''}
+   <div class="as-kv">${h.hov?'':kv('Product value',h.pv?rs(h.pv):'')}${must(h).map(([k,l])=>kv(l,h[k]||(['gar','mrm','est'].includes(k)&&!h.newF?'Next upload':'–'))).join('')}<div><span>HOV remark</span><b class="rmk" data-rm="${esc(h.awb)}">${esc(h.hrm||'…')}</b></div>${AS_COLS.filter(([k])=>!must(h).some(m=>m[0]===k)&&!['gar','mrm','est'].includes(k)).map(([k,l])=>kv(colLbl(k,l,h.side),h[k])).join('')}${h.side==='rev'?'':kv('Hold flag',h.hold)}<div><span>Task</span><b>${taskCell(h.task)}</b></div></div>
+   ${h.hov?`<table class="hp" style="margin:0 0 10px"><thead><tr><th>Images</th></tr></thead><tbody><tr><td class="imgc" data-img="${esc(h.awb)}"><span class="note">…</span></td></tr></tbody></table>`:''}
    <div class="as-act"><button class="btn" type="button" data-asshow="h${i}">Show in table</button><button class="btn ghost" type="button" data-asdet="h${i}">${esc(h.loc)} · Day ${esc(akey(h.age))} details</button></div></div>`}
 function awbRender(){const bg=document.getElementById('awbModal');if(!bg)return;const out=bg.querySelector('#asOut');const R=AS.res;if(!R){out.innerHTML='';return}
   const H=R.hits,G=groupsOf(H),found=new Set(H.map(h=>h.awb));
@@ -2274,11 +2283,12 @@ function awbRender(){const bg=document.getElementById('awbModal');if(!bg)return;
   const k=(l,v,s,cls)=>`<div class="kt ${cls||''}"><span>${l}</span><b>${v}</b>${s?`<small>${s}</small>`:''}</div>`;
   let html=`<div class="kstrip">${k('Searched',fmt(R.list.length))}${k('In the tables',fmt(found.size),[nF?fmt(nF)+' forward':'',nR?fmt(nR)+' reverse':''].filter(Boolean).join(' · '),found.size?'ok':'')}${k('HOV',fmt(hov.length),hov.length?rs(hov.reduce((s,h)=>s+h.pv,0)):'')}${k('Shipment value',rs(H.reduce((s,h)=>s+h.pv,0)))}${k('In assigned tasks',fmt(inT),H.length?Math.round(inT*100/H.length)+'%':'')}${k('Not in the tables',fmt(R.miss.length),'',R.miss.length?'warn':'')}</div>`;
   if(R.noF||R.noR)html+=`<div class="as-note">${R.noF&&R.noR?'No base file is loaded yet, so there is nothing to search.':`Only the ${R.noF?'reverse':'forward'} base was searched: the ${R.noF?'forward':'reverse'} AWB details aren't loaded.`}</div>`;
+  html+=`<div class="as-note as-old" hidden>Manifest remark, error scan time and Moved to GA remark are saved from the next base upload onwards. For a base uploaded earlier, use “Show every base column” below to see them now.</div>`;
   if(H.length&&H.length<=3)html+=H.map(awbCard).join('');
   else if(H.length){
     html+=`<h4>Where they are (${fmt(G.length)} table${G.length>1?' rows':' row'})</h4><div class="scroll" style="max-height:260px"><table class="hp"><thead><tr><th>Side</th><th>Table</th><th>Current location</th><th>Region</th><th>Ageing</th><th style="text-align:center">AWBs</th><th style="text-align:center">HOV</th><th style="text-align:center">Value (₹)</th><th style="text-align:center">In tasks</th><th></th></tr></thead><tbody>${G.map((g,i)=>{const a=[...new Set(g.ages)].sort((x,y)=>x-y);return `<tr><td>${sideLbl(g.side)}</td><td>${esc(PLB[g.pivot]||g.pivot)}</td><td>${esc(g.loc)}</td><td>${esc(g.region)}</td><td>${a.length>1?'Day '+a[0]+'–'+a[a.length-1]:'Day '+a[0]}</td><td class="n">${fmt(g.n)}</td><td class="n">${g.hov?fmt(g.hov):'<span class="note">–</span>'}</td><td class="n">${fmt(g.pv)}</td><td class="n">${g.tasks?fmt(g.tasks):'<span class="note">–</span>'}</td><td><button class="mini" type="button" data-asshow="g${i}">Show in table</button> <button class="mini" type="button" data-asdet="g${i}">Details</button></td></tr>`}).join('')}</tbody></table></div>`;
     const cols=AS_COLS.filter(([c])=>H.some(h=>h[c])),IMG=hov.length,HOLD=H.some(h=>h.hold);
-    html+=`<h4 style="display:flex;justify-content:space-between;align-items:center;gap:8px">AWB details (${fmt(H.length)}) <button class="mini" type="button" id="asCsv">Download CSV</button></h4><div class="scroll" style="max-height:380px"><table class="hp" id="asTbl"><thead><tr><th>AWB</th><th>Side</th><th>Table</th><th>Current location</th><th>Region</th><th style="text-align:center">Ageing</th><th style="text-align:center">Value (₹)</th><th>HOV</th>${HOLD?'<th>Hold</th>':''}<th>Volumetric</th>${cols.map(([c,l])=>`<th>${esc(c==='se'&&nR&&!nF?'Seller code':l)}</th>`).join('')}${IMG?'<th>Images</th><th>HOV remark</th>':''}<th>Task</th><th></th></tr></thead><tbody>${H.map((h,i)=>`<tr><td>${esc(h.awb)}</td><td>${sideLbl(h.side)}</td><td>${esc(tblLbl(h))}</td><td>${esc(h.loc)}</td><td>${esc(h.region)}</td><td class="n">${h.age}</td><td class="n">${fmt(h.pv)}</td><td>${h.hov?'HOV':''}</td>${HOLD?`<td>${esc(h.hold)}</td>`:''}<td>${h.vol?'Yes':''}</td>${cols.map(([c,,w])=>`<td${w?' class="wrap"':''}>${esc(h[c])}</td>`).join('')}${IMG?(h.hov?`<td class="imgc" data-img="${esc(h.awb)}"><span class="note">…</span></td><td class="rmc wrap" data-rm="${esc(h.awb)}">${esc(h.hrm)}</td>`:'<td></td><td></td>'):''}<td>${taskCell(h.task)}</td><td><button class="mini" type="button" data-asshow="h${i}" title="Show in table">Show</button></td></tr>`).join('')}</tbody></table></div>`}
+    html+=`<h4 style="display:flex;justify-content:space-between;align-items:center;gap:8px">AWB details (${fmt(H.length)}) <button class="mini" type="button" id="asCsv">Download CSV</button></h4><div class="scroll" style="max-height:380px"><table class="hp" id="asTbl"><thead><tr><th>AWB</th><th>Side</th><th>Table</th><th>Current location</th><th>Region</th><th style="text-align:center">Ageing</th><th style="text-align:center">Value (₹)</th><th>HOV</th>${HOLD?'<th>Hold</th>':''}<th>Volumetric</th>${cols.map(([c,l])=>`<th>${esc(c==='se'&&nR&&!nF?'Seller code':l)}</th>`).join('')}<th>HOV remark</th>${IMG?'<th>Images</th>':''}<th>Task</th><th></th></tr></thead><tbody>${H.map((h,i)=>`<tr><td>${esc(h.awb)}</td><td>${sideLbl(h.side)}</td><td>${esc(tblLbl(h))}</td><td>${esc(h.loc)}</td><td>${esc(h.region)}</td><td class="n">${h.age}</td><td class="n">${fmt(h.pv)}</td><td>${h.hov?'HOV':''}</td>${HOLD?`<td>${esc(h.hold)}</td>`:''}<td>${h.vol?'Yes':''}</td>${cols.map(([c,,w])=>`<td${w?' class="wrap"':''}>${esc(h[c])}</td>`).join('')}<td class="rmc wrap" data-rm="${esc(h.awb)}">${esc(h.hrm)}</td>${IMG?(h.hov?`<td class="imgc" data-img="${esc(h.awb)}"><span class="note">…</span></td>`:'<td></td>'):''}<td>${taskCell(h.task)}</td><td><button class="mini" type="button" data-asshow="h${i}" title="Show in table">Show</button></td></tr>`).join('')}</tbody></table></div>`}
   if(R.miss.length){const seeAll=RT.admin||RT.viewer;
     html+=`<h4 style="display:flex;justify-content:space-between;align-items:center;gap:8px">Not in the tables (${fmt(R.miss.length)}) <button class="mini" type="button" id="asCopyMiss">Copy list</button></h4>
     <div class="as-miss">${R.miss.slice(0,400).map(a=>`<code>${esc(a)}</code>`).join('')}${R.miss.length>400?`<span class="note">+${fmt(R.miss.length-400)} more</span>`:''}</div>
@@ -2292,7 +2302,8 @@ function awbRender(){const bg=document.getElementById('awbModal');if(!bg)return;
   out.querySelector('#asCsv')?.addEventListener('click',()=>X.tableCsv(out.querySelector('#asTbl'),'AWB search '+new Date().toISOString().slice(0,10)));
   out.querySelector('#asCopyMiss')?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(R.miss.join('\n'));toast('Copied '+fmt(R.miss.length)+' AWBs')}catch(e){toast('Couldn’t copy. Select the list and copy it instead.')}});
   out.querySelector('#asRaw')?.addEventListener('click',()=>awbRaw());
-  if(hov.length){const hv=[...new Set(hov.map(h=>h.awb))];loadHovImages(out,hv);loadHovRemarks(out,hv)}
+  if(hov.length)loadHovImages(out,[...new Set(hov.map(h=>h.awb))]);if(H.length)loadHovRemarks(out,[...new Set(H.map(h=>h.awb))]);
+  if(H.some(h=>!h.newF)){const n=out.querySelector('.as-old');if(n)n.hidden=false}
   if(AS.raw)awbRawRender();
 }
 // the full uploaded base files (every column), streamed in this browser; POCs only see rows of their own DCs
@@ -2479,7 +2490,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.getElem
 // ---------- HOV shipment images (from the "HOV Images" tab, filled by BigQuery after each upload) ----------
 // latest remarks from the HOV Working sheet (the filter uses the remarks as of the upload)
 async function loadHovRemarks(bg,awbs){let res;try{res=await API('hovRemarks',{awbs:awbs.slice(0,600)})}catch(e){return}
-  const R=res.rm||{};bg.querySelectorAll('td.rmc[data-rm]').forEach(td=>{const v=R[td.dataset.rm];if(v!=null)td.textContent=v;if(!td.textContent.trim())td.innerHTML='<span class="note">No remark</span>'})}
+  const R=res.rm||{};bg.querySelectorAll('td.rmc[data-rm],.rmk[data-rm]').forEach(td=>{const v=R[td.dataset.rm];if(v!=null)td.textContent=v;if(!td.textContent.trim()||td.textContent==='…')td.innerHTML='<span class="note">No remark</span>'})}
 async function loadHovImages(bg,awbs){
   let res;try{res=await API('hovImages',{awbs:awbs.slice(0,600)})}catch(e){bg.querySelectorAll('td.imgc .note').forEach(n=>n.textContent='–');return}
   const IM=res.img||{};
@@ -3767,7 +3778,7 @@ function renderUpload(B){
       <label class="fld">Base date<input type="date" id="upDate" value="${esc(up.date)}" ${up.busy?'disabled':''}></label>
       <button class="btn" type="button" id="upRead" ${!up.file||up.busy?'disabled':''}>Read file</button>
     </div>
-    ${up.busy||up.phase?`<div class="prog"><div class="bar"><span style="width:${Math.round(up.pct*100)}%"></span></div><div class="note">${esc(up.phase)} ${up.busy?Math.round(up.pct*100)+'%':''}</div></div>`:''}
+    ${o&&o.data&&o.data.noRca?`<div class="note" style="margin-top:10px;color:var(--bad)">This reverse file has no <b>Shipment RCA</b> column. It will still publish, but the Shipment RCA filter and the RCA split in the Received at DC summary will be blank for this base, and bin / message / action user come from the regular columns for every row.</div>`:''}${up.busy||up.phase?`<div class="prog"><div class="bar"><span style="width:${Math.round(up.pct*100)}%"></span></div><div class="note">${esc(up.phase)} ${up.busy?Math.round(up.pct*100)+'%':''}</div></div>`:''}
     ${up.err?`<div class="err" style="margin-top:10px">${esc(up.err)}</div>`:''}
   </div>
   ${up.done?`<div class="card"><h2>Published · ${esc(SIDE_NAME[up.done.side]||'')} base</h2><div class="facts" style="margin-top:6px"><div><span>HOV${up.done.side==='rev'?'':' + RTO'} tasks auto-assigned</span>${up.done.autoAssigned||0}</div><div><span>Assigned tasks still pending</span>${up.done.carried||0}</div><div><span>Closed (cleared from pendency)</span>${up.done.cleared||0}</div><div><span>New AWBs added to existing tasks</span>${up.done.added||0}</div></div><p class="note">${esc(up.done.clNote||'')} Only ${esc((SIDE_NAME[up.done.side]||'').toLowerCase())} tasks are checked against this file. Tasks still in pendency keep their age; tasks with no AWBs left at the same DC and pivot were closed automatically.${up.done.rawWarn?' <b>'+esc(up.done.rawWarn)+'</b>':up.done.raw?' The full file is ready under “Download base file”.':''}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" onclick="location.hash='${up.done.side==='rev'?'reverse':'forward'}';location.reload()">Open the updated dashboard</button><button class="btn ghost" type="button" onclick="location.hash='tasks';location.reload()">Open the task assigner</button></div></div>`:''}
