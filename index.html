@@ -3157,17 +3157,20 @@ function renderFloor(){
   else{const by=rows.slice().sort((x,y)=>y.v.reduce((s,n)=>s+n,0)-x.v.reduce((s,n)=>s+n,0));const top=by.slice(0,7),rest=by.slice(7);
     series=top.map((r,k)=>({name:r.name,short:r.name.replace(/ DC$/,''),v:r.v,c:SERIES[k]})); // 7 distinct slots, never repeated
     if(rest.length)series.push({name:`Other ${rest.length} DCs`,short:`Other ${rest.length}`,v:win.map((_,i)=>rest.reduce((t,r)=>t+r.v[i],0)),c:'#8a9693'})}
-  const chg=tot[0]?tot[tot.length-1]/tot[0]-1:null;
+  // Change = (average of the last 7 days − average of the last 14 days) ÷ average of the last 14 days; days = dates in the range, blank days skipped
+  const mavg=(v,n)=>{const t=v.slice(-n).filter(x=>x!=null&&isFinite(x));return t.length?t.reduce((s,x)=>s+x,0)/t.length:null};
+  const chgOf=(raw,minBase)=>{const a14=mavg(raw,14),a7=mavg(raw,7);return a14==null||a7==null||a14<(minBase||1e-9)?null:(a7-a14)/a14};
+  const chg=chgOf(tot);
   const lo=tot.indexOf(Math.min(...tot)),hi=tot.indexOf(Math.max(...tot));
   const sorted=rows.slice().sort((x,y)=>(y.v[y.v.length-1]-x.v[x.v.length-1])||y.v.reduce((s,n)=>s+n,0)-x.v.reduce((s,n)=>s+n,0));
   const mx=Math.max(1,...sorted.flatMap(r=>r.v));
   const dk=document.documentElement.dataset.theme==='dark';const cell=(v,raw)=>raw==null?'<td></td>':`<td style="background:rgba(${dk?'0,255,65':'0,135,113'},${(0.04+0.7*Math.sqrt(v/mx)).toFixed(2)});${v/mx>0.45?(dk?'color:#00170A;':'color:#fff;'):''}">${fmt(v)}</td>`;
   const avg=v=>v.reduce((s,n)=>s+n,0)/v.length;
-  const table=`<div class="rt-wrap"><table class="rt" id="flTbl"><thead><tr><th>${FL.region.size?'DC':'Site'}</th>${win.map(d=>`<th>${dShort(d)}</th>`).join('')}<th>Avg</th><th title="Last day vs first day of the range">Change</th></tr></thead><tbody>
+  const table=`<div class="rt-wrap"><table class="rt" id="flTbl"><thead><tr><th>${FL.region.size?'DC':'Site'}</th>${win.map(d=>`<th>${dShort(d)}</th>`).join('')}<th>Avg</th><th title="(Average of the last 7 days − average of the last 14 days) ÷ average of the last 14 days. Uses the last dates in your range; blank days are skipped.">Change</th></tr></thead><tbody>
     <tr class="net"><td>${esc(totName)}</td>${tot.map(v=>`<td>${fmt(v)}</td>`).join('')}<td>${fmt(avg(tot))}</td><td>${arrow(chg)}</td></tr>
-    ${sorted.map(r=>`<tr class="dc"><td title="${esc(r.name)} · ${esc(r.reg)}">${esc(r.name)}</td>${r.v.map((v,i)=>cell(v,r.raw[i])).join('')}<td class="avg">${fmt(avg(r.v))}</td><td>${r.v[0]>=10?arrow(r.v[r.v.length-1]/r.v[0]-1):'<span class="note" title="First day under 10, so a % would mislead">–</span>'}</td></tr>`).join('')}</tbody></table></div>`;
+    ${sorted.map(r=>`<tr class="dc"><td title="${esc(r.name)} · ${esc(r.reg)}">${esc(r.name)}</td>${r.v.map((v,i)=>cell(v,r.raw[i])).join('')}<td class="avg">${fmt(avg(r.v))}</td><td>${(c=>c==null?'<span class="note" title="14-day average under 10, so a % would mislead">–</span>':arrow(c))(chgOf(r.raw,10))}</td></tr>`).join('')}</tbody></table></div>`;
   root.innerHTML=H+filters+`
-   <section class="rp-card"><h2>${esc(FL.tab.trim())}</h2><div class="sub">${esc(totName)} · ${dShort(win[0])} ${win[0].slice(0,4)} to ${dShort(win[win.length-1])} ${win[win.length-1].slice(0,4)} · ${fmt(tot[tot.length-1])} on the last day${chg!=null?` (${pctTxt(chg)} vs the first day)`:''} · high ${fmt(tot[hi])} on ${dShort(win[hi])}, low ${fmt(tot[lo])} on ${dShort(win[lo])}</div>
+   <section class="rp-card"><h2>${esc(FL.tab.trim())}</h2><div class="sub">${esc(totName)} · ${dShort(win[0])} ${win[0].slice(0,4)} to ${dShort(win[win.length-1])} ${win[win.length-1].slice(0,4)} · ${fmt(tot[tot.length-1])} on the last day${chg!=null?` · last 7 days ${pctTxt(chg)} vs the 14-day average`:''} · high ${fmt(tot[hi])} on ${dShort(win[hi])}, low ${fmt(tot[lo])} on ${dShort(win[lo])}</div>
     ${series.length>1?`<div class="rp-legend">${series.map(x=>`<span><i style="background:${x.c}"></i>${esc(x.name)}</span>`).join('')}</div>`:''}<div class="rp-chart" id="flChart"></div></section>
    <section class="rp-card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h2>Numbers</h2><div class="sub">${FL.region.size?'DCs in the selected region':'All sites'}, sorted by the last day. Blank = no value in the sheet that day.</div></div><button class="mini" type="button" data-fcsv>Download CSV</button></div>${table}</section>`;
   lineChart(document.getElementById('flChart'),win,series,'',0);
