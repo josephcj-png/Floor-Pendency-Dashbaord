@@ -592,6 +592,7 @@ html[data-theme="dark"] .theme-tog .ic .moon{opacity:0;transform:rotate(90deg) s
     <a href="#proc" data-view="proc"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 13.5h11M4 11V8M7 11V5M10 11V7M13 11V3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>DC processing</span></a>
     <a href="#closure" data-view="closure"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 8.2l1.7 1.7L10.7 6.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Closure tracker</span></a>
     <a href="#floor" data-view="floor"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 12.5l3.5-4 3 2.5L14 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.5 4.5H14V8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Floor trends</span></a>
+    <a href="#loss" data-view="loss"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 3h7M4.5 6h7M4.5 3c2.8 0 4 1.3 4 3s-1.2 3-4 3l5 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Estimated losses</span></a>
     <div class="side-sep" data-noviewer><span>Calls</span></div>
     <a href="#mom" data-view="mom" data-noviewer><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.5h7l2 2v9h-9z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M5.5 7h5M5.5 9.5h5M5.5 12h3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>MOMs</span></a>
     <div class="side-sep" data-noviewer><span>Tasks</span></div>
@@ -706,6 +707,7 @@ html[data-theme="dark"] .theme-tog .ic .moon{opacity:0;transform:rotate(90deg) s
 <div id="view-proc" hidden><main class="wrap"><div class="inner" id="procRoot"></div></main></div>
 <div id="view-closure" hidden><main class="wrap"><div class="inner" id="closureRoot"></div></main></div>
 <div id="view-floor" hidden><main class="wrap"><div class="inner" id="floorRoot"></div></main></div>
+<div id="view-loss" hidden><main class="wrap"><div class="inner" id="lossRoot"></div></main></div>
 <div id="view-mom" hidden><main class="wrap"><div class="inner" id="momRoot"></div></main></div>
 <footer class="wrap"><div class="inner" id="foot"></div></footer>
 </div></div>
@@ -1381,7 +1383,7 @@ if($id('vsub')){const today=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolk
 const META=window.__META||(window.__META={});META[SIDE]=OPT.noBase?'<span class="chip">No '+SIDE_LBL.toLowerCase()+' base uploaded yet</span>':`<span class="chip">${SIDE_LBL} base <b>${esc(D.asOf)}</b></span><span class="chip"><b>${fmt(D.total-D.excludedNA-(D.otherReasons||0))}</b> AWBs considered</span><span class="chip"><b>${fmt(D.excludedNA)}</b> excluded (Ecom Data #N/A)</span>`;
 const FOOT=window.__FOOT||(window.__FOOT={});FOOT[SIDE]=REV?`Source: Reverse_Overall_Base_Final ${D.asOf}. Reverse pivot = Reason of Loss: At Dock = Connection pendency + Manifested + VIA DC pendency (Ageing 5–20 + 21+); Received at DC = Received_at_dc + MISROUTED (Ageing 3–20 + 21+); BRSNR = Reason of Loss BRSNR (Ageing 3–20 + 21+). Ageing = Ageing column. HOV = PV column = 1, or product value above ₹3,500. For Reverse Leg miss, Post BBB miss and No Landroval Details the bin level, message and action user are the DSP columns. AWBs with Ecom Data = #N/A are excluded throughout.`:`Source: Forward Overall Pendency base ${D.asOf}. Ageing = Ageing_from_Bag_Rec (At Dock 5–20 + 21+, Received at DC up to 20, Picked from Client 3–20, BRSNR all days); Region = Region (pivot "Region2"); HOV value = product_value (pivot "product_value2") where HOV2 = HOV. AWBs with Ecom Data = #N/A are excluded throughout.`;
 if(PRIMARY){
-const VIEWS=['forward','reverse','tasks','pocs','custom','proc','closure','floor','mom','upload'];
+const VIEWS=['forward','reverse','tasks','pocs','custom','proc','closure','floor','loss','mom','upload'];
 function setTab(t){if(!VIEWS.includes(t))t='forward';if(window.__VIEWER&&['mom','tasks','pocs','custom','upload'].includes(t))t='forward';VIEWS.forEach(v=>document.getElementById('view-'+v).hidden=v!==t);{const ve=document.getElementById('view-'+t);ve.classList.remove('view-in');void ve.offsetWidth;ve.classList.add('view-in')}document.querySelectorAll('.side-nav a').forEach(a=>{if(a.dataset.view===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});const ft=document.getElementById('foot'),mt=document.getElementById('meta'),sd=t==='reverse'?'rev':'fwd';ft.hidden=!(t==='forward'||t==='reverse');ft.textContent=(window.__FOOT||{})[sd]||'';if(window.__META)mt.innerHTML=window.__META[sd]||(sd==='rev'?'<span class="chip">No reverse base uploaded yet</span>':'');if(matchMedia('(max-width:760px)').matches)setSide(true);const sx=window.SFX;if(sx){if(t==='forward'&&sx.shown)sx.shown();if(t==='reverse'&&sx.rev)sx.rev.shown();sx.closeFields&&sx.closeFields();sx.rev&&sx.rev.closeFields&&sx.rev.closeFields()}window.SFX&&window.SFX.onView&&window.SFX.onView(t)}
 // sidebar collapse
 const side=document.getElementById('side');
@@ -1581,7 +1583,10 @@ async function parseBase(getChunks,size,opts){
         Object.keys(COL).forEach(k=>{if(COL[k]===-1)COL[k]=-1})}
       {const lo=H.map(h=>String(h).trim().toLowerCase());const hix=ns=>{for(const n of ns){const i=lo.indexOf(n.toLowerCase());if(i>=0)return i}return -1};
        COL['_mrm']=hix(['Manifest Remark','Manifest Remarks','Manifest_Remark','Manifest_Remarks','Manifest RCA','Manifest_RCA']);
-       COL['_gar']=hix(['Moved to GA Remarks','Moved to GA Remark','Moved_to_GA_Remarks','MOVED TO GA','Moved_to_GA','GA Remarks','GA Remark'])}
+       COL['_gar']=hix(['Moved to GA Remarks','Moved to GA Remark','Moved_to_GA_Remarks','MOVED TO GA','Moved_to_GA','GA Remarks','GA Remark']);
+       // picked date, for Estimated losses (split by picked month)
+       COL['_pkd']=hix(['Shipment_Picked_date','Shipment Picked Date','Shipment_picked_date','a.picked_date','picked_date','Picked_date','Picked Date','Pickup_date','pickup_date','Pickup Date','Picked_At','picked_at']);
+       if(COL['_pkd']<0)COL['_pkd']=lo.findIndex(h=>/pick/.test(h)&&/date|time|_at$/.test(h)&&!/promis|attempt|hub/.test(h));COL['_pkn']=COL['_pkd']>=0?String(H[COL['_pkd']]).trim():''}
       want=new Set(Object.values(COL).filter(v=>typeof v==='number'&&v>=0));
       if(raw)raw.line(H.map(csvCell));return}
     if(raw){const cells=new Array(NC);for(let c=0;c<NC;c++)cells[c]=csvCell(all[c]);raw.line(cells)}
@@ -1808,6 +1813,24 @@ function build(rows,COL,planRows,opts){
     {const ad=piv==='At Dock';A.mrm.push(ad&&COL['_mrm']>=0?ai2('mrm',s(r[COL['_mrm']]).slice(0,160)):-1);A.gar.push(COL['_gar']>=0?ai2('gar',s(r[COL['_gar']]).slice(0,160)):-1);A.est.push(ad?xdate(g(r,'Error Scan Time')):'')}
     // product details for HOV AWBs (shown when a HOV cell is double-clicked); forward has no sub-category column
     {const hv1=A.hov[A.hov.length-1]===1;A.pdc.push(hv1?ai2('pdc',s(g(r,'Product Description')).slice(0,90)):-1);A.pcat.push(hv1?ai2('pcat',s(g(r,REV?'_mcat':'Product Category'))):-1);A.psub.push(hv1&&REV?ai2('psub',s(g(r,'_scat'))):-1)}XTRA.forEach(k=>A[k].push(xon(k)?ai2(k,xval(r,k)):-1))}
+  // ---- Estimated losses: every pending AWB past day 10 in At Dock / Received at DC / BRSNR, with its picked month (YYYY-MM) ----
+  const pmOf=r=>{const v=COL['_pkd']>=0?r[COL['_pkd']]:null;if(v==null||v==='')return '';
+    if(typeof v==='number'){if(v<20000||v>80000)return '';const d=new Date(Date.UTC(1899,11,30)+Math.floor(v)*864e5);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')}
+    const t=String(v).trim();let m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(t);if(m)return m[1]+'-'+String(+m[2]).padStart(2,'0');
+    m=/^(\d{1,2})[\/.-](\d{1,2}|[A-Za-z]{3})[\/.-](\d{2,4})/.exec(t);if(!m)return '';let y=+m[3];if(y<100)y+=2000;
+    if(isNaN(+m[2])){const mi=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].indexOf(m[2].toLowerCase());return mi<0?'':y+'-'+String(mi+1).padStart(2,'0')}
+    const a=+m[1],b=+m[2];let mo;if(a>12)mo=b;else if(b>12)mo=a;else{ // ambiguous: take the reading that isn't after the base date and is closest to it
+      const base=DATE?Date.UTC(+DATE.slice(0,4),+DATE.slice(5,7)-1,+DATE.slice(8,10)):Date.now();const c1=Date.UTC(y,b-1,a),c2=Date.UTC(y,a-1,b);
+      const ok=x=>x<=base+864e5;mo=ok(c1)&&(!ok(c2)||base-c1<=base-c2)?b:a}
+    return mo>=1&&mo<=12?y+'-'+String(mo).padStart(2,'0'):''};
+  const LZ={awb:[],p:[],l:[],a:[],pm:[],pv:[],hov:[],vol:[],h:[],cl:[],se:[],md:[],mo:[],bin:[],msg:[],au:[],srca:[],mc:[]},LD={pivot:new Map(),loc:new Map(),pm:new Map(),h:new Map(),cl:new Map(),se:new Map(),md:new Map(),mo:new Map(),bin:new Map(),msg:new Map(),au:new Map(),srca:new Map()};
+  const lz=(k,v)=>{const m=LD[k];if(!m.has(v))m.set(v,m.size);return m.get(v)};
+  for(const r of base){const piv=s(g(r,'Pivot'));if(piv!=='At Dock'&&piv!=='RECEIVED_AT_DC'&&piv!=='BRSNR')continue;const a=g(r,'Ageing_from_Bag_Rec');if(typeof a!=='number')continue;const ai=Math.trunc(a);if(ai<=10)continue;
+    const rdc=piv==='RECEIVED_AT_DC';LZ.awb.push(s(g(r,'Awb_number')));LZ.p.push(lz('pivot',piv));LZ.l.push(lz('loc',s(g(r,'Current_location'))));LZ.a.push(ai);LZ.pm.push(lz('pm',pmOf(r)));LZ.pv.push(pv(r));
+    LZ.hov.push(s(g(r,'HOV2'))==='HOV'?1:0);LZ.vol.push(s(g(r,'Volumetric_flag'))==='Volumetric'?1:0);LZ.h.push(REV?-1:lz('h',s(g(r,'Hold_Flag'))));LZ.cl.push(lz('cl',s(g(r,'Client'))));
+    LZ.se.push(!REV?lz('se',s(g(r,'seller_name'))):(COL['_sclc']>=0?lz('se',s(g(r,'_sclc'))):-1));LZ.md.push(piv==='At Dock'?lz('md',s(g(r,'Manifest_Destination'))):-1);LZ.mo.push(piv==='BRSNR'?lz('mo',s(g(r,'Manifest_origin'))):-1);
+    LZ.bin.push(rdc?lz('bin',s(g(r,'bin_level'))):-1);LZ.msg.push(rdc?lz('msg',s(g(r,'message'))):-1);LZ.au.push(rdc?lz('au',s(g(r,'action_user'))):-1);LZ.srca.push(REV&&rdc?lz('srca',s(g(r,'srca'))):-1);LZ.mc.push(s(g(r,'Manifest_code')))}
+  const LOSS={pickCol:COL['_pkn']||'',cols:LZ,dims:Object.fromEntries(Object.keys(LD).map(k=>[k,[...LD[k].keys()]]))};
   // ---- detail cube: feeds the summary panels and the drop-downs under each current location ----
   // At Dock: manifest destination, delivery hub, RTO-queued rule · Received at DC: bin level, message, action user, MPSR, HOV product
   // Picked from Client: client, seller, product · BRSNR: manifest origin
@@ -1836,7 +1859,7 @@ function build(rows,COL,planRows,opts){
   const det={dims:{},cols:{n:[],pv:[]}};XF.forEach(f=>det.cols[f]=[]);Object.keys(DD).forEach(k=>det.dims[k]=[...DD[k].keys()]);
   for(const [k,v] of dag){k.split(',').forEach((x,i)=>det.cols[XF[i]].push(+x));det.cols.n.push(v[0]);det.cols.pv.push(Math.round(v[1]))}
   data.det=det;
-  const awbs={asOf,dims:{pivot:pIdx,loc:lIdx,hold:hIdx,md:[...MD.keys()],...Object.fromEntries(Object.keys(AD).map(k=>[k,[...AD[k].keys()]]))},cols:A};
+  const awbs={asOf,dims:{pivot:pIdx,loc:lIdx,hold:hIdx,md:[...MD.keys()],...Object.fromEntries(Object.keys(AD).map(k=>[k,[...AD[k].keys()]]))},cols:A,loss:LOSS};
   // ---- closures: AWBs aged 3–20 kept for tomorrow's comparison, and today's AWB + pivot + location keys ----
   // (an AWB from yesterday's base is open only if today's base has it under the same pivot and the same current location)
   const CLP=REV?['At Dock','RECEIVED_AT_DC','BRSNR']:['At Dock','RECEIVED_AT_DC','Picked_From_Client','BRSNR'];
@@ -2656,6 +2679,16 @@ const css=document.createElement('style');css.textContent=`
 .rp select{font:13px var(--font-ui);border:1px solid var(--line-strong);border-radius:8px;padding:6px 8px;background:var(--panel);color:var(--ink)}
 .rp .ms{position:relative}
 .rp-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:16px}
+.rp-bar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:4px 0 14px}
+.lscroll{overflow-x:auto}table.rt.lt{font-size:13px}table.rt.lt th{padding:9px 12px;font-size:12.5px}table.rt.lt th:first-child{min-width:320px}
+table.rt.lt td{padding:7px 12px;white-space:nowrap}table.rt.lt td.lv{text-align:right;min-width:120px}table.rt.lt td.lv small{display:block;font-size:10.5px;color:var(--muted);font-weight:500}
+table.rt.lt td.lv.z{color:var(--muted)}table.rt.lt td.lv.b{font-weight:700}
+table.rt.lt td.lb{max-width:none;white-space:normal;font-weight:600}table.rt.lt .tw{display:inline-block;width:16px;color:var(--teal-deep)}
+table.rt.lt tr[data-tg]{cursor:pointer}table.rt.lt tr[data-tg]:hover td{background:var(--teal-soft)}
+table.rt.lt tr.bk td{font-weight:700;border-top:1px solid var(--line-strong)}table.rt.lt tr.bk td.lb .cut{display:block;margin-left:16px;font-size:11px;font-weight:500;color:var(--muted)}
+table.rt.lt tr.lv1 td.lb{font-weight:600}table.rt.lt tr.lv2 td,table.rt.lt tr.lv3 td{font-size:12.5px}table.rt.lt tr.lv2 td.lb,table.rt.lt tr.lv3 td.lb{font-weight:500}
+table.rt.lt tr.lv1 td{background:color-mix(in srgb,var(--teal-soft) 35%,var(--panel))}table.rt.lt tr.lv2 td{background:color-mix(in srgb,var(--teal-soft) 18%,var(--panel))}
+table.rt.lt .rgx{margin-left:8px;font-size:11px;font-weight:500;color:var(--muted)}
 .rp-card h2{margin:0 0 2px;font:700 20px var(--font-display);color:#0B3D33}
 .rp-card .sub{color:var(--muted);font-size:13px;margin-bottom:10px}
 .rp-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:10px 0 14px}
@@ -2748,8 +2781,8 @@ function bindMs(root,map,rerender){
     pop.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(b.dataset.a==='none')set.clear();else pop.querySelectorAll('label.opt:not([hidden]) input').forEach(cb=>set.add(cb.dataset.v));rerender()});
     const q=pop.querySelector('[data-q]');if(q){q.focus();q.oninput=()=>{const s=q.value.toLowerCase();pop.querySelectorAll('label.opt').forEach(l=>l.hidden=!l.textContent.toLowerCase().includes(s))}}});
 }
-document.addEventListener('click',e=>{if(OPEN&&!e.target.closest('.rp-ms')){OPEN=null;const v=X.view();if(v==='proc')renderProc();if(v==='closure')renderClosure();if(v==='floor')renderFloor()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&OPEN){OPEN=null;const v=X.view();if(v==='proc')renderProc();if(v==='closure')renderClosure();if(v==='floor')renderFloor()}});
+document.addEventListener('click',e=>{if(OPEN&&!e.target.closest('.rp-ms')){OPEN=null;const v=X.view();if(v==='proc')renderProc();if(v==='closure')renderClosure();if(v==='floor')renderFloor();if(v==='loss')renderLoss()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&OPEN){OPEN=null;const v=X.view();if(v==='proc')renderProc();if(v==='closure')renderClosure();if(v==='floor')renderFloor();if(v==='loss')renderLoss()}});
 const seg=(k,opts,cur)=>`<div class="seg" role="group">${opts.map(([v,t])=>`<button type="button" data-seg="${k}" data-v="${esc(v)}" aria-pressed="${String(cur)===String(v)}">${esc(t)}</button>`).join('')}</div>`;
 function spark(vals,color,avg){
   const w=84,h=24,p=3;const mx=Math.max(...vals,avg||0,1e-9),mn=Math.min(...vals,avg||0);const rg=mx-mn||1;
@@ -3197,9 +3230,86 @@ async function show(v){
   if(!DATA){try{await load(false)}catch(e){const root=document.getElementById(v==='proc'?'procRoot':'closureRoot');if(root)root.innerHTML=`<div class="banner warn">Couldn't read the report sheet: ${esc(e.message||e)}</div>`;return}r()}
 }
 let rz=null;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(X.view()==='proc'&&DATA)renderProc();if(X.view()==='closure'){const r=document.getElementById('closureRoot');if(r)fitCl(r)}if(X.view()==='floor'&&FDATA)renderFloor()},200)});
-window.addEventListener('sfx-theme',()=>{const v=X.view();if(v==='proc'&&DATA)renderProc();else if(v==='closure')renderClosure();else if(v==='floor'&&FDATA)renderFloor()});
-const prev=X.onView;X.onView=v=>{prev&&prev(v);if(v==='proc'||v==='closure'||v==='floor')show(v)};
-const v0=X.view();if(v0==='proc'||v0==='closure'||v0==='floor')show(v0);
+window.addEventListener('sfx-theme',()=>{const v=X.view();if(v==='proc'&&DATA)renderProc();else if(v==='closure')renderClosure();else if(v==='floor'&&FDATA)renderFloor();else if(v==='loss')renderLoss()});
+// ---------- Estimated losses: pending AWBs past day 10 (At Dock, Received at DC, BRSNR) at debit value, by picked month ----------
+const LS={f:{region:new Set(),loc:new Set(),cl:new Set(),hold:new Set(),md:new Set()},hov:'all',vol:'all',nm:(()=>{try{return +localStorage.getItem('lossMonths')||3}catch(e){return 3}})(),open:new Set(),data:{},err:{},busy:false};
+const LPIV=['At Dock','RECEIVED_AT_DC','BRSNR'];const LPL={'At Dock':'At Dock','RECEIVED_AT_DC':'Received at DC','BRSNR':'BRSNR'};
+const LDRILL={fwd:{'At Dock':['md'],'RECEIVED_AT_DC':['bin','msg','au'],'BRSNR':['mo']},rev:{'At Dock':['md'],'RECEIVED_AT_DC':['srca','bin','msg','au'],'BRSNR':['mo']}};
+const LFL={l:'Current location',md:'Manifest destination',mo:'Manifest origin',bin:'Bin level',msg:'Message',au:'Action user',srca:'Shipment RCA',cl:'Client'};
+const dvOf=v=>Math.min(Math.max(+v||0,0),5000);
+const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const monKey=d=>d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0');
+const monLbl=k=>{const p=k.split('-');return MON[+p[1]-1]+(p[0]!==String(new Date().getFullYear())?' '+p[0].slice(2):'')};
+function lossMonths(asOf){let d=null;const m=/^(\d{1,2})-(\d{1,2})-(\d{4})$/.exec(String(asOf||''));if(m)d=new Date(Date.UTC(+m[3],+m[2]-1,+m[1]));if(!d||isNaN(d))d=new Date();
+  const out=[];for(let k=(LS.nm||3)-1;k>=0;k--)out.push(monKey(new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()-k,1))));return out}
+async function loadLoss(side,force){if(LS.data[side]&&!force)return LS.data[side];
+  const L=await X.loadAwbData(side);LS.data[side]=L&&L.A?{A:L.A,loss:L.A.loss||null,asOf:L.A.asOf||''}:{A:null,loss:null};return LS.data[side]}
+// rows of one side after the filters, as plain objects
+function lossRows(side){const d=LS.data[side];if(!d||!d.loss||!d.loss.cols)return [];const C=d.loss.cols,D=d.loss.dims,n=C.awb.length,out=[];const reg=X.locRegion||{};
+  const nm=(k,i)=>(D[k]&&C[k]&&C[k][i]>=0)?(D[k][C[k][i]]||'(blank)'):'';const F=LS.f;
+  for(let i=0;i<n;i++){const piv=D.pivot[C.p[i]];if(!LPIV.includes(piv))continue;const loc=D.loc[C.l[i]];const rg=reg[loc]||'Unmapped';
+    if(F.region.size&&!F.region.has(rg))continue;if(F.loc.size&&!F.loc.has(loc))continue;
+    const hov=!!C.hov[i],vol=!!C.vol[i];if(LS.hov==='hov'&&!hov||LS.hov==='non'&&hov)continue;if(LS.vol==='vol'&&!vol||LS.vol==='non'&&vol)continue;
+    const cl=nm('cl',i);if(F.cl.size&&!F.cl.has(cl))continue;const hold=side==='fwd'?nm('h',i):'';if(side==='fwd'&&F.hold.size&&!F.hold.has(hold))continue;
+    const md=piv==='At Dock'?nm('md',i):'';if(F.md.size&&!(piv==='At Dock'&&F.md.has(md)))continue;
+    out.push({awb:C.awb[i],piv,loc,rg,age:C.a[i],pm:D.pm[C.pm[i]]||'',pv:C.pv[i]||0,dv:dvOf(C.pv[i]),hov,vol,cl,hold,md,mo:nm('mo',i),bin:nm('bin',i),msg:nm('msg',i),au:nm('au',i),srca:nm('srca',i),se:nm('se',i),mc:(C.mc&&C.mc[i])||''})}
+  return out}
+function lossTable(side,title,sub){const d=LS.data[side];
+  if(LS.err[side])return `<div class="rp-card"><h2>${title}</h2><div class="banner warn">${esc(LS.err[side])}</div></div>`;
+  if(!d)return `<div class="rp-card"><h2>${title}</h2><div class="note">Reading the ${side==='rev'?'reverse':'forward'} base…</div></div>`;
+  if(!d.A)return `<div class="rp-card"><h2>${title}</h2><div class="note">No ${side==='rev'?'reverse':'forward'} base uploaded yet.</div></div>`;
+  if(!d.loss)return `<div class="rp-card"><h2>${title}</h2><div class="banner warn">This ${side==='rev'?'reverse':'forward'} base was uploaded before Estimated losses existed. Upload it again to see the numbers.</div></div>`;
+  if(!d.loss.pickCol)return `<div class="rp-card"><h2>${title}</h2><div class="banner warn">No picked-date column was found in the ${side==='rev'?'reverse':'forward'} base, so AWBs can't be split by picked month. Tell me the column name and I'll add it.</div></div>`;
+  const M=lossMonths(d.asOf),all=lossRows(side),rows=all.filter(r=>M.includes(r.pm)),older=all.filter(r=>r.pm&&r.pm<M[0]),nopk=all.filter(r=>!r.pm);
+  const agg=arr=>{const o={n:0,v:0};M.forEach(m=>o[m]={n:0,v:0});arr.forEach(r=>{o[r.pm].n++;o[r.pm].v+=r.dv;o.n++;o.v+=r.dv});return o};
+  const cell=(c,bold)=>c.n?`<td class="lv${bold?' b':''}">${inr(c.v)}<small>${fmt(c.n)} AWB${c.n>1?'s':''}</small></td>`:`<td class="lv z">₹0</td>`;
+  const tr=(cls,label,arr,key,lvl,canOpen,extra)=>{const a=agg(arr),open=LS.open.has(key);
+    return `<tr class="${cls}" data-lk="${esc(key)}" ${canOpen?'data-tg':''}><td class="lb" style="padding-left:${12+lvl*20}px">${canOpen?`<span class="tw">${open?'▾':'▸'}</span>`:'<span class="tw"></span>'}${esc(label)}${extra||''}</td>${M.map(m=>cell(a[m],cls==='net')).join('')}${cell(a,true)}</tr>`};
+  const kid=(arr,piv,key,lvl,path)=>{const fields=['l'].concat(LDRILL[side][piv]);const f=fields[path.length];if(!f)return '';
+    const g=new Map();arr.forEach(r=>{const v=f==='l'?r.loc:(r[f]||'(blank)');if(!g.has(v))g.set(v,[]);g.get(v).push(r)});
+    return [...g.entries()].sort((a,b)=>agg(b[1]).v-agg(a[1]).v).map(([v,sub])=>{const k=key+'\u0001'+v;const deeper=path.length+1<fields.length;
+      const ex=f==='l'&&lvl===1?`<span class="rgx">${esc((X.locRegion||{})[v]||'')}</span>`:'';
+      return tr('lv'+Math.min(lvl,3),v,sub,k,lvl,deeper,ex)+(deeper&&LS.open.has(k)?kid(sub,piv,k,lvl+1,path.concat(v)):'')}).join('')};
+  let body=tr('net',title.replace(/ · estimated$/,''),rows,side,0,false);
+  LPIV.forEach(p=>{const arr=rows.filter(r=>r.piv===p),key=side+'|'+p;const lv=['l'].concat(LDRILL[side][p]).map(f=>LFL[f]).join(' › ');
+    body+=tr('bk',LPL[p],arr,key,0,arr.length>0,arr.length?`<span class="cut">${esc(lv)}</span>`:'')+(LS.open.has(key)?kid(arr,p,key,1,[]):'')});
+  const pre=older.length?`${fmt(older.length)} AWBs (${inr(older.reduce((s,r)=>s+r.dv,0))}) picked before ${monLbl(M[0])} aren't shown.`:'';
+  const ML=M[M.length-1];const cur=agg(rows)[ML];const curNote=!cur.n?` ${monLbl(ML)} stays at ₹0 until AWBs picked this month pass day 10.`:'';
+  return `<div class="rp-card lossc" data-side="${side}"><div class="cd-head"><div><h2>${title}</h2><div class="sub">${sub} · base ${esc(d.asOf||'')} · ${fmt(rows.length)} AWBs</div></div>
+    <div class="rp-tools"><button class="mini" type="button" data-lx="${side}" data-mode="expand">Expand all</button><button class="mini" type="button" data-lx="${side}" data-mode="collapse">Collapse</button><button class="mini" type="button" data-lcsv="${side}">Download AWBs</button></div></div>
+    <div class="lscroll"><table class="rt lt"><thead><tr><th>Loss bucket</th>${M.map(m=>`<th>${monLbl(m)}</th>`).join('')}<th>Grand total</th></tr></thead><tbody>${body}</tbody></table></div>
+    <div class="note" style="margin-top:8px">${[pre,curNote,nopk.length?`${fmt(nopk.length)} AWBs have no picked date.`:''].filter(Boolean).join(' ')}</div></div>`}
+function renderLoss(){const root=document.getElementById('lossRoot');if(!root)return;
+  const all=[...lossRowsAny()];const reg=X.locRegion||{};
+  const cnt=(k,f)=>{const m=new Map();all.forEach(r=>{const v=f(r);if(v)m.set(v,(m.get(v)||0)+1)});return [...m.entries()].sort((a,b)=>b[1]-a[1]).map(([v,n])=>({v,t:v,n}))};
+  const regs=sortRegions([...new Set(all.map(r=>r.rg))]).map(v=>({v,t:v}));
+  const bar=`<div class="rp-bar"><span class="flabel">Filters</span>${ms('lreg','Region',regs,LS.f.region)}${ms('lloc','Current location',cnt('loc',r=>LS.f.region.size&&!LS.f.region.has(r.rg)?'':r.loc),LS.f.loc,true)}${ms('lcl','Client',cnt('cl',r=>r.cl),LS.f.cl,true)}${ms('lmd','Manifest destination',cnt('md',r=>r.md),LS.f.md,true)}${ms('lhold','Hold (forward)',cnt('hold',r=>r.hold),LS.f.hold)}
+    <span class="flabel">HOV</span>${seg('lhov',[['all','All'],['hov','HOV'],['non','Non-HOV']],LS.hov)}<span class="flabel">Volumetric</span>${seg('lvol',[['all','All'],['vol','Volumetric'],['non','Non-volumetric']],LS.vol)}
+    <span class="flabel">Picked months</span>${seg('lnm',[['2','Last 2'],['3','Last 3']],String(LS.nm))}<button class="reset" type="button" data-lreset>Reset</button></div>`;
+  root.innerHTML=`<div class="rp-head"><div><div class="eyebrow">Reports · from the latest base files</div><h1>Estimated losses</h1><div class="note">Pending AWBs aged <b>more than 10 days</b> in At Dock, Received at DC and BRSNR, valued at <b>debit value</b> (product value, capped at ₹5,000), by the <b>month they were picked</b>. Shows the current picked month and the one or two before it (Picked months switch); the numbers change with every base upload. Click a bucket to break it down the same way as the pendency tables.</div></div>
+    <div class="rp-tools"><button class="btn ghost" type="button" data-lrefresh>Refresh</button></div></div>${bar}
+    ${lossTable('fwd','DC Forward Floor Miss · estimated','Forward base')}${lossTable('rev','Floor Miss RVP · estimated','Reverse base')}`;
+  bindMs(root,{lreg:LS.f.region,lloc:LS.f.loc,lcl:LS.f.cl,lmd:LS.f.md,lhold:LS.f.hold},renderLoss);
+  root.querySelectorAll('[data-seg="lhov"]').forEach(b=>b.onclick=()=>{LS.hov=b.dataset.v;renderLoss()});
+  root.querySelectorAll('[data-seg="lvol"]').forEach(b=>b.onclick=()=>{LS.vol=b.dataset.v;renderLoss()});
+  root.querySelectorAll('[data-seg="lnm"]').forEach(b=>b.onclick=()=>{LS.nm=+b.dataset.v;try{localStorage.setItem('lossMonths',LS.nm)}catch(e){}renderLoss()});
+  root.querySelector('[data-lreset]').onclick=()=>{Object.values(LS.f).forEach(s=>s.clear());LS.hov='all';LS.vol='all';renderLoss()};
+  root.querySelector('[data-lrefresh]').onclick=async()=>{LS.data={};LS.err={};renderLoss();await loadLossAll(true)};
+  root.querySelectorAll('tr[data-tg]').forEach(tr=>tr.onclick=()=>{const k=tr.dataset.lk;LS.open.has(k)?LS.open.delete(k):LS.open.add(k);const y=scrollY;renderLoss();scrollTo(0,y)});
+  root.querySelectorAll('[data-lx]').forEach(b=>b.onclick=()=>{const side=b.dataset.lx;if(b.dataset.mode==='collapse'){[...LS.open].filter(k=>k.startsWith(side)).forEach(k=>LS.open.delete(k))}
+    else{LPIV.forEach(p=>LS.open.add(side+'|'+p));root.querySelectorAll(`.lossc[data-side="${side}"] tr[data-tg]`).forEach(tr=>LS.open.add(tr.dataset.lk))}const y=scrollY;renderLoss();scrollTo(0,y)});
+  root.querySelectorAll('[data-lcsv]').forEach(b=>b.onclick=()=>{const side=b.dataset.lcsv,d=LS.data[side];if(!d||!d.loss)return;const M=lossMonths(d.asOf);
+    const rows=lossRows(side).filter(r=>M.includes(r.pm));const H=['AWB','Bucket','Picked month','Current location','Region','Ageing','Product value','Debit value','HOV','Volumetric','Client',side==='rev'?'Seller code':'Seller','Manifest code','Manifest destination','Manifest origin','Bin level','Message','Action user'].concat(side==='rev'?['Shipment RCA']:['Hold flag']);
+    const out=[H].concat(rows.map(r=>[r.awb,LPL[r.piv],monLbl(r.pm),r.loc,r.rg,r.age,r.pv,r.dv,r.hov?'HOV':'',r.vol?'Volumetric':'',r.cl,r.se,r.mc,r.md,r.mo,r.bin,r.msg,r.au].concat(side==='rev'?[r.srca]:[r.hold])));
+    const csv=out.map(r=>r.map(v=>`"${String(v==null?'':v).replace(/"/g,'""')}"`).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download=`Estimated losses ${side==='rev'?'reverse':'forward'} ${d.asOf||''}.csv`;a.click()});
+}
+function* lossRowsAny(){for(const s of ['fwd','rev']){const keep=LS.f;const save={region:new Set(keep.region),loc:new Set(keep.loc),cl:new Set(keep.cl),hold:new Set(keep.hold),md:new Set(keep.md)};
+  // option lists ignore their own filters so you can always pick more
+  Object.values(keep).forEach(x=>x.clear());const r=lossRows(s);Object.keys(save).forEach(k=>save[k].forEach(v=>keep[k].add(v)));yield* r}}
+async function loadLossAll(force){if(LS.busy)return;LS.busy=true;try{await Promise.all(['fwd','rev'].map(s=>loadLoss(s,force).catch(e=>{LS.err[s]='Couldn’t read the '+(s==='rev'?'reverse':'forward')+' base: '+(e.message||e)})))}finally{LS.busy=false}if(X.view()==='loss')renderLoss()}
+
+const prev=X.onView;X.onView=v=>{prev&&prev(v);if(v==='proc'||v==='closure'||v==='floor')show(v);if(v==='loss'){renderLoss();loadLossAll(false)}};
+const v0=X.view();if(v0==='proc'||v0==='closure'||v0==='floor')show(v0);if(v0==='loss'){renderLoss();loadLossAll(false)}
 // preload: fetch both report payloads now so opening a tab is instant; repaint an open tab only if the data changed
 setTimeout(()=>{
   const was=DATA&&DATA.fetchedAt;load(false,true).then(r=>{const v=X.view();if(r.fetchedAt!==was){if(v==='proc')renderProc();if(v==='closure')renderClosure()}}).catch(()=>{});
