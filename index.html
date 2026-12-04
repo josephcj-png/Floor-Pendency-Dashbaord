@@ -3528,7 +3528,10 @@ const css=document.createElement('style');css.textContent=`
 .mom-chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600;background:var(--teal-soft);color:var(--teal-deep)}
 .mom-chip.wh{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
 .mom-chip.due{background:var(--lime-soft);color:var(--ink)}.mom-chip.due.late{background:var(--bad-soft);color:var(--bad)}
-.mom-chip.src{background:#EEE8FB;color:#5B3FB8}
+.mom-chip.src{background:#EEE8FB;color:#5B3FB8}.mom-chip.ok{background:var(--teal-soft);color:var(--teal-deep)}
+.mom-close{grid-column:2/-1;margin-top:6px;display:grid;gap:6px}.mom-tbl .mom-close{grid-column:3/5}
+.mom-close textarea{width:100%;box-sizing:border-box;min-height:54px;border:1px solid var(--line-strong);border-radius:8px;padding:7px 9px;font:13px/1.4 var(--font-ui);background:var(--bg);color:var(--ink);resize:vertical}
+.mom-close .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.mom-close .err{color:var(--bad);font-size:12px}
 .mom-it .upd{margin-top:6px;font-size:12.5px;background:var(--bg);border-radius:7px;padding:5px 8px}
 .mom-it .acts{display:flex;gap:6px}
 .mom-it .acts button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:12px;padding:2px 4px}.mom-it .acts button:hover{color:var(--teal-deep)}
@@ -3565,7 +3568,7 @@ table.mom-tbl{width:100%;border-collapse:collapse;font-size:13.5px}
 @media (max-width:700px){.mom-tbl thead{display:none}.mom-tbl,.mom-tbl tbody,.mom-tbl tr,.mom-tbl td{display:block;width:auto!important}.mom-tbl tr{border-top:6px solid var(--bg)}.mom-tbl td{border-top:0;padding:8px 12px}.mom-tbl td.poc::before{content:'POC: ';color:var(--muted);font-size:12px}}
 html[data-theme="dark"] .mom-tbl thead th{background:#062b12;color:#9dffb5}`;document.head.appendChild(css);
 
-const ST={list:null,canEdit:false,loading:false,err:'',day:'open',owner:'',q:'',status:'open',edit:null,saving:false,layout:(()=>{try{return localStorage.getItem('momLayout')||'table'}catch(e){return 'table'}})()};
+const ST={canClose:new Set(),mine:null,list:null,canEdit:false,loading:false,err:'',day:'open',owner:'',q:'',status:'open',edit:null,saving:false,layout:(()=>{try{return localStorage.getItem('momLayout')||'table'}catch(e){return 'table'}})()};
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(new Date());
 const dLbl=d=>{if(!d)return '';const t=today();if(d===t)return 'Today';const y=new Date(Date.parse(t)-864e5).toISOString().slice(0,10);if(d===y)return 'Yesterday';const x=new Date(d+'T00:00:00');return x.toLocaleDateString('en-IN',{day:'numeric',month:'short'})};
 const people=()=>{const P=(B.config&&B.config.people)||{};return Object.keys(P).map(e=>P[e]&&P[e].name).filter(Boolean)};
@@ -3609,16 +3612,21 @@ function bindForm(f,m,done){const ta=f.querySelector('.mpt');ownerAuto(f.querySe
     const mom=Object.assign({},m||{},{point,owner:f.querySelector('.own').value.trim().replace(/,\s*$/,''),where:f.querySelector('.whr').value.trim(),due:f.querySelector('.dt').value,date:(f.querySelector('.dd')||{}).value||(m&&m.date)||today()});
     if(f.querySelector('.upd'))mom.update=f.querySelector('.upd').value.trim();
     const btn=f.querySelector('button[type=submit]');btn.disabled=true;er.textContent='';
-    try{const r=await API('momSave',{mom});ST.list=r.moms;ST.canEdit=r.canEdit;btn.disabled=false;
+    try{const r=await API('momSave',{mom});take(r);btn.disabled=false;
       if(!m||!m.id){ta.value='';f.querySelector('.own').value='';f.querySelector('.whr').value='';f.querySelector('.dt').value='';const s=f.querySelector('.mom-saved');s.textContent='Saved ✓';setTimeout(()=>{s.textContent=''},1800);ta.focus()}
       done&&done(r);if(X.view()==='mom')render(true)}catch(x){btn.disabled=false;er.textContent=x.message||'Couldn’t save. Try again.'}}}
-let LP=null;function load(force){if(LP)return LP;if(ST.list&&!force)return Promise.resolve();LP=(async()=>{try{const r=await API('moms',{});ST.list=r.moms;ST.canEdit=r.canEdit;ST.err=''}catch(x){ST.err=x.message||'Couldn’t read the MOMs.';if(!ST.list)ST.list=null}LP=null;fab()})();return LP}
-function filtered(){const t=today(),q=ST.q.toLowerCase();return (ST.list||[]).filter(m=>(ST.status==='all'||(ST.status==='open'?m.status!=='Done':m.status==='Done'))&&(!ST.owner||String(m.owner).toLowerCase().includes(ST.owner.toLowerCase()))
+let LP=null;function load(force){if(LP)return LP;if(ST.list&&!force)return Promise.resolve();LP=(async()=>{try{const r=await API('moms',{});take(r);ST.err=''}catch(x){ST.err=x.message||'Couldn’t read the MOMs.';if(!ST.list)ST.list=null}LP=null;fab()})();return LP}
+// a server answer: the list, whether this person edits, and which points they (a POC) may close
+function take(r){ST.list=r.moms;ST.canEdit=!!r.canEdit;ST.canClose=new Set(r.canClose||[]);if(ST.mine==null)ST.mine=!ST.canEdit&&ST.canClose.size>0}
+const mayTick=m=>ST.canEdit||ST.canClose.has(m.id);
+const istDay=iso=>{const d=new Date(iso);return isNaN(d)?'':new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(d)};
+const closedChip=m=>m.status==='Done'&&m.upBy?`<span class="mom-chip ok">✓ Closed by ${esc(X.pname?X.pname(m.upBy):m.upBy)}${m.upAt?' · '+esc(dLbl(istDay(m.upAt))):''}</span>`:'';
+function filtered(){const t=today(),q=ST.q.toLowerCase();return (ST.list||[]).filter(m=>(!ST.mine||ST.canEdit||ST.canClose.has(m.id))&&(ST.status==='all'||(ST.status==='open'?m.status!=='Done':m.status==='Done'))&&(!ST.owner||String(m.owner).toLowerCase().includes(ST.owner.toLowerCase()))
   &&(ST.day==='open'||ST.day==='all'||m.date===(ST.day==='today'?t:ST.day))&&(!q||[m.point,m.owner,m.where,m.update].join(' ').toLowerCase().includes(q)))}
 function item(m){const t=today(),late=m.status!=='Done'&&m.due&&m.due<t;
   return `<div class="mom-it${m.status==='Done'?' done':''}${late?' late':''}" data-id="${esc(m.id)}">
-   <input type="checkbox" class="ck" ${m.status==='Done'?'checked':''} ${ST.canEdit?'':'disabled'} title="${m.status==='Done'?'Done':'Mark done'}" aria-label="Done">
-   <div><div class="pt">${esc(m.point)}</div><div class="meta">${m.owner?`<span class="mom-chip">👤 ${esc(m.owner)}</span>`:''}${m.where?`<span class="mom-chip wh">${esc(m.where)}</span>`:''}${m.due?`<span class="mom-chip due${late?' late':''}">Due ${esc(dLbl(m.due))}${late?' · overdue':''}</span>`:''}${/transcript/i.test(m.source)?'<span class="mom-chip src">From the call transcript</span>':''}<span>${esc(dLbl(m.date))} call${m.by?' · added by '+esc(X.pname?X.pname(m.by):m.by):''}</span></div>
+   <input type="checkbox" class="ck" ${m.status==='Done'?'checked':''} ${mayTick(m)?'':'disabled'} title="${m.status==='Done'?'Done':'Mark done'}" aria-label="Done">
+   <div><div class="pt">${esc(m.point)}</div><div class="meta">${closedChip(m)}${m.owner?`<span class="mom-chip">👤 ${esc(m.owner)}</span>`:''}${m.where?`<span class="mom-chip wh">${esc(m.where)}</span>`:''}${m.due?`<span class="mom-chip due${late?' late':''}">Due ${esc(dLbl(m.due))}${late?' · overdue':''}</span>`:''}${/transcript/i.test(m.source)?'<span class="mom-chip src">From the call transcript</span>':''}<span>${esc(dLbl(m.date))} call${m.by?' · added by '+esc(X.pname?X.pname(m.by):m.by):''}</span></div>
     ${m.update?`<div class="upd"><b>Update:</b> ${esc(m.update)}${m.upBy?` <span class="note">· ${esc(X.pname?X.pname(m.upBy):m.upBy)}</span>`:''}</div>`:''}</div>
    ${ST.canEdit?`<div class="acts"><button type="button" data-ed>Edit</button><button type="button" class="del" data-del>Delete</button></div>`:'<div></div>'}</div>`}
 function textFor(arr){const byDay={};arr.forEach(m=>{(byDay[m.date]=byDay[m.date]||[]).push(m)});
@@ -3641,9 +3649,9 @@ function dcRows(arr){const t=today(),L=DCS(),ord=new Map(L.map((x,i)=>[x.dc,i]))
   return rows.sort((a,b)=>b.late-a.late||b.open-a.open||rank(a)-rank(b)||a.dc.localeCompare(b.dc))}
 function liItem(m,multi){const t=today(),late=m.status!=='Done'&&m.due&&m.due<t;
   return `<li class="mom-it mt-li${m.status==='Done'?' done':''}${late?' late':''}" data-id="${esc(m.id)}">
-   <input type="checkbox" class="ck" ${m.status==='Done'?'checked':''} ${ST.canEdit?'':'disabled'} title="${m.status==='Done'?'Done':'Mark done'}" aria-label="Done">
+   <input type="checkbox" class="ck" ${m.status==='Done'?'checked':''} ${mayTick(m)?'':'disabled'} title="${m.status==='Done'?'Done':'Mark done'}" aria-label="Done">
    <div><div class="pt">${esc(m.point)}${multi&&m.owner?` <span class="note">— ${esc(m.owner)}</span>`:''}</div>
-    <div class="meta">${m.due?`<span class="mom-chip due${late?' late':''}">Due ${esc(dLbl(m.due))}${late?' · overdue':''}</span>`:''}${/transcript/i.test(m.source)?'<span class="mom-chip src">Transcript</span>':''}<span>${esc(dLbl(m.date))} call</span></div>
+    <div class="meta">${closedChip(m)}${m.due?`<span class="mom-chip due${late?' late':''}">Due ${esc(dLbl(m.due))}${late?' · overdue':''}</span>`:''}${/transcript/i.test(m.source)?'<span class="mom-chip src">Transcript</span>':''}<span>${esc(dLbl(m.date))} call</span></div>
     ${m.update?`<div class="upd"><b>Update:</b> ${esc(m.update)}</div>`:''}</div>
    ${ST.canEdit?`<div class="acts"><button type="button" data-ed>Edit</button><button type="button" class="del" data-del>Delete</button></div>`:'<div></div>'}</li>`}
 function tableHtml(arr){const R=dcRows(arr);
@@ -3654,13 +3662,13 @@ function tableHtml(arr){const R=dcRows(arr);
 function textByDc(arr){const d=new Date(today()+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
   return `*Floor Pendency Call MOM · ${d}*\n\n`+dcRows(arr).map(r=>{const who=r.own.length?r.own:r.mapped;return `*${r.dc}*${who.length?` (${who.join(', ')})`:''}\n`+r.pts.map((m,i)=>`${i+1}. ${m.point}${r.own.length>1&&m.owner?` — ${m.owner}`:''}${m.due?` · due ${dLbl(m.due)}`:''}${m.status==='Done'?' ✅':''}${m.update?`\n   Update: ${m.update}`:''}`).join('\n')}).join('\n\n')}
 function render(keepScroll){const root=document.getElementById('momRoot');if(!root)return;const y=scrollY;
-  const head=`<div class="tv-head"><div><div class="eyebrow">Calls · Floor Pendency Call</div><h2>Minutes of meeting</h2><div class="note">Points, owners and follow-ups from the call. Everyone can see this page; ${esc(editorNames().join(', '))} can add and edit.</div></div></div>`;
+  const head=`<div class="tv-head"><div><div class="eyebrow">Calls · Floor Pendency Call</div><h2>Minutes of meeting</h2><div class="note">Points, owners and follow-ups from the call. Everyone can see this page; ${esc(editorNames().join(', '))} can add and edit.${!ST.canEdit&&ST.canClose.size?' <b>To close a point for your DC, tick it and write what was done.</b>':''}</div></div></div>`;
   if(ST.err&&!ST.list){root.innerHTML=head+`<div class="banner warn">${esc(ST.err)}</div>`;return}
   if(!ST.list){root.innerHTML=head+'<div class="card empty">Reading the MOMs…</div>';load().then(()=>{if(ST.list||ST.err)render()});return}
   const t=today(),days=[...new Set(ST.list.map(m=>m.date))].sort().reverse().slice(0,40);
   const F=filtered();const open=ST.list.filter(m=>m.status!=='Done');
   const seg=(k,opts,cur)=>`<span class="seg" role="group">${opts.map(([v,l])=>`<button type="button" data-${k}="${v}" aria-pressed="${cur===v}">${l}</button>`).join('')}</span>`;
-  const bar=`<div class="mom-bar"><span class="flabel">Show</span>${seg('st',[['open',`Open (${open.length})`],['done','Done'],['all','All']],ST.status)}
+  const bar=`<div class="mom-bar">${!ST.canEdit&&ST.canClose.size?seg('mine',[['1',`My DCs (${ST.list.filter(m=>ST.canClose.has(m.id)&&m.status!=='Done').length} open)`],['0','All points']],ST.mine?'1':'0'):''}<span class="flabel">Show</span>${seg('st',[['open',`Open (${open.length})`],['done','Done'],['all','All']],ST.status)}
     <select data-day aria-label="Call date"><option value="open" ${ST.day==='open'?'selected':''}>All dates</option><option value="today" ${ST.day==='today'?'selected':''}>Today's call</option>${days.filter(d=>d!==t).map(d=>`<option value="${d}" ${ST.day===d?'selected':''}>${esc(dLbl(d))} call</option>`).join('')}</select>
     <input type="search" data-q placeholder="Search points, owners, DCs" value="${esc(ST.q)}"><input data-own placeholder="Owner" value="${esc(ST.owner)}" style="width:150px">
     ${seg('lay',[['table','DC table'],['list','List']],ST.layout)}<button class="mini" type="button" data-wa>Copy for WhatsApp</button><button class="mini" type="button" data-csv>Download CSV</button><button class="mini" type="button" data-reload>Refresh</button></div>`;
@@ -3672,6 +3680,7 @@ function render(keepScroll){const root=document.getElementById('momRoot');if(!ro
   root.innerHTML=head+add+bar+body;if(keepScroll)scrollTo(0,y);
   const af=root.querySelector('#momAdd');if(af)bindForm(af,null,null);
   root.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{ST.status=b.dataset.st;render()});
+  root.querySelectorAll('[data-mine]').forEach(b=>b.onclick=()=>{ST.mine=b.dataset.mine==='1';render()});
   root.querySelectorAll('[data-lay]').forEach(b=>b.onclick=()=>{ST.layout=b.dataset.lay;try{localStorage.setItem('momLayout',ST.layout)}catch(e){}render(true)});
   root.querySelector('[data-day]').onchange=e=>{ST.day=e.target.value;render()};
   const qi=root.querySelector('[data-q]');qi.oninput=()=>{ST.q=qi.value;clearTimeout(qi._t);qi._t=setTimeout(()=>{render(true);const n=document.querySelector('#momRoot [data-q]');n.focus();n.setSelectionRange(n.value.length,n.value.length)},250)};
@@ -3681,10 +3690,23 @@ function render(keepScroll){const root=document.getElementById('momRoot');if(!ro
     const csv=rows.map(r=>r.map(v=>`"${String(v==null?'':v).replace(/"/g,'""')}"`).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download='MOMs '+t+'.csv';a.click()};
   root.querySelector('[data-reload]').onclick=async()=>{await load(true);render(true)};
   root.querySelectorAll('.mom-it').forEach(el=>{const m=ST.list.find(x=>x.id===el.dataset.id);if(!m)return;
-    el.querySelector('.ck').onchange=async e=>{const ck=e.target;ck.disabled=true;try{const r=await API('momSave',{mom:Object.assign({},m,{status:ck.checked?'Done':'Open'})});ST.list=r.moms;if(ck.checked&&X.confetti){const b=ck.getBoundingClientRect();X.confetti(b.left+9,b.top+9,18)}render(true)}catch(x){ck.checked=!ck.checked;ck.disabled=false;toast(x.message||'Couldn’t save')}};
+    el.querySelector('.ck').onchange=async e=>{const ck=e.target;if(!ST.canEdit){pocTick(el,m,ck);return}ck.disabled=true;try{const r=await API('momSave',{mom:Object.assign({},m,{status:ck.checked?'Done':'Open'})});ST.list=r.moms;if(ck.checked&&X.confetti){const b=ck.getBoundingClientRect();X.confetti(b.left+9,b.top+9,18)}render(true)}catch(x){ck.checked=!ck.checked;ck.disabled=false;toast(x.message||'Couldn’t save')}};
     el.querySelector('[data-ed]')?.addEventListener('click',()=>{const f=document.createElement('form');f.className='mom-edit';f.innerHTML=formHtml(m,false);el.querySelector('.acts').remove();el.appendChild(f);bindForm(f,m,()=>render(true));f.querySelector('.mpt').focus()});
     el.querySelector('[data-del]')?.addEventListener('click',async ev=>{const b=ev.target;if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Delete?';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Delete'}},3000);return}
       try{const r=await API('momDelete',{id:m.id});ST.list=r.moms;render(true);toast('MOM point deleted')}catch(x){toast(x.message||'Couldn’t delete')}})})}
+// a POC closing one of their own points: they must say what was done; unticking a done point reopens it
+async function pocTick(el,m,ck){
+  if(!ck.checked){ck.disabled=true;try{take(await API('momClose',{id:m.id,done:false}));toast('Point reopened');render(true)}catch(x){ck.checked=true;ck.disabled=false;toast(x.message||'Couldn’t reopen')}return}
+  ck.checked=false;if(el.querySelector('.mom-close'))return el.querySelector('.mom-close textarea').focus();
+  const f=document.createElement('form');f.className='mom-close';f.innerHTML=`<textarea required placeholder="What was done? e.g. 412 AWBs traced, RCA shared on mail" aria-label="What was done"></textarea>
+    <div class="row"><button class="btn" type="submit">Close point</button><button class="mini" type="button" data-x>Cancel</button><span class="err"></span></div>`;
+  el.appendChild(f);const ta=f.querySelector('textarea');ta.focus();
+  ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();f.requestSubmit()}if(e.key==='Escape')f.remove()};
+  f.querySelector('[data-x]').onclick=()=>f.remove();
+  f.onsubmit=async e=>{e.preventDefault();const u=ta.value.trim();if(!u){f.querySelector('.err').textContent='Write what was done first.';ta.focus();return}
+    const b=f.querySelector('button[type=submit]');b.disabled=true;b.textContent='Closing…';
+    try{take(await API('momClose',{id:m.id,done:true,update:u}));if(X.confetti){const r=ck.getBoundingClientRect();X.confetti(r.left+9,r.top+9,18)}toast('Point closed');render(true)}
+    catch(x){b.disabled=false;b.textContent='Close point';f.querySelector('.err').textContent=x.message||'Couldn’t close it.'}}}
 // quick add from any view, for the editors
 function fab(){let b=document.getElementById('momFab');if(!ST.canEdit){if(b)b.remove();return}
   if(!b){b=document.createElement('button');b.id='momFab';b.type='button';b.className='mom-fab';b.title='Add a MOM point (M)';b.innerHTML='<span style="font-size:16px;line-height:1">＋</span> MOM';b.onclick=()=>quick();document.body.appendChild(b)}
