@@ -595,10 +595,8 @@ html[data-theme="dark"] .theme-tog .ic .moon{opacity:0;transform:rotate(90deg) s
     <a href="#loss" data-view="loss"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 3h7M4.5 6h7M4.5 3c2.8 0 4 1.3 4 3s-1.2 3-4 3l5 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Estimated losses</span></a>
     <div class="side-sep" data-noviewer><span>Calls</span></div>
     <a href="#mom" data-view="mom" data-noviewer><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.5h7l2 2v9h-9z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M5.5 7h5M5.5 9.5h5M5.5 12h3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>MOMs</span></a>
-    <div class="side-sep" data-noviewer><span>Tasks</span></div>
-    <a href="#tasks" data-view="tasks" data-noviewer><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5l1.3 1.3L7 3M3 10.5l1.3 1.3L7 9M9 5h4.5M9 11h4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="navTasksLbl">Task assigner</span><b class="badge" id="taskBadge" hidden></b></a>
+    <div class="side-sep" data-admin hidden><span>Settings</span></div>
     <a href="#pocs" data-view="pocs" data-admin hidden><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6" cy="5.5" r="2.3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2 13c.6-2.2 2.1-3.3 4-3.3s3.4 1.1 4 3.3M11 5.5h3M12.5 4v3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>POC mapping</span></a>
-    <a href="#custom" data-view="custom" data-admin hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5h10v11H3zM5.5 6h5M5.5 8.5h5M5.5 11h3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg><span>Custom action items</span></a>
     <a href="#upload" data-view="upload" data-upload hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 11V2.5M4.5 6 8 2.5 11.5 6M2.5 10.5v3h11v-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Upload base file</span></a>
   </nav>
   <button class="theme-tog" id="themeTog" type="button" role="switch" aria-checked="false" title="Dark mode"><span class="ic" aria-hidden="true"><svg class="moon" viewBox="0 0 16 16"><path d="M13.2 10.1A5.6 5.6 0 0 1 5.9 2.8a5.6 5.6 0 1 0 7.3 7.3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span><span class="lbl">Dark mode</span><i class="trk" aria-hidden="true"></i></button>
@@ -700,9 +698,7 @@ html[data-theme="dark"] .theme-tog .ic .moon{opacity:0;transform:rotate(90deg) s
     <section class="card" id="rholdplan" hidden></section>
   </div></main>
 </div>
-<div id="view-tasks" hidden><main class="wrap"><div class="inner" id="tasksRoot"></div></main></div>
 <div id="view-pocs" hidden><main class="wrap"><div class="inner" id="pocsRoot"></div></main></div>
-<div id="view-custom" hidden><main class="wrap"><div class="inner" id="customRoot"></div></main></div>
 <div id="view-upload" hidden><main class="wrap"><div class="inner" id="uploadRoot"></div></main></div>
 <div id="view-proc" hidden><main class="wrap"><div class="inner" id="procRoot"></div></main></div>
 <div id="view-closure" hidden><main class="wrap"><div class="inner" id="closureRoot"></div></main></div>
@@ -713,7 +709,6 @@ html[data-theme="dark"] .theme-tog .ic .moon{opacity:0;transform:rotate(90deg) s
 </div></div>
 <div class="scrim" id="scrim" hidden></div>
 <div class="gate" id="gate" hidden></div>
-<aside class="drawer" id="drawer" hidden aria-label="Task detail"></aside>
 
 <script>
 window.startDash=function(D,OPT){OPT=OPT||{};
@@ -1043,16 +1038,9 @@ function renderInsightsBasic(){
     let s=`<b>${fmt(tot)}</b> AWBs across ${locs.length} DCs. <b>${esc(dims.loc[locs[0].l])}</b> holds ${pct(locs[0].n,tot)}, and the top three DCs hold ${pct(top3,tot)}. ${pct(old,tot)} is 11 days or older.`;
     if(hovL.length&&hovL[0].v)s+=` HOV pending is ${rs(p.hv)}, led by ${esc(dims.loc[hovL[0].l])} (${rs(hovL[0].v)}).`;
     const sp=spikesOf(p,ages).slice(0,4);
-    const tp=TASK_PIVOT[name];const L=tp?tasks.filter(t=>(t.pivot||'At Dock')===tp):[];
-    const live=L.filter(t=>t.status!=='Closed'),wip=L.filter(t=>t.status==='In progress'),cl=L.filter(t=>t.status==='Closed'),auto=cl.filter(t=>t.closedBy==='auto');
-    const ups=[];L.forEach(t=>(t.updates||[]).forEach(u=>u.remark&&ups.push({t,u})));ups.sort((a,b)=>String(b.u.at).localeCompare(String(a.u.at)));
-    const p0=live.filter(t=>t.prio==='P0').length;
     el.innerHTML=`<div class="eyebrow">Summary</div><p class="ins-p">${s}</p>
       ${sp.length?`<h5>Spikes to look at</h5><ul class="ins-l">${sp.map(x=>`<li><b>${esc(x.loc)}</b> · day ${esc(x.day)}: ${fmt(x.n)} AWBs against a normal ${x.avg<1?'under 1':fmt(x.avg)} a day</li>`).join('')}</ul>`:''}
-      <h5>From the field</h5>${tp?(L.length?`<p class="ins-p">${fmt(live.length)} tasks pending (${fmt(wip.length)} in progress${p0?`, ${fmt(p0)} P0`:''}) and ${fmt(cl.length)} closed${auto.length?`, ${fmt(auto.length)} of them cleared from pendency`:''}.</p>
-      ${ups.length?`<ul class="ins-l rem">${ups.slice(0,4).map(({t,u})=>`<li><b>${esc(t.loc||'')}</b> · ${esc(pname(u.byEmail||''))}, ${ago(u.at)}<span class="st ${u.status==='In progress'?'In':esc(u.status)}">${esc(u.status)}</span><q></q></li>`).join('')}</ul>`:'<p class="note">No POC remarks yet.</p>'}`:'<p class="note">No tasks for this pivot yet.</p>'):'<p class="note">Tasks for this pivot come later.</p>'}
-      <p class="note ins-foot">Built from the ${esc(D.asOf)} base and POC updates.</p>`;
-    el.querySelectorAll('.rem q').forEach((q,j)=>{const r=ups[j].u.remark;q.textContent=r.length>140?r.slice(0,137)+'…':r});
+      <p class="note ins-foot">Built from the ${esc(D.asOf)} base.</p>`;
   });
 }
 // ---------- summary panels built from the detail cube ----------
@@ -1173,20 +1161,7 @@ function insBrsnr(i,ages){
   return h;
 }
 let LOCI=null;
-function fieldBlock(name,tasks){
-  const tp=TASK_PIVOT[name];if(!tp)return {html:'',bind:()=>{}};
-  const pname=(window.SFX&&window.SFX.pname)||(e=>e);
-  const ago=iso=>{const m=(Date.now()-Date.parse(iso))/6e4;if(m<60)return Math.max(1,Math.round(m))+' min ago';const h=m/60;if(h<24)return Math.round(h)+' h ago';return Math.round(h/24)+' d ago'};
-  if(!LOCI){LOCI=new Map();dims.loc.forEach((v,k)=>LOCI.set(v,k))}
-  const okLoc=name=>{const l=LOCI.get(name);if(l==null)return !S.loc.size&&!S.region.size;return (!S.loc.size||S.loc.has(l))&&(!S.region.size||[...S.region].some(r=>regLocs[r].has(l)))};
-  const L=tasks.filter(t=>(t.pivot||'At Dock')===tp&&(!t.loc||okLoc(t.loc)));
-  const live=L.filter(t=>t.status!=='Closed'),wip=L.filter(t=>t.status==='In progress'),cl=L.filter(t=>t.status==='Closed'),auto=cl.filter(t=>t.closedBy==='auto');
-  const ups=[];L.forEach(t=>(t.updates||[]).forEach(u=>u.remark&&ups.push({t,u})));ups.sort((a,b)=>String(b.u.at).localeCompare(String(a.u.at)));
-  const p0=live.filter(t=>t.prio==='P0').length;const top=ups.slice(0,5);
-  const html=`<h5>Remarks from regional POCs</h5>${L.length?`<p class="ins-p ins-sub">${fmt(live.length)} tasks pending (${fmt(wip.length)} in progress${p0?`, ${fmt(p0)} P0`:''}) and ${fmt(cl.length)} closed${auto.length?`, ${fmt(auto.length)} of them cleared from pendency`:''}.</p>`:''}
-    ${top.length?`<ul class="ins-l rem">${top.map(({t,u})=>`<li><b>${esc(t.loc||'')}</b> · ${esc(pname(u.byEmail||''))}, ${ago(u.at)}<span class="st ${u.status==='In progress'?'In':esc(u.status)}">${esc(u.status)}</span><q></q></li>`).join('')}</ul>`:'<p class="note">No POC remarks yet.</p>'}`;
-  return {html,bind:el=>el.querySelectorAll('.rem q').forEach((q,j)=>{const r=top[j].u.remark;q.textContent=r.length>160?r.slice(0,157)+'…':r})};
-}
+function fieldBlock(){return {html:'',bind:()=>{}}}
 const INS_OPEN=new Set();
 // summary panels folded sideways (per pivot, remembered in this browser) so the table gets the full width
 const INS_SK='sfx-'+SIDE+'-ins-side';const INS_SIDE=new Set();try{(JSON.parse(localStorage.getItem(INS_SK)||'[]')||[]).forEach(n=>INS_SIDE.add(n))}catch(e){}
@@ -1205,7 +1180,7 @@ function insOne(i,el,tasks){{const name=dims.pivot[i];
     if(!body){el.innerHTML='';return}
     const f=fieldBlock(name,tasks);
     const open=INS_OPEN.has(name);
-    el.innerHTML=`<div class="ins-wrap${open?' open':''}"><div class="eyebrow">Summary</div>${body}${f.html}<p class="note ins-foot">Built from the ${esc(D.asOf)} ${REV?'reverse ':''}base${f.html?' and POC updates':''}. Follows the filters above.</p></div><button class="ins-more" type="button" aria-expanded="${open}">${open?'Show less':'Show full summary'}</button>`;
+    el.innerHTML=`<div class="ins-wrap${open?' open':''}"><div class="eyebrow">Summary</div>${body}${f.html}<p class="note ins-foot">Built from the ${esc(D.asOf)} ${REV?'reverse ':''}base. Follows the filters above.</p></div><button class="ins-more" type="button" aria-expanded="${open}">${open?'Show less':'Show full summary'}</button>`;
     f.bind(el);
     const w=el.querySelector('.ins-wrap'),bt=el.querySelector('.ins-more');
     // collapsed height: line up with the count table beside it (fallback 380px when the panel sits below the tables)
@@ -1383,8 +1358,8 @@ if($id('vsub')){const today=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolk
 const META=window.__META||(window.__META={});META[SIDE]=OPT.noBase?'<span class="chip">No '+SIDE_LBL.toLowerCase()+' base uploaded yet</span>':`<span class="chip">${SIDE_LBL} base <b>${esc(D.asOf)}</b></span><span class="chip"><b>${fmt(D.total-D.excludedNA-(D.otherReasons||0))}</b> AWBs considered</span><span class="chip"><b>${fmt(D.excludedNA)}</b> excluded (Ecom Data #N/A)</span>`;
 const FOOT=window.__FOOT||(window.__FOOT={});FOOT[SIDE]=REV?`Source: Reverse_Overall_Base_Final ${D.asOf}. Reverse pivot = Reason of Loss: At Dock = Connection pendency + Manifested + VIA DC pendency (Ageing 5–20 + 21+); Received at DC = Received_at_dc + MISROUTED (Ageing 3–20 + 21+); BRSNR = Reason of Loss BRSNR (Ageing 3–20 + 21+). Ageing = Ageing column. HOV = PV column = 1, or product value above ₹3,500. For Reverse Leg miss, Post BBB miss and No Landroval Details the bin level, message and action user are the DSP columns. AWBs with Ecom Data = #N/A are excluded throughout.`:`Source: Forward Overall Pendency base ${D.asOf}. Ageing = Ageing_from_Bag_Rec (At Dock 5–20 + 21+, Received at DC up to 20, Picked from Client 3–20, BRSNR all days); Region = Region (pivot "Region2"); HOV value = product_value (pivot "product_value2") where HOV2 = HOV. AWBs with Ecom Data = #N/A are excluded throughout.`;
 if(PRIMARY){
-const VIEWS=['forward','reverse','tasks','pocs','custom','proc','closure','floor','loss','mom','upload'];
-function setTab(t){if(!VIEWS.includes(t))t='forward';if(window.__VIEWER&&['mom','tasks','pocs','custom','upload'].includes(t))t='forward';VIEWS.forEach(v=>document.getElementById('view-'+v).hidden=v!==t);{const ve=document.getElementById('view-'+t);ve.classList.remove('view-in');void ve.offsetWidth;ve.classList.add('view-in')}document.querySelectorAll('.side-nav a').forEach(a=>{if(a.dataset.view===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});const ft=document.getElementById('foot'),mt=document.getElementById('meta'),sd=t==='reverse'?'rev':'fwd';ft.hidden=!(t==='forward'||t==='reverse');ft.textContent=(window.__FOOT||{})[sd]||'';if(window.__META)mt.innerHTML=window.__META[sd]||(sd==='rev'?'<span class="chip">No reverse base uploaded yet</span>':'');if(matchMedia('(max-width:760px)').matches)setSide(true);const sx=window.SFX;if(sx){if(t==='forward'&&sx.shown)sx.shown();if(t==='reverse'&&sx.rev)sx.rev.shown();sx.closeFields&&sx.closeFields();sx.rev&&sx.rev.closeFields&&sx.rev.closeFields()}window.SFX&&window.SFX.onView&&window.SFX.onView(t)}
+const VIEWS=['forward','reverse','pocs','proc','closure','floor','loss','mom','upload'];
+function setTab(t){if(!VIEWS.includes(t))t='forward';if(window.__VIEWER&&['mom','pocs','upload'].includes(t))t='forward';VIEWS.forEach(v=>document.getElementById('view-'+v).hidden=v!==t);{const ve=document.getElementById('view-'+t);ve.classList.remove('view-in');void ve.offsetWidth;ve.classList.add('view-in')}document.querySelectorAll('.side-nav a').forEach(a=>{if(a.dataset.view===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});const ft=document.getElementById('foot'),mt=document.getElementById('meta'),sd=t==='reverse'?'rev':'fwd';ft.hidden=!(t==='forward'||t==='reverse');ft.textContent=(window.__FOOT||{})[sd]||'';if(window.__META)mt.innerHTML=window.__META[sd]||(sd==='rev'?'<span class="chip">No reverse base uploaded yet</span>':'');if(matchMedia('(max-width:760px)').matches)setSide(true);const sx=window.SFX;if(sx){if(t==='forward'&&sx.shown)sx.shown();if(t==='reverse'&&sx.rev)sx.rev.shown();sx.closeFields&&sx.closeFields();sx.rev&&sx.rev.closeFields&&sx.rev.closeFields()}window.SFX&&window.SFX.onView&&window.SFX.onView(t)}
 // sidebar collapse
 const side=document.getElementById('side');
 function setSide(c){side.dataset.collapsed=String(c);const b=document.getElementById('sideToggle');b.setAttribute('aria-expanded',String(!c));b.title=c?'Expand sidebar':'Collapse sidebar';b.querySelector('span').textContent=c?'Expand':'Collapse';document.getElementById('scrim').hidden=c||!matchMedia('(max-width:760px)').matches;try{localStorage.setItem('sfx-side',c?'1':'0')}catch(e){}}
@@ -1898,7 +1873,7 @@ const PIVOTS=['At Dock','Received at DC','Picked from Client','BRSNR','Rev At Do
 const pvDisp=p=>String(p||'At Dock').replace(/^Rev /,'Reverse · ');
 const PR={P0:0,P1:1,P2:2};
 const STALE_H=24;
-const RT={db:true,me:BOOT.me,admin:!!(BOOT.me&&BOOT.me.admin),viewer:!!(BOOT.me&&BOOT.me.viewer),cfg:Object.assign({regions:[],l1:{},people:{},autoPlaced:[]},BOOT.config||{}),binds:BOOT.signedIn||{},preview:null,tasks:new Map((BOOT.tasks||[]).map(t=>[t.id,t])),loaded:true,readOnly:false};
+const RT={db:true,me:BOOT.me,admin:!!(BOOT.me&&BOOT.me.admin),viewer:!!(BOOT.me&&BOOT.me.viewer),cfg:Object.assign({regions:[],l1:{},people:{},autoPlaced:[]},BOOT.config||{}),binds:BOOT.signedIn||{},preview:null,tasks:new Map(),loaded:true,readOnly:false};
 const tv={owner:null,reassign:false,rq:'',rsel:new Set(),rnote:'',tab:'suggested',region:'All',kind:'All',prio:'All',status:'pending',open:null,busy:false,awbCache:new Map(),formErr:'',confirm:null,cErr:''};
 
 // ---------- helpers ----------
@@ -1944,10 +1919,8 @@ const pri=p=>p?`<span class="pri ${esc(p)}">${esc(p)}</span>`:'';
 
 // ---------- start ----------
 async function signOut(){if(RT.preview){RT.preview=null;applyScope();renderAll();return}window.APP.logout()}
-function setTasks(list){RT.tasks=new Map((list||[]).map(t=>[t.id,t]));CELLC.clear();refreshTaskMaps();renderAll();if(tv.open)renderDrawer();X.refreshInsights&&X.refreshInsights()}
-async function refreshTasks(){try{const r=await API('tasks');setTasks(r.tasks)}catch(e){}}
-X.getTasks=()=>[...RT.tasks.values()].filter(sees);X.pname=e=>pname(e);
-function start(){applyScope();renderAll();X.refreshInsights&&X.refreshInsights();setInterval(()=>{if(!document.hidden&&!tv.busy)refreshTasks()},60000)}
+X.getTasks=()=>[];X.pname=e=>pname(e);
+function start(){applyScope();renderAll();X.refreshInsights&&X.refreshInsights()}
 function applyScope(){
   if(isAdminView()||!isPoc()){X.setScope(null);return}
   const l2=myL2(),inL2=new Set(REGS().filter(g=>l2.includes(g.name)).flatMap(g=>g.dcs||[]));const extra=myL1().filter(l=>!inL2.has(l));
@@ -1956,10 +1929,7 @@ function applyScope(){
 
 // ---------- sidebar ----------
 function renderSide(){
-  document.getElementById('navTasksLbl').textContent=isAdminView()?'Task assigner':'My tasks';
   document.querySelectorAll('.side-nav [data-admin]').forEach(a=>a.hidden=!isAdminView());
-  const pend=[...RT.tasks.values()].filter(t=>t.status!=='Closed'&&sees(t)).length;
-  const b=document.getElementById('taskBadge');b.hidden=!pend;b.textContent=pend;
   const el=document.getElementById('sideMe');
   const em=myEmail();
   if(me()||em){const role=isAdminView()?'Admin':[myL2().length?'L2 · '+myL2().join(', '):'',myL1().length?'L1 · '+myL1().length+' DC'+(myL1().length>1?'s':''):''].filter(Boolean).join(' | ')||'Viewer';
@@ -1967,257 +1937,11 @@ function renderSide(){
     el.querySelector('b').textContent=RT.preview?'Previewing '+pname(RT.preview):em?pname(em):(RT.me&&RT.me.name)||'You';el.querySelector('.who span').textContent=role;
     el.querySelector('#signOut')?.addEventListener('click',signOut)}
   else el.innerHTML='';
-  // greeting in the header: time of day (IST) + open tasks
+  // greeting in the header: time of day (IST)
   const gr=document.getElementById('greet');if(gr){if(me()||em){const h=+new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',hour12:false}).format(new Date());
     const part=h<5?'Working late':h<12?'Good morning':h<17?'Good afternoon':'Good evening';const nm=String(RT.preview?pname(RT.preview):em?pname(em):(RT.me&&RT.me.name)||'').split(/[\s.@]/)[0];
-    gr.innerHTML=`${part}${nm?', <b></b>':''} · ${pend?`${fmt(pend)} open task${pend>1?'s':''}`:'no open tasks ✓'}`;const gb=gr.querySelector('b');if(gb)gb.textContent=nm.charAt(0).toUpperCase()+nm.slice(1)}else gr.textContent=''}
+    gr.innerHTML=`${part}${nm?', <b></b>':''}`;const gb=gr.querySelector('b');if(gb)gb.textContent=nm.charAt(0).toUpperCase()+nm.slice(1)}else gr.textContent=''}
   const pb=document.getElementById('previewBar');pb.hidden=!RT.preview;if(RT.preview){pb.innerHTML=`Previewing the dashboard as <b></b> <button class="mini" type="button">Exit preview</button>`;pb.querySelector('b').textContent=pname(RT.preview);pb.querySelector('button').onclick=signOut}
-}
-
-// ---------- task rows ----------
-function taskRow(t,sug){
-  const db=RT.tasks.get(t.id);let state='';
-  const covered=sug&&!db&&t.overlap&&t.n&&t.overlap>=t.n;
-  if(sug){state=db?stPill(db):covered?'<span class="st Sug" title="Every AWB in this suggestion is already in an open task">Already in open tasks</span>':(canAdmin()?`${t.overlap?`<span class="note" title="These AWBs are already in other open tasks and will be left out">${fmt(t.overlap)} AWBs already in open tasks</span>`:''}<button class="btn" type="button" data-assign="${esc(t.id)}">Assign</button>`:'<span class="st Sug">Not assigned</span>')}
-  else{const d=ageD(t);state=`${stPill(t)}${isStale(t)?'<span class="st Stale">No update '+ago(t.lastUpdateAt||t.assignedAt).replace(' ago','')+'</span>':''}${t.status==='Closed'&&!cleared(t)&&t.pending?`<span class="st Stale" title="Closed by the POC but these AWBs are still in today's pendency">${fmt(t.pending)} still in pendency</span>`:''}<span class="note">Task age ${d} day${d===1?'':'s'}${t.assignedBy==='auto'?' · auto-assigned':''}</span>`+(canAdmin()?unBtn(t.id):'')}
-  const sub=[t.loc?`<b>${esc(t.loc)}</b>`:'<b>All DCs</b>',esc(pocReg(t)),!sug&&t.pending!=null&&t.status!=='Closed'?`<b>${fmt(t.pending)}</b> of ${fmt(t.total||t.n)} AWBs still pending`:(t.n?fmt(t.total||t.n)+' AWBs':''),!sug&&t.pending!=null&&t.status!=='Closed'?rs(t.pendingValue||0)+' pending':(t.value?rs(t.value):''),sug?'':'with '+esc(owners(t).map(pname).join(', ')||'unmapped')+(t.assignees&&t.assignees.length?' (reassigned)':''),t.dest?'to '+esc(t.dest):'',t.kind==='spike'?'day '+(t.days||[]).join(', '):'',t.due?'due '+esc(t.due):'',sug?'':'base '+esc(t.baseDate)].filter(Boolean).join(' · ');
-  return `<div class="trow" tabindex="0" role="button" data-open="${esc(t.id)}"><div><div class="tags">${pri(t.prio)}<span class="pill">${esc(pivotLbl(t))}</span><span class="ktag">${KIND[t.kind]||esc(t.kind)}</span>${hovTag(t)}</div><div class="ttl"></div><div class="tsub">${sub}</div></div><div class="tact">${state}</div></div>`;
-}
-// RDC (and other) tasks that include HOV shipments carry a HOV tag; HOV tasks show which tasks share their AWBs
-function linkLbl(id){const k=(id.match(/^[a-z]+/)||[''])[0];const lt=RT.tasks.get(id)||SUGM.get(id);
-  if(k==='hov'){const b=(id.match(/-(P\d)-\d{4}-\d{2}-\d{2}$/)||[])[1];return `HOV ${b||''} task${lt?' · '+lt.status:''}`.replace('  ',' ')}
-  return `${KIND[k]||'Task'}${lt&&lt.user?' '+lt.user:''}${lt&&RT.tasks.get(id)?' · '+lt.status:''}`}
-function hovTag(t){
-  if(t.kind!=='hov'&&t.hovN)return `<span class="hovtag" title="HOV shipments inside this task. They are also in a HOV task; closing this task closes those HOV AWBs">${fmt(t.hovN)} HOV · ${rs(t.hovValue||0)}</span>`;
-  if(t.kind==='hov'&&t.links&&t.links.length)return `<span class="hovtag" title="Some of these HOV AWBs are also in other tasks">Also in ${t.links.length} other task${t.links.length>1?'s':''}</span>`;
-  return '';
-}
-function unBtn(id){return tv.confirm===id?`<button class="btn danger" type="button" data-unassign="${esc(id)}">Confirm unassign</button><button class="mini" type="button" data-uncancel>Cancel</button>`:`<button class="mini" type="button" data-unask="${esc(id)}">Unassign</button>`}
-function groupHtml(list,sug){
-  const out=PIVOTS.flatMap(pv=>KORDER.map(kd=>[pv,kd])).map(([pv,kd])=>{const L=list.filter(t=>t.kind===kd&&(kd==='custom'?pv==='At Dock':(t.pivot||'At Dock')===pv)).sort(sortT);if(!L.length)return '';
-    const un=sug?L.filter(t=>!RT.tasks.has(t.id)):[];
-    const head=kd==='custom'?'Custom action items':`${esc(pvDisp(L[0].pivot))} misses · ${KIND[kd]}`;
-    return `<section class="tgroup"><h3><span class="gh">${head} <span>${L.length} task${L.length>1?'s':''}</span></span>${sug&&canAdmin()&&un.length?`<button class="btn ghost" type="button" data-assignall="${kd}" data-assignpv="${esc(pv)}">Assign all ${un.length} shown</button>`:''}</h3>${L.map(t=>taskRow(t,sug)).join('')}</section>`}).join('');
-  return out||'<div class="card empty">No tasks match these filters.</div>';
-}
-function setTitles(root,list){root.querySelectorAll('.trow').forEach(r=>{const t=RT.tasks.get(r.dataset.open)||SUGM.get(r.dataset.open);if(t)r.querySelector('.ttl').textContent=t.title})}
-function chipRow(label,key,opts){return `<div class="chips"><span class="flabel">${label}</span>${opts.map(([v,l,c])=>`<button class="fchip" type="button" data-f="${key}" data-v="${esc(v)}" aria-pressed="${tv[key]===v}">${esc(l)}${c!=null?`<span class="c">${c}</span>`:''}</button>`).join('')}</div>`}
-
-// ---------- assigner (admin) ----------
-function renderTasks(){
-  const root=document.getElementById('tasksRoot');
-  if(!isAdminView())return renderMyTasks(root);
-  const assigned=[...RT.tasks.values()];
-  const base=tv.tab==='suggested'?SUG.tasks:assigned;
-  const fR=t=>tv.region==='All'||pocReg(t)===tv.region,fK=t=>tv.kind==='All'||t.kind===tv.kind,fP=t=>tv.prio==='All'||t.prio===tv.prio;
-  const fS=t=>tv.status==='all'||(tv.status==='pending'?t.status!=='Closed':t.status==='Closed');
-  const list=base.filter(t=>fR(t)&&fK(t)&&fP(t)&&(tv.tab==='suggested'||fS(t)));
-  const cnt=(f)=>base.filter(f).length;
-  const brd=REGS().map(g=>{const r=g.name;const L=assigned.filter(t=>pocReg(t)===r);const dcs=g.dcs||[];const l1=dcs.filter(l=>(RT.cfg.l1[l]||[]).length).length;
-    return `<tr><td><b>${esc(r)}</b></td><td class="ppl">${people(g.l2)}</td><td>${l1} / ${dcs.length}</td><td>${L.filter(t=>t.status==='Open').length}</td><td>${L.filter(t=>t.status==='In progress').length}</td><td>${L.filter(t=>t.status==='Closed').length}</td><td class="${L.filter(isStale).length?'warn':''}">${L.filter(isStale).length}</td></tr>`}).join('');
-  const note=!RT.db?`<div class="banner warn">Task storage isn't available in this view, so tasks can't be assigned or saved here. Open the dashboard from claude.ai while signed in.</div>`:RT.readOnly?`<div class="banner warn">You can view tasks but not change them.</div>`:'';
-  root.innerHTML=`<div class="tv-head"><div><div class="eyebrow">Task assigner</div><h2>Regional POC tasks</h2><div class="note">Suggestions come from the ${esc(SUG.asOf)} base. Each task reaches the L1 POC of its DC and the L2 POC of its region (escalation matrix).</div></div>
-    <div class="seg" role="group" aria-label="Task list"><button type="button" data-tab="suggested" aria-pressed="${tv.tab==='suggested'}">Suggested · ${SUG.tasks.length}</button><button type="button" data-tab="assigned" aria-pressed="${tv.tab==='assigned'}">Assigned · ${assigned.length}</button></div></div>
-    ${note}
-    ${tv.tab==='assigned'?overview(assigned):''}
-    ${tv.tab==='suggested'?`<div class="card" style="padding:0;overflow:auto"><table class="board"><thead><tr><th>Region</th><th class="ppl">L2 POC</th><th>DCs with L1</th><th>Open</th><th>In progress</th><th>Closed</th><th>No update ${STALE_H}h+</th></tr></thead><tbody>${brd}</tbody></table></div>`:''}
-    ${chipRow('Region','region',[['All','All',base.length],...REGS().map(g=>[g.name,g.name,cnt(t=>pocReg(t)===g.name)])])}
-    ${chipRow('Type','kind',[['All','All',null],...KORDER.filter(k=>base.some(t=>t.kind===k)).map(k=>[k,KIND[k],cnt(t=>fR(t)&&t.kind===k)])])}
-    ${chipRow('Priority','prio',[['All','All',null],...['P0','P1','P2'].map(p=>[p,p,cnt(t=>fR(t)&&fK(t)&&t.prio===p)])])}
-    ${tv.tab==='assigned'?chipRow('Status','status',[['pending','Pending',null],['closed','Closed',null],['all','All',null]]):''}
-    ${tv.owner?`<div class="chips"><span class="flabel">POC</span><button class="fchip" type="button" aria-pressed="true" id="ownerClear">${esc(pname(tv.owner))} ✕</button></div>`:''}
-    ${tv.tab==='suggested'?groupHtml(list,true):(RT.loaded||!RT.db?groupHtml(tv.owner?list.filter(t=>owners(t).includes(tv.owner)):list,false):'<div class="card empty">Loading tasks…</div>')}
-    <p class="note">Priority: HOV above ₹20K is P0, ₹10K–20K P1, below ₹10K P2. Spike manifests with 20+ AWBs P0, 10–19 P1, under 10 P2. RTO-queued destinations with 50+ AWBs P0, 20–49 P1, smaller ones grouped per DC as P2. Volumetric patterns of 5+ days P0.</p>`;
-  wire(root);
-}
-function overview(all){
-  const sum=(L,f)=>L.reduce((s,t)=>s+(f(t)||0),0);
-  const open=all.filter(t=>t.status==='Open'),wip=all.filter(t=>t.status==='In progress'),done=all.filter(t=>t.status==='Closed'),live=all.filter(t=>t.status!=='Closed'),stale=all.filter(isStale);
-  const autoC=done.filter(cleared),pocC=done.filter(t=>!cleared(t));
-  const ageB=[['0–1 days',t=>ageD(t)<=1],['2–3 days',t=>ageD(t)>=2&&ageD(t)<=3],['4–7 days',t=>ageD(t)>=4&&ageD(t)<=7],['8+ days',t=>ageD(t)>=8]];
-  const k=(cls,l,v,s)=>`<div class="kt ${cls}"><span>${l}</span><b>${v}</b>${s?`<small>${s}</small>`:''}</div>`;
-  const bar=L=>{const n=L.length||1,o=L.filter(t=>t.status==='Open').length,w=L.filter(t=>t.status==='In progress').length,c=L.filter(t=>t.status==='Closed').length;return `<div class="sbar" title="Open ${o} · In progress ${w} · Closed ${c}"><i class="o" style="width:${o/n*100}%"></i><i class="w" style="width:${w/n*100}%"></i><i class="c" style="width:${c/n*100}%"></i></div>`};
-  const regRows=REGS().map(g=>{const L=all.filter(t=>pocReg(t)===g.name);if(!L.length)return '';const lv=L.filter(t=>t.status!=='Closed');
-    return `<tr><td class="l"><b>${esc(g.name)}</b><div class="note">${esc((g.l2||[]).map(pname).join(', '))}</div></td><td>${L.length}</td><td>${L.filter(t=>t.status==='Open').length}</td><td>${L.filter(t=>t.status==='In progress').length}</td><td>${L.filter(t=>t.status==='Closed').length}</td><td class="${L.filter(isStale).length?'warn':''}">${L.filter(isStale).length}</td><td>${fmt(sum(lv,pendN))}</td><td>${rs(sum(lv,pendV))}</td><td>${Math.round(L.filter(t=>t.status==='Closed').length*100/L.length)}%</td><td class="l">${bar(L)}</td></tr>`}).join('');
-  const om=new Map();all.forEach(t=>owners(t).forEach(e=>{if(!om.has(e))om.set(e,[]);om.get(e).push(t)}));
-  const pocRows=[...om].map(([e,L])=>({e,L,lv:L.filter(t=>t.status!=='Closed')})).sort((a,b)=>b.lv.length-a.lv.length||b.L.length-a.L.length).map(({e,L,lv})=>{
-    const last=L.map(t=>t.lastUpdateAt).filter(Boolean).sort().pop();
-    return `<tr class="click${tv.owner===e?' sel':''}" data-owner="${esc(e)}"><td class="l"><b>${esc(pname(e))}</b><div class="note">${esc(roleTxt(e))}</div></td><td>${L.length}</td><td>${L.filter(t=>t.status==='Open').length}</td><td>${L.filter(t=>t.status==='In progress').length}</td><td>${L.filter(t=>t.status==='Closed').length}</td><td class="${L.filter(isStale).length?'warn':''}">${L.filter(isStale).length}</td><td>${fmt(sum(lv,pendN))}</td><td>${rs(sum(lv,pendV))}</td><td>${last?ago(last):'<span class="note">No update yet</span>'}</td><td class="l">${bar(L)}</td></tr>`}).join('');
-  const byKind=KORDER.map(kd=>{const L=live.filter(t=>t.kind===kd);return L.length?`<div class="kt"><span>${KIND[kd]} pending</span><b>${L.length}</b><small>${fmt(sum(L,pendN))} AWBs · ${rs(sum(L,pendV))}</small></div>`:''}).join('');
-  const hdr=`<tr><th>%NAME%</th><th>Tasks</th><th>Open</th><th>In progress</th><th>Closed</th><th>No update ${STALE_H}h+</th><th>AWBs pending</th><th>Value pending</th><th>%X%</th><th>Status mix</th></tr>`;
-  return `<div class="kstrip">${k('','Tasks assigned',fmt(all.length),`${fmt(live.length)} still pending`)}${k('','Not started',fmt(open.length),'status Open')}${k('','In progress (WIP)',fmt(wip.length),'')}${k('ok','Closed',fmt(done.length),`${fmt(autoC.length)} cleared from pendency · ${fmt(pocC.length)} by POC`)}${k(stale.length?'warn':'','No update '+STALE_H+'h+',fmt(stale.length),'')}${k('','AWBs pending',fmt(sum(live,pendN)),'still in today\'s pendency')}${k('','Value pending',rs(sum(live,pendV)),'product value')}</div>
-   <div class="kstrip">${ageB.map(([l,f])=>{const L=live.filter(f);return `<div class="kt${l==='8+ days'&&L.length?' warn':''}"><span>Pending tasks aged ${l}</span><b>${fmt(L.length)}</b><small>${fmt(sum(L,pendN))} AWBs · ${rs(sum(L,pendV))}</small></div>`}).join('')}</div>
-   ${byKind?`<div class="kstrip">${byKind}</div>`:''}
-   <section class="tgroup"><h3><span class="gh">By region <span>pending = open + in progress</span></span></h3><div style="overflow:auto"><table class="ov">${hdr.replace('%NAME%','Region').replace('%X%','Closed %')}${regRows||'<tr><td class="l" colspan="10"><span class="note">No tasks assigned yet.</span></td></tr>'}</table></div>
-   <div class="legend2" style="padding:0 16px 12px"><span><i style="background:#F2B33D"></i>Open</span><span><i style="background:#2F74C0"></i>In progress</span><span><i style="background:var(--teal)"></i>Closed</span></div></section>
-   <section class="tgroup"><h3><span class="gh">By POC <span>current owner of each task; click a row to see that POC's tasks</span></span></h3><div style="overflow:auto"><table class="ov">${hdr.replace('%NAME%','POC').replace('%X%','Last update')}${pocRows||'<tr><td class="l" colspan="10"><span class="note">No tasks assigned yet.</span></td></tr>'}</table></div></section>`;
-}
-// a calm card instead of an empty list when a POC has nothing open
-function allClear(){const l1=myL1(),l2=myL2();const where=l1.length&&l1.length<=2?l1.join(' and '):l2.length===1?l2[0]:l1.length?`your ${l1.length} DCs`:'your sites';
-  return `<div class="card allclear"><svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="var(--teal-soft)"/><path class="tick" d="M14.5 24.5l6.5 6.5 12.5-13" fill="none" stroke="var(--teal)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>All clear at ${esc(where)} today</b><div class="note">No open tasks. New ones will show up here as soon as they're assigned.</div></div></div>`}
-function renderMyTasks(root){
-  let body='';
-  if(!RT.db)body=`<div class="banner warn">Task storage isn't available in this view. Open the dashboard from claude.ai while signed in to see your tasks.</div>`;
-  else if(!isPoc()&&!RT.viewer)body=`<div class="card empty">You're not mapped as a POC yet. Ask the central team to add you in POC mapping; your tasks will appear here.</div>`;
-  else{
-    const L=[...RT.tasks.values()].filter(sees);
-    const F=L.filter(t=>(tv.status==='all'||(tv.status==='pending'?t.status!=='Closed':t.status==='Closed'))&&(tv.prio==='All'||t.prio===tv.prio));
-    body=`${chipRow('Status','status',[['pending','Pending',L.filter(t=>t.status!=='Closed').length],['closed','Closed',L.filter(t=>t.status==='Closed').length],['all','All',L.length]])}
-    ${chipRow('Priority','prio',[['All','All',null],...['P0','P1','P2'].map(p=>[p,p,L.filter(t=>t.prio===p&&t.status!=='Closed').length])])}
-    ${L.some(isStale)?`<div class="banner warn">${L.filter(isStale).length} task(s) have had no update for ${STALE_H} hours or more. Post an update even if the task isn't closed yet.</div>`:''}
-    ${!RT.loaded?'<div class="card empty">Loading tasks…</div>':tv.status==='pending'&&!L.some(t=>t.status!=='Closed')?allClear():groupHtml(F,false)}`;
-  }
-  const scope=[myL2().length?'L2 · '+myL2().join(', '):'',myL1().length?'L1 · '+myL1().join(', '):''].filter(Boolean).join(' | ');
-  root.innerHTML=RT.viewer?`<div class="tv-head"><div><div class="eyebrow">All tasks · view only</div><h2>Network tasks</h2><div class="note">Every task assigned to the DC POCs. Your login is view only, so you can open and read them but not post updates.</div></div></div>${body}`:`<div class="tv-head"><div><div class="eyebrow">My tasks${scope?' · '+esc(scope):''}</div><h2>Tasks assigned to you</h2><div class="note">Open a task, track it and post an update with remarks and footage. Close it once resolved.</div></div></div>${body}`;
-  wire(root);
-}
-function wire(root){
-  setTitles(root);
-  root.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tv.tab=b.dataset.tab;tv.confirm=null;tv.owner=null;renderTasks()});
-  root.querySelectorAll('[data-owner]').forEach(r=>r.onclick=()=>{tv.owner=tv.owner===r.dataset.owner?null:r.dataset.owner;renderTasks()});
-  root.querySelector('#ownerClear')?.addEventListener('click',()=>{tv.owner=null;renderTasks()});
-  root.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{tv[b.dataset.f]=b.dataset.v;rerender()});
-  root.querySelectorAll('[data-open]').forEach(r=>{r.onclick=e=>{if(e.target.closest('button'))return;openTask(r.dataset.open)};r.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target===r){e.preventDefault();openTask(r.dataset.open)}}});
-  root.querySelectorAll('[data-assign]').forEach(b=>b.onclick=e=>{e.stopPropagation();assign([SUGM.get(b.dataset.assign)])});
-  root.querySelectorAll('[data-assignall]').forEach(b=>b.onclick=()=>{const kd=b.dataset.assignall,pv=b.dataset.assignpv;assign(SUG.tasks.filter(t=>t.kind===kd&&(kd==='custom'||(t.pivot||'At Dock')===pv)&&(tv.region==='All'||pocReg(t)===tv.region)&&(tv.prio==='All'||t.prio===tv.prio)&&!RT.tasks.has(t.id)))});
-  root.querySelectorAll('[data-unask]').forEach(b=>b.onclick=e=>{e.stopPropagation();tv.confirm=b.dataset.unask;rerender();setTimeout(()=>{if(tv.confirm===b.dataset.unask){tv.confirm=null;rerender()}},6000)});
-  root.querySelectorAll('[data-uncancel]').forEach(b=>b.onclick=e=>{e.stopPropagation();tv.confirm=null;rerender()});
-  root.querySelectorAll('[data-unassign]').forEach(b=>b.onclick=e=>{e.stopPropagation();unassign(b.dataset.unassign)});
-  fillNames(root);
-}
-function rerender(){const v=X.view();if(v==='tasks')renderTasks();if(v==='custom')renderCustom();if(tv.open)renderDrawer()}
-
-// ---------- assign / unassign ----------
-async function assign(list){
-  list=list.filter(t=>t&&!RT.tasks.has(t.id));
-  if(tv.busy||!list.length)return;tv.busy=true;
-  document.querySelectorAll('[data-assign],[data-assignall],#drAssign').forEach(b=>{b.disabled=true;if(b.matches('[data-assignall],#drAssign')||list.length===1)b.textContent='Assigning…'});
-  try{let done=0,sk=0,tr=0;for(let i=0;i<list.length;i+=40){const r=await API('assign',{ids:list.slice(i,i+40).map(t=>t.id)});done+=r.assigned;sk+=r.skipped||0;tr+=r.trimmed||0;RT.tasks=new Map((r.tasks||[]).map(t=>[t.id,t]))}
-    CELLC.clear();X.refreshInsights&&X.refreshInsights();
-    toast((done===1&&list.length===1?'Task assigned':`Assigned ${done} task${done===1?'':'s'}`)+(sk?`. ${sk} skipped: all their AWBs are already in open tasks`:'')+(tr?`. ${tr} AWBs left out: already in open tasks`:''))}
-  catch(e){toast(dbMsg(e))}
-  tv.busy=false;renderAll();if(tv.open)renderDrawer();
-}
-async function unassign(id){
-  tv.confirm=null;
-  try{const r=await API('unassign',{id});tv.awbCache.delete(id);setTasks(r.tasks);toast('Task unassigned');if(tv.open===id&&!SUGM.has(id))closeDrawer()}
-  catch(e){toast(dbMsg(e))}
-  renderAll();if(tv.open)renderDrawer();
-}
-
-// ---------- drawer ----------
-function openTask(id){tv.open=id;tv.formErr='';tv.reassign=false;renderDrawer();const d=document.getElementById('drawer');d.hidden=false;document.getElementById('scrim').hidden=false;setTimeout(()=>d.querySelector('.xbtn')?.focus(),0)}
-function closeDrawer(){tv.open=null;tv.confirm=null;document.getElementById('drawer').hidden=true;const sideOpen=document.getElementById('side').dataset.collapsed==='false'&&matchMedia('(max-width:760px)').matches;document.getElementById('scrim').hidden=!sideOpen}
-document.getElementById('scrim').addEventListener('click',()=>{if(tv.open)closeDrawer()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tv.open)closeDrawer()});
-async function awbsFor(id){
-  if(tv.awbCache.has(id))return tv.awbCache.get(id);
-  try{const r=RT.tasks.has(id)?await API('taskAwbs',{id}):await API('suggestionAwbs',{id});const a=r.awbs||[];tv.awbCache.set(id,a);return a}catch(e){return []}
-}
-function todo(t){
-  const m=(t.manifests||[])[0];
-  if(t.kind==='spike')return `Manifest <b>${esc(m&&m.code)}</b> is behind the day-${(t.days||[]).join(', ')} spike at ${esc(t.loc)}. Once it is cleared the day falls back to normal (site average ${t.avg!=null?t.avg:'–'} AWBs a day). Track the bag using the error scan details below and confirm why its AWBs were not processed.`;
-  if(t.kind==='vol')return (t.dests&&t.dests.length>1)?`Volumetric (DH) bags at ${esc(t.loc)} are being missed on consecutive days for ${t.dests.length} destinations (listed below). Track these bags and find out why volumetric shipments for these destinations are not getting connected.`:`Volumetric (DH) bags from ${esc(t.loc)} to <b>${esc(t.dest)}</b> are being missed on consecutive days. Track these bags and find out why volumetric shipments for this destination are not getting connected.`;
-  if(t.kind==='hov')return `Track each HOV shipment ${esc(t.band||'')} below by AWB. Confirm its physical location, check the error scan details, and close or escalate it.`;
-  if(t.kind==='rdcau')return `Action user <b>${esc(t.user)}</b> scanned these ${fmt(t.n)} AWBs at ${esc(t.loc)} (bin 1: ${fmt(t.b1||0)}, bin 2: ${fmt(t.b2||0)}) and they are still received-at-DC${t.spikeDays&&t.spikeDays.length?`, with a spike on day ${t.spikeDays.join(', ')}`:''}${t.days&&t.days.length>=3?` and a trend across ${t.days.length} ageing days`:''}${t.b2all?', in bin 2 on every day':''}. Check the CCTV footage for this user at the scan times, find the shipments and record what happened.`;
-  if(t.kind==='rdcbin')return `Bin <b>${esc(t.bin)}</b> in layout <b>${esc(t.layout||'blank')}</b> at ${esc(t.loc)} keeps collecting bin 2 success shipments that are not moving (${fmt(t.n)} AWBs, ageing days ${(t.days||[]).join(', ')}). Check what is happening at this bin, physically and on CCTV, and clear it.`;
-  if(t.kind==='rdcna')return `These ${fmt(t.n)} AWBs at ${esc(t.loc)} have no bin level, and the last action user on all of them is <b>${esc(t.user)}</b> (ageing days ${(t.days||[]).join(', ')}). Check what this user did with them, on CCTV if needed, and locate the shipments.`;
-  if(t.kind==='pfc')return `Seller <b>${esc(t.seller||'(no name)')}</b> of client <b>${esc(t.client)}</b> is the largest share of picked-but-not-received shipments at ${esc(t.loc)}: ${fmt(t.n)} AWBs, ageing days ${(t.days||[]).join(', ')}. Check with the pickup hub and FM team where these shipments are.`;
-  if(t.kind==='brsnr')return `BRSNR shipments from manifest origin <b>${esc(t.origin)}</b> keep reaching ${esc(t.loc)} (${fmt(t.n)} AWBs, ageing days ${(t.days||[]).join(', ')}). Ask ${esc(t.origin)} for the bagging footage of these manifests and find out why the bags arrive this way.`;
-  if(t.kind==='rto')return t.dests?`Receive the RTO-queued shipments at ${esc(t.loc)} for the destinations listed below and process them in reverse.`:`Receive all ${fmt(t.n)} RTO-queued shipments at ${esc(t.loc)} for <b>${esc(t.dest)}</b> and process them in reverse. The bags are listed below.`;
-  return esc(t.details||'');
-}
-async function renderDrawer(){
-  const el=document.getElementById('drawer');const id=tv.open;if(!id)return;
-  const db=RT.tasks.get(id),sug=SUGM.get(id);const t=db||sug;if(!t){el.innerHTML='<div class="dh"><div class="empty">This task was unassigned.</div><button class="xbtn" type="button" aria-label="Close">×</button></div>';el.querySelector('.xbtn').onclick=closeDrawer;return}
-  const awbs=await awbsFor(id);if(tv.open!==id)return;
-  const facts=[['Priority',pri(t.prio)],['Pivot',esc(pvDisp(t.pivot))],['Region',esc(pocReg(t))],['Current location',t.loc?esc(t.loc):'All DCs in region'],t.n?['AWBs',fmt(t.total||t.n)]:null,t.value?['Shipment value',rs(t.value)]:null,db&&t.pending!=null?['Still in pendency',`${fmt(t.pending)} AWBs · ${rs(t.pendingValue||0)}${t.lastSeenBase?` <span class="note">(base ${esc(t.lastSeenBase)})</span>`:''}`]:null,db?['Task age',`${ageD(db)} day${ageD(db)===1?'':'s'}`]:null,db&&db.status==='Closed'?['Closed',cleared(db)?'Cleared from pendency':'By POC']:null,
-    t.kind==='spike'?['Spike day',(t.days||[]).join(', ')]:null,t.dest?['Manifest destination',esc(t.dest)]:null,
-    t.user?[t.kind==='rdcna'?'Last action user':'Action user',`<b>${esc(t.user)}</b>`]:null,t.bin?['Bin · layout',esc(t.bin)+' · '+esc(t.layout||'blank')]:null,
-    t.kind==='pfc'?['Client · seller',esc(t.client)+' · '+esc(t.seller||'(no name)')]:null,t.origin?['Manifest origin',esc(t.origin)]:null,
-    t.days&&t.kind!=='spike'&&t.days.length?['Ageing days',esc(t.days.join(', '))]:null,
-    t.kind!=='hov'&&t.hovN?['HOV involved',`<span class="hovtag">${fmt(t.hovN)} HOV · ${rs(t.hovValue||0)}</span> <span class="note">also in a HOV task</span>`]:null,
-    t.links&&t.links.length?['Linked tasks',t.links.map(x=>`<a href="#" data-link="${esc(x.id)}">${esc(linkLbl(x.id))}</a> <span class="note">(${fmt(x.n)} shared)</span>`).join('<br>')]:null,t.due?['Due',esc(t.due)]:null,
-    ['Base file',esc(db?db.baseDate:SUG.baseDate)],db?['Assigned',when(db.assignedAt)]:null,
-    db?['With',people(owners(t))+(t.assignees&&t.assignees.length?' <span class="note">(reassigned)</span>':'')]:null,
-    t.loc?['L1 POC',people(RT.cfg.l1[t.loc])]:null,['L2 POC',people((REGS().find(g=>g.name===pocReg(t))||{}).l2)]].filter(Boolean);
-  const man=new Map();awbs.forEach(a=>{if(!a.mc)return;const m=man.get(a.mc)||{code:a.mc,n:0,md:a.md,seal:a.seal,mm:a.mm,mms:a.mms,esl:a.esl,est:a.est,esd:a.esd};m.n++;man.set(a.mc,m)});
-  const manL=[...man.values()].sort((a,b)=>b.n-a.n);
-  const destTbl=t.dests&&t.dests.length?`<h4>Destinations (${t.dests.length})</h4><div class="scroll" style="max-height:260px"><table class="hp"><thead><tr><th>Manifest destination</th>${t.kind==='vol'?'<th>Consecutive days</th>':''}<th style="text-align:center">AWBs</th></tr></thead><tbody>${t.dests.map(d=>`<tr><td>${esc(d.dest)}</td>${t.kind==='vol'&&d.run?`<td>${d.run[0]}–${d.run[1]} (${d.run[1]-d.run[0]+1} days)</td>`:''}<td class="n">${d.n}</td></tr>`).join('')}</tbody></table></div>`:'';
-  const manTbl=manL.length&&t.kind!=='hov'&&!(/received/i.test(t.pivot||''))?`<h4>Manifests (${manL.length})</h4><div class="scroll" style="max-height:300px"><table class="hp"><thead><tr><th>Manifest code</th><th style="text-align:center">AWBs</th><th>Manifest destination</th><th>Seal</th><th>MM code</th><th>MM status</th><th>Error scan location</th><th>Error scan time</th><th>Error scan details</th></tr></thead><tbody>${manL.map(m=>`<tr><td><b>${esc(m.code)}</b></td><td class="n">${m.n}</td><td>${esc(m.md)}</td><td>${esc(m.seal)}</td><td>${esc(m.mm)}</td><td>${esc(m.mms)}</td><td>${esc(m.esl)}</td><td>${esc(m.est)}</td><td>${esc(m.esd)}</td></tr>`).join('')}</tbody></table></div>`:'';
-  const hovPr=v=>v>20000?'P0':v>=10000?'P1':'P2';
-  const hasPd=awbs.some(a=>a.pd),hasRdc=awbs.some(a=>a.bl!=null||a.au!=null);
-  // Received at DC tasks: hubs + client + seller in place of the manifest columns (filled from the base's AWB detail when the task predates them)
-  const RDCT=/received/i.test(t.pivot||'')||awbs.some(a=>a.bl!=null||a.au!=null),RVT=sideOfTask(t)==='rev';
-  const mH=RDCT?(RVT?'<th>Pickup hub</th>':'')+'<th>Delivery hub</th><th>Client</th>'+(RVT?'<th>Seller code</th>':'<th>Seller</th>'):'<th>Manifest code</th><th>Manifest destination</th><th>Error scan location</th><th>Error scan details</th>';
-  const mC=a=>RDCT?(RVT?`<td data-tx="ph">${esc(a.ph||'')}</td>`:'')+`<td data-tx="dh">${esc(a.dh||'')}</td><td data-tx="cl">${esc(a.cl||'')}</td><td data-tx="se">${esc(a.se||'')}</td>`:`<td>${esc(a.mc)}</td><td>${esc(a.md)}</td><td>${esc(a.esl)}</td><td>${esc(a.esd)}</td>`;
-  const awbTbl=awbs.length?`<h4 style="display:flex;justify-content:space-between;align-items:center">AWBs (${awbs.length}) <button class="mini" type="button" id="copyAwbs">Download CSV</button></h4><div class="scroll" style="max-height:380px"><table class="hp"><thead><tr><th>AWB</th>${t.kind==='hov'?'<th>Priority</th>':''}${hasPd?'<th>Product description</th><th>Category</th>':''}<th style="text-align:center">Value (₹)</th><th style="text-align:center">Ageing</th>${hasRdc?'<th>Bin level</th><th>Bin · layout</th><th>Message</th><th>Action user</th><th>Last action user</th>':''}${mH}</tr></thead><tbody>${awbs.map(a=>`<tr><td>${esc(a.awb)}${a.hov&&t.kind!=='hov'?' <span class="hovtag">HOV</span>':''}</td>${t.kind==='hov'?`<td>${pri(hovPr(a.pv))}</td>`:''}${hasPd?`<td class="pdc">${esc(a.pd||'')}</td><td>${esc(a.pc&&a.pc!=='0'&&a.pc!==a.pd?a.pc:'')}</td>`:''}<td class="n">${fmt(a.pv||0)}</td><td class="n">${esc(a.age)}</td>${hasRdc?`<td>${esc(a.bl||'–')}</td><td>${esc([a.bn,a.ln].filter(v=>v&&v!=='0').join(' · '))}</td><td>${esc(a.msg||'')}</td><td>${esc(a.au||'')}</td><td>${esc(a.lau||'')}</td>`:''}${mC(a)}</tr>`).join('')}</tbody></table></div>`:'';
-  const ups=(db&&db.updates)||[];const rev=ups.slice().reverse();
-  const att=f=>{const u='https://drive.google.com/file/d/'+encodeURIComponent(f.id)+'/view';if(/^image\//.test(f.type||''))return `<a href="${u}" target="_blank" rel="noopener"><img src="https://drive.google.com/thumbnail?id=${encodeURIComponent(f.id)}&sz=w400" alt="${esc(f.name)}" loading="lazy"></a>`;return `<a class="filelink" href="${u}" target="_blank" rel="noopener">${/^video\//.test(f.type||'')?'▶ ':''}${esc(f.name)}</a>`};
-  const safeLink=l=>/^https:\/\//i.test(l||'')?`<a href="${esc(l)}" target="_blank" rel="noopener">Footage link</a>`:'';
-  const evs=db?[...(db.history||[]).map(h=>({...h,kind:h.type})),...ups.map(u=>({...u,kind:'update'}))].sort((a,b)=>String(b.at).localeCompare(String(a.at))):[];
-  if(db&&!(db.history||[]).some(h=>h.type==='assigned'))evs.push({kind:'assigned',at:db.assignedAt,by:db.assignedBy,to:[]});
-  const nm=l=>(l||[]).map(pname).join(', ');
-  const thread=db?`<h4>History (${evs.length})</h4><div class="tl">${evs.map((u,i)=>u.kind==='update'?`<div class="ev"><div class="eh"><b>${u.byEmail?esc(pname(u.byEmail)):nameSpan(u.by)}</b> posted an update · ${when(u.at)} <span class="st ${stCls(u.status)}">${esc(u.status)}</span></div><p data-rm="${ups.indexOf(evs[i].__u||null)}" data-ev="${i}"></p>${(u.files&&u.files.length)||u.link?`<div class="atts">${(u.files||[]).map(att).join('')}${safeLink(u.link)}</div>`:''}</div>`
-    :u.kind==='reassigned'?`<div class="ev re"><div class="eh"><b>${esc(pname(u.by))}</b> reassigned from ${esc(nm(u.from)||'—')} to <b>${esc(nm(u.to))}</b> · ${when(u.at)}</div>${u.note?`<p data-ev="${i}"></p>`:''}</div>`
-    :u.kind==='cleared'?`<div class="ev"><div class="eh"><b>Closed automatically</b> · base ${esc(u.base)}: all ${fmt(u.cleared||0)} pending AWBs have left this DC's ${esc(t.pivot||'At Dock')} pendency · ${when(u.at)}</div></div>`
-    :u.kind==='closedWith'?`<div class="ev"><div class="eh"><b>Closed with a linked task</b>: all its HOV AWBs are covered by closed tasks, last <a href="#" data-link="${esc(u.task)}">${esc(KIND[(u.task.match(/^[a-z]+/)||[''])[0]]||'task')}</a> (${fmt(u.n)} shared) · ${when(u.at)}</div></div>`
-    :u.kind==='partClosedWith'?`<div class="ev as"><div class="eh">Linked <a href="#" data-link="${esc(u.task)}">${esc(KIND[(u.task.match(/^[a-z]+/)||[''])[0]]||'task')}</a> closed: ${fmt(u.n)} of these HOV AWBs covered, ${fmt(u.left)} still open · ${when(u.at)}</div></div>`
-    :u.kind==='carried'?`<div class="ev as"><div class="eh">Base ${esc(u.base)}: <b>${fmt(u.pending)}</b> AWBs still pending${u.cleared?`, ${fmt(u.cleared)} cleared`:''}</div></div>`
-    :u.kind==='added'?`<div class="ev as"><div class="eh">Base ${esc(u.base)}: ${fmt(u.added)} new AWB${u.added===1?'':'s'} added to this task</div></div>`
-    :`<div class="ev as"><div class="eh">${u.auto?'Auto-assigned':'Assigned'}${u.to&&u.to.length?' to <b>'+esc(nm(u.to))+'</b>':''}${u.auto?'':' by '+esc(pname(u.by||''))} · ${when(u.at)}</div></div>`).join('')}</div>`:'';
-  let form='';
-  if(db&&canWork(db)){
-    form=`<h4>Post an update</h4><form class="form" id="updForm"><div class="row"><label>Status<select id="updStatus">${['Open','In progress','Closed'].map(s=>`<option ${s===(db.status==='Open'?'In progress':db.status)?'selected':''}>${s}</option>`).join('')}</select></label>
-      <label>Footage link (optional)<input type="url" id="updLink" placeholder="https://drive.google.com/…"></label></div>
-      <label>Remarks<textarea id="updRemark" placeholder="What did you find? Where is the bag / shipment? Next action?" required></textarea></label>
-      ${true?`<label>Attach CCTV footage, photos or PDF<input type="file" id="updFiles" multiple accept="image/*,video/mp4,video/webm,application/pdf"><span class="note" style="font-weight:400">Saved to the central team's Google Drive. Up to 20 MB per file; for longer footage, paste a link above.</span></label>`:`<div class="note">File upload isn't available for your access level here; paste a footage link instead.</div>`}
-      ${tv.formErr?`<div class="err">${esc(tv.formErr)}</div>`:''}
-      <div><button class="btn" type="submit" id="updBtn">Post update</button></div></form>`;
-  }else if(sug&&!db){
-    form=canAdmin()?`<div style="margin-top:16px"><button class="btn" type="button" id="drAssign">Assign to ${esc(t.region)}</button></div>`:`<div class="note" style="margin-top:16px">Not assigned yet.</div>`;
-  }
-  const canRe=db&&db.status!=='Closed'&&canWork(db);
-  const adminBar=db&&(canAdmin()||canRe)?`<div class="tact" style="justify-content:flex-start;margin-top:12px">${canRe?`<button class="btn ghost" type="button" id="reBtn">${tv.reassign?'Cancel reassign':'Reassign to another POC'}</button>`:''}${canAdmin()?unBtn(id):''}</div>${tv.reassign&&canRe?reassignPanel(db):''}`:'';
-  el.innerHTML=`<div class="dh"><div><div class="tags">${pri(t.prio)}<span class="pill">${esc(pivotLbl(t))}</span><span class="ktag">${KIND[t.kind]||''}</span>${db?stPill(db):'<span class="st Sug">Suggested</span>'}</div><h2></h2></div><button class="xbtn" type="button" aria-label="Close">×</button></div>
-   <div class="facts">${facts.map(([a,b])=>`<div><span>${a}</span>${b}</div>`).join('')}</div>
-   <div class="todo" id="todoBox">${t.kind==='custom'?'':todo(t)}</div>${adminBar}${form}${thread}${destTbl}${manTbl}${awbTbl}`;
-  el.querySelector('h2').textContent=t.title;
-  if(t.kind==='custom')el.querySelector('#todoBox').textContent=t.details||'';
-  el.querySelectorAll('[data-ev]').forEach(p=>{const u=evs[+p.dataset.ev];const txt=u.kind==='update'?(u.remark||''):(u.note||'');p.textContent=txt;if(!txt)p.remove()});
-  el.querySelector('.xbtn').onclick=closeDrawer;
-  el.querySelectorAll('[data-link]').forEach(a=>a.onclick=e=>{e.preventDefault();const lid=a.dataset.link;if(RT.tasks.has(lid)||SUGM.has(lid))openTask(lid);else toast('That task is not assigned or no longer listed')});
-  if(RDCT&&awbs.length)fillTaskAwbs(el,RVT?'rev':'fwd');
-  el.querySelector('#copyAwbs')?.addEventListener('click',e=>X.tableCsv(e.target.closest('h4').nextElementSibling.querySelector('table'),'Task '+(t.loc||'')+' '+(t.title||'').slice(0,60)));
-  el.querySelector('#drAssign')?.addEventListener('click',()=>assign([sug]));
-  el.querySelectorAll('[data-unask]').forEach(b=>b.onclick=()=>{tv.confirm=id;renderDrawer()});
-  el.querySelectorAll('[data-uncancel]').forEach(b=>b.onclick=()=>{tv.confirm=null;renderDrawer()});
-  el.querySelectorAll('[data-unassign]').forEach(b=>b.onclick=()=>unassign(id));
-  el.querySelector('#reBtn')?.addEventListener('click',()=>{tv.reassign=!tv.reassign;tv.rsel=new Set();tv.rq='';tv.rnote='';renderDrawer()});
-  wireReassign(el,db);
-  const f=el.querySelector('#updForm');if(f)f.onsubmit=e=>{e.preventDefault();postUpdate(db)};
-  fillNames(el);
-}
-function reassignPanel(t){
-  const cur=new Set(owners(t));const q=tv.rq.toLowerCase();
-  const seen=new Set();
-  const groups=REGS().map(g=>{const ppl=new Map();const add=(e,l2)=>{if(seen.has(e))return;seen.add(e);ppl.set(e,roleTxt(e))};(g.l2||[]).forEach(e=>add(e,true));(g.dcs||[]).forEach(dc=>(RT.cfg.l1[dc]||[]).forEach(e=>add(e,false)));
-    const L=[...ppl].filter(([e,r])=>!q||(pname(e)+' '+e+' '+r+' '+g.name).toLowerCase().includes(q)).sort((a,b)=>(roleOf(a[0]).l2.length?0:1)-(roleOf(b[0]).l2.length?0:1)||pname(a[0]).localeCompare(pname(b[0])));
-    return L.length?`<div class="pg">${esc(g.name)}</div>${L.map(([e,r])=>`<label class="pp"><input type="checkbox" data-pick="${esc(e)}" ${tv.rsel.has(e)?'checked':''} ${cur.has(e)?'disabled':''}><span><b>${esc(pname(e))}</b>${cur.has(e)?' <span class="note">(has it now)</span>':''}<small>${esc(r)}</small></span></label>`).join('')}`:''}).join('');
-  return `<div class="picker2"><div><b>Reassign to</b> <span class="note">Pick one or more POCs from any region. The task moves to their My tasks with its full history.</span></div>
-    <input type="search" id="rq" placeholder="Search name, DC or region" value="${esc(tv.rq)}">
-    <div class="plist">${groups||'<div class="note" style="padding:10px">No match.</div>'}</div>
-    <label class="note" style="display:flex;flex-direction:column;gap:4px;font-weight:600">Reason for reassigning (optional)<textarea id="rnote" rows="2" placeholder="e.g. Bag is at Kolkata XD, not at Kolkata DC">${esc(tv.rnote)}</textarea></label>
-    <div><button class="btn" type="button" id="reGo" ${tv.rsel.size?'':'disabled'}>Reassign${tv.rsel.size?' to '+[...tv.rsel].map(pname).join(', '):''}</button></div></div>`;
-}
-function wireReassign(el,t){
-  const q=el.querySelector('#rq');if(!q)return;
-  q.oninput=()=>{tv.rq=q.value;renderDrawer().then(()=>{const n=document.getElementById('rq');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}})};
-  el.querySelector('#rnote').oninput=e=>{tv.rnote=e.target.value};
-  el.querySelectorAll('[data-pick]').forEach(cb=>cb.onchange=()=>{cb.checked?tv.rsel.add(cb.dataset.pick):tv.rsel.delete(cb.dataset.pick);const b=el.querySelector('#reGo');b.disabled=!tv.rsel.size;b.textContent='Reassign'+(tv.rsel.size?' to '+[...tv.rsel].map(pname).join(', '):'')});
-  el.querySelector('#reGo').onclick=async()=>{const to=[...tv.rsel];const b=el.querySelector('#reGo');b.disabled=true;b.textContent='Reassigning…';
-    try{const r=await API('reassign',{id:t.id,to,note:tv.rnote.trim()});tv.reassign=false;const gone=!(r.tasks||[]).some(x=>x.id===t.id);setTasks(r.tasks);toast('Task moved to '+to.map(pname).join(', '));if(gone)closeDrawer()}
-    catch(e){toast(dbMsg(e));b.disabled=false}};
 }
 
 // ---------- drill-down dialog (double-click on a pivot number) ----------
@@ -2266,7 +1990,7 @@ function awbHit(L,side,i){const A=L.A,C=A.cols,D=A.dims;const nm=k=>(D[k]&&C[k]&
   const hrm=nm('hrm');
   return {awb,side,pivot,loc,region:(X.locRegion||{})[loc]||'',age:C.a[i],hold:side==='rev'?'':(D.hold[C.h[i]]||''),hov,pv:C.pv[i]||0,vol:!!(C.vol&&C.vol[i]),
     mc:C.mc[i]||'',md:(D.md&&D.md[C.md[i]])||'',cl:nm('cl'),se:nm('se'),esl:nm('esl'),esd:nm('esd'),dh:nm('dh'),ph:nm('ph'),bin:nm('bin'),bn:nm('bn'),msg:nm('msg'),au:nm('au'),mo:nm('mo'),srca:nm('srca'),
-    hrm:hrm==='(no remark)'?'':hrm,pdc,pcat,psub,task:(L.tmap||{})[awb]||null,
+    hrm:hrm==='(no remark)'?'':hrm,pdc,pcat,psub,
     pdesc:nm('pdesc')||pdc,mrm:nm('mrm'),gar:nm('gar')||nm('ga'),est:(C.est&&C.est[i])||'',newF:!!C.mrm}}
 async function awbFind(list){
   const [F,R]=await Promise.all([loadAwbData('fwd').catch(()=>null),loadAwbData('rev').catch(()=>null)]);
@@ -2288,30 +2012,29 @@ function awbShow(g){const v=g.side==='rev'?'reverse':'forward';const bg=document
     else if(r==='notable'||r==='missing')toast(`The ${PLB[g.pivot]||g.pivot} table isn't on screen. Clear the filters and try again.`);
     else if(r==='row')toast(`${g.loc} is highlighted. Its ageing day is hidden by a filter or the table layout.`)},160)}
 function awbDetails(g){if(X.onCell)X.onCell(cellFor(g))}
-const groupsOf=hits=>{const m=new Map();hits.forEach(h=>{const k=h.side+'|'+h.pivot+'|'+h.loc;let g=m.get(k);if(!g){g={side:h.side,pivot:h.pivot,loc:h.loc,region:h.region,ages:[],n:0,hov:0,pv:0,tasks:0};m.set(k,g)}g.ages.push(h.age);g.n++;if(h.hov)g.hov++;g.pv+=h.pv;if(h.task)g.tasks++});
+const groupsOf=hits=>{const m=new Map();hits.forEach(h=>{const k=h.side+'|'+h.pivot+'|'+h.loc;let g=m.get(k);if(!g){g={side:h.side,pivot:h.pivot,loc:h.loc,region:h.region,ages:[],n:0,hov:0,pv:0,};m.set(k,g)}g.ages.push(h.age);g.n++;if(h.hov)g.hov++;g.pv+=h.pv});
   return [...m.values()].sort((a,b)=>(a.side>b.side?1:a.side<b.side?-1:0)||(PORD[a.pivot]-PORD[b.pivot])||b.n-a.n)};
-const taskCell=id=>{if(!id)return '<span class="note">Not assigned</span>';const t=RT.tasks.get(id);if(!t)return '<span class="note">In a task</span>';return `<button class="as-lnk" type="button" data-astask="${esc(id)}" title="${esc(t.title||'')}">${esc(t.status||'Open')}</button> <span class="note">${esc((owners(t)||[]).map(pname).join(', '))}</span>`};
 const AS_COLS=[['pdesc','Product description',1],['gar','Moved to GA remark',1],['srca','Shipment RCA'],['mrm','Manifest remark',1],['esl','Error scan location'],['est','Error scan time'],['esd','Error scan remarks',1],['cl','Client'],['se','Seller'],['mc','Manifest code'],['md','Manifest destination'],['mo','Manifest origin'],['dh','Delivery hub'],['ph','Pickup hub'],['bin','Bin level'],['bn','Bin name'],['msg','Message',1],['au','Action user'],['pcat','Category'],['psub','Sub category']];
 const colLbl=(k,l,side)=>k==='se'&&side==='rev'?'Seller code':l;
 // fields asked for on every card: product description + Moved to GA remark; Shipment RCA on reverse Received at DC; manifest remark + error scan location/time on At Dock
 const must=h=>[['pdesc','Product description'],['gar','Moved to GA remark'],...(h.side==='rev'&&h.pivot==='RECEIVED_AT_DC'?[['srca','Shipment RCA']]:[]),...(h.pivot==='At Dock'?[['mrm','Manifest remark'],['esl','Error scan location'],['est','Error scan time']]:[])];
 function awbCard(h,i){const kv=(l,v)=>v?`<div><span>${esc(l)}</span><b>${esc(v)}</b></div>`:'';
   return `<div class="as-card"><div class="as-top"><span class="aw">${esc(h.awb)}</span><span class="as-chip${h.side==='rev'?' rev':''}">${sideLbl(h.side)} · ${esc(tblLbl(h))}</span><span class="as-chip">${esc(h.loc)}${h.region?' · '+esc(h.region):''}</span><span class="as-chip">Day ${h.age}</span>${h.hov?`<span class="as-chip hov">HOV · ${rs(h.pv)}</span>`:''}${h.hold&&/hold/i.test(h.hold)&&!/not/i.test(h.hold)?`<span class="as-chip warn">${esc(h.hold)}</span>`:''}${h.vol?'<span class="as-chip">Volumetric</span>':''}</div>
-   <div class="as-kv">${h.hov?'':kv('Product value',h.pv?rs(h.pv):'')}${must(h).map(([k,l])=>kv(l,h[k]||(['gar','mrm','est'].includes(k)&&!h.newF?'Next upload':'–'))).join('')}<div><span>HOV remark</span><b class="rmk" data-rm="${esc(h.awb)}">${esc(h.hrm||'…')}</b></div>${AS_COLS.filter(([k])=>!must(h).some(m=>m[0]===k)&&!['gar','mrm','est'].includes(k)).map(([k,l])=>kv(colLbl(k,l,h.side),h[k])).join('')}${h.side==='rev'?'':kv('Hold flag',h.hold)}<div><span>Task</span><b>${taskCell(h.task)}</b></div></div>
+   <div class="as-kv">${h.hov?'':kv('Product value',h.pv?rs(h.pv):'')}${must(h).map(([k,l])=>kv(l,h[k]||(['gar','mrm','est'].includes(k)&&!h.newF?'Next upload':'–'))).join('')}<div><span>HOV remark</span><b class="rmk" data-rm="${esc(h.awb)}">${esc(h.hrm||'…')}</b></div>${AS_COLS.filter(([k])=>!must(h).some(m=>m[0]===k)&&!['gar','mrm','est'].includes(k)).map(([k,l])=>kv(colLbl(k,l,h.side),h[k])).join('')}${h.side==='rev'?'':kv('Hold flag',h.hold)}</div>
    ${h.hov?`<table class="hp" style="margin:0 0 10px"><thead><tr><th>Images</th></tr></thead><tbody><tr><td class="imgc" data-img="${esc(h.awb)}"><span class="note">…</span></td></tr></tbody></table>`:''}
    <div class="as-act"><button class="btn" type="button" data-asshow="h${i}">Show in table</button><button class="btn ghost" type="button" data-asdet="h${i}">${esc(h.loc)} · Day ${esc(akey(h.age))} details</button></div></div>`}
 function awbRender(){const bg=document.getElementById('awbModal');if(!bg)return;const out=bg.querySelector('#asOut');const R=AS.res;if(!R){out.innerHTML='';return}
   const H=R.hits,G=groupsOf(H),found=new Set(H.map(h=>h.awb));
-  const nF=H.filter(h=>h.side==='fwd').length,nR=H.length-nF,hov=H.filter(h=>h.hov),inT=H.filter(h=>h.task).length;
+  const nF=H.filter(h=>h.side==='fwd').length,nR=H.length-nF,hov=H.filter(h=>h.hov);
   const k=(l,v,s,cls)=>`<div class="kt ${cls||''}"><span>${l}</span><b>${v}</b>${s?`<small>${s}</small>`:''}</div>`;
-  let html=`<div class="kstrip">${k('Searched',fmt(R.list.length))}${k('In the tables',fmt(found.size),[nF?fmt(nF)+' forward':'',nR?fmt(nR)+' reverse':''].filter(Boolean).join(' · '),found.size?'ok':'')}${k('HOV',fmt(hov.length),hov.length?rs(hov.reduce((s,h)=>s+h.pv,0)):'')}${k('Shipment value',rs(H.reduce((s,h)=>s+h.pv,0)))}${k('In assigned tasks',fmt(inT),H.length?Math.round(inT*100/H.length)+'%':'')}${k('Not in the tables',fmt(R.miss.length),'',R.miss.length?'warn':'')}</div>`;
+  let html=`<div class="kstrip">${k('Searched',fmt(R.list.length))}${k('In the tables',fmt(found.size),[nF?fmt(nF)+' forward':'',nR?fmt(nR)+' reverse':''].filter(Boolean).join(' · '),found.size?'ok':'')}${k('HOV',fmt(hov.length),hov.length?rs(hov.reduce((s,h)=>s+h.pv,0)):'')}${k('Shipment value',rs(H.reduce((s,h)=>s+h.pv,0)))}${k('Not in the tables',fmt(R.miss.length),'',R.miss.length?'warn':'')}</div>`;
   if(R.noF||R.noR)html+=`<div class="as-note">${R.noF&&R.noR?'No base file is loaded yet, so there is nothing to search.':`Only the ${R.noF?'reverse':'forward'} base was searched: the ${R.noF?'forward':'reverse'} AWB details aren't loaded.`}</div>`;
   html+=`<div class="as-note as-old" hidden>Manifest remark, error scan time and Moved to GA remark are saved from the next base upload onwards. For a base uploaded earlier, use “Show every base column” below to see them now.</div>`;
   if(H.length&&H.length<=3)html+=H.map(awbCard).join('');
   else if(H.length){
-    html+=`<h4>Where they are (${fmt(G.length)} table${G.length>1?' rows':' row'})</h4><div class="scroll" style="max-height:260px"><table class="hp"><thead><tr><th>Side</th><th>Table</th><th>Current location</th><th>Region</th><th>Ageing</th><th style="text-align:center">AWBs</th><th style="text-align:center">HOV</th><th style="text-align:center">Value (₹)</th><th style="text-align:center">In tasks</th><th></th></tr></thead><tbody>${G.map((g,i)=>{const a=[...new Set(g.ages)].sort((x,y)=>x-y);return `<tr><td>${sideLbl(g.side)}</td><td>${esc(PLB[g.pivot]||g.pivot)}</td><td>${esc(g.loc)}</td><td>${esc(g.region)}</td><td>${a.length>1?'Day '+a[0]+'–'+a[a.length-1]:'Day '+a[0]}</td><td class="n">${fmt(g.n)}</td><td class="n">${g.hov?fmt(g.hov):'<span class="note">–</span>'}</td><td class="n">${fmt(g.pv)}</td><td class="n">${g.tasks?fmt(g.tasks):'<span class="note">–</span>'}</td><td><button class="mini" type="button" data-asshow="g${i}">Show in table</button> <button class="mini" type="button" data-asdet="g${i}">Details</button></td></tr>`}).join('')}</tbody></table></div>`;
+    html+=`<h4>Where they are (${fmt(G.length)} table${G.length>1?' rows':' row'})</h4><div class="scroll" style="max-height:260px"><table class="hp"><thead><tr><th>Side</th><th>Table</th><th>Current location</th><th>Region</th><th>Ageing</th><th style="text-align:center">AWBs</th><th style="text-align:center">HOV</th><th style="text-align:center">Value (₹)</th><th></th></tr></thead><tbody>${G.map((g,i)=>{const a=[...new Set(g.ages)].sort((x,y)=>x-y);return `<tr><td>${sideLbl(g.side)}</td><td>${esc(PLB[g.pivot]||g.pivot)}</td><td>${esc(g.loc)}</td><td>${esc(g.region)}</td><td>${a.length>1?'Day '+a[0]+'–'+a[a.length-1]:'Day '+a[0]}</td><td class="n">${fmt(g.n)}</td><td class="n">${g.hov?fmt(g.hov):'<span class="note">–</span>'}</td><td class="n">${fmt(g.pv)}</td><td><button class="mini" type="button" data-asshow="g${i}">Show in table</button> <button class="mini" type="button" data-asdet="g${i}">Details</button></td></tr>`}).join('')}</tbody></table></div>`;
     const cols=AS_COLS.filter(([c])=>H.some(h=>h[c])),IMG=hov.length,HOLD=H.some(h=>h.hold);
-    html+=`<h4 style="display:flex;justify-content:space-between;align-items:center;gap:8px">AWB details (${fmt(H.length)}) <button class="mini" type="button" id="asCsv">Download CSV</button></h4><div class="scroll" style="max-height:380px"><table class="hp" id="asTbl"><thead><tr><th>AWB</th><th>Side</th><th>Table</th><th>Current location</th><th>Region</th><th style="text-align:center">Ageing</th><th style="text-align:center">Value (₹)</th><th>HOV</th>${HOLD?'<th>Hold</th>':''}<th>Volumetric</th>${cols.map(([c,l])=>`<th>${esc(c==='se'&&nR&&!nF?'Seller code':l)}</th>`).join('')}<th>HOV remark</th>${IMG?'<th>Images</th>':''}<th>Task</th><th></th></tr></thead><tbody>${H.map((h,i)=>`<tr><td>${esc(h.awb)}</td><td>${sideLbl(h.side)}</td><td>${esc(tblLbl(h))}</td><td>${esc(h.loc)}</td><td>${esc(h.region)}</td><td class="n">${h.age}</td><td class="n">${fmt(h.pv)}</td><td>${h.hov?'HOV':''}</td>${HOLD?`<td>${esc(h.hold)}</td>`:''}<td>${h.vol?'Yes':''}</td>${cols.map(([c,,w])=>`<td${w?' class="wrap"':''}>${esc(h[c])}</td>`).join('')}<td class="rmc wrap" data-rm="${esc(h.awb)}">${esc(h.hrm)}</td>${IMG?(h.hov?`<td class="imgc" data-img="${esc(h.awb)}"><span class="note">…</span></td>`:'<td></td>'):''}<td>${taskCell(h.task)}</td><td><button class="mini" type="button" data-asshow="h${i}" title="Show in table">Show</button></td></tr>`).join('')}</tbody></table></div>`}
+    html+=`<h4 style="display:flex;justify-content:space-between;align-items:center;gap:8px">AWB details (${fmt(H.length)}) <button class="mini" type="button" id="asCsv">Download CSV</button></h4><div class="scroll" style="max-height:380px"><table class="hp" id="asTbl"><thead><tr><th>AWB</th><th>Side</th><th>Table</th><th>Current location</th><th>Region</th><th style="text-align:center">Ageing</th><th style="text-align:center">Value (₹)</th><th>HOV</th>${HOLD?'<th>Hold</th>':''}<th>Volumetric</th>${cols.map(([c,l])=>`<th>${esc(c==='se'&&nR&&!nF?'Seller code':l)}</th>`).join('')}<th>HOV remark</th>${IMG?'<th>Images</th>':''}<th></th></tr></thead><tbody>${H.map((h,i)=>`<tr><td>${esc(h.awb)}</td><td>${sideLbl(h.side)}</td><td>${esc(tblLbl(h))}</td><td>${esc(h.loc)}</td><td>${esc(h.region)}</td><td class="n">${h.age}</td><td class="n">${fmt(h.pv)}</td><td>${h.hov?'HOV':''}</td>${HOLD?`<td>${esc(h.hold)}</td>`:''}<td>${h.vol?'Yes':''}</td>${cols.map(([c,,w])=>`<td${w?' class="wrap"':''}>${esc(h[c])}</td>`).join('')}<td class="rmc wrap" data-rm="${esc(h.awb)}">${esc(h.hrm)}</td>${IMG?(h.hov?`<td class="imgc" data-img="${esc(h.awb)}"><span class="note">…</span></td>`:'<td></td>'):''}<td><button class="mini" type="button" data-asshow="h${i}" title="Show in table">Show</button></td></tr>`).join('')}</tbody></table></div>`}
   if(R.miss.length){const seeAll=RT.admin||RT.viewer;
     html+=`<h4 style="display:flex;justify-content:space-between;align-items:center;gap:8px">Not in the tables (${fmt(R.miss.length)}) <button class="mini" type="button" id="asCopyMiss">Copy list</button></h4>
     <div class="as-miss">${R.miss.slice(0,400).map(a=>`<code>${esc(a)}</code>`).join('')}${R.miss.length>400?`<span class="note">+${fmt(R.miss.length-400)} more</span>`:''}</div>
@@ -2321,7 +2044,6 @@ function awbRender(){const bg=document.getElementById('awbModal');if(!bg)return;
   const pick=s=>s[0]==='g'?G[+s.slice(1)]:(h=>h&&{side:h.side,pivot:h.pivot,loc:h.loc,ages:[h.age]})(H[+s.slice(1)]);
   out.querySelectorAll('[data-asshow]').forEach(b=>b.onclick=()=>{const g=pick(b.dataset.asshow);if(g)awbShow(g)});
   out.querySelectorAll('[data-asdet]').forEach(b=>b.onclick=()=>{const g=pick(b.dataset.asdet);if(g)awbDetails(g)});
-  out.querySelectorAll('[data-astask]').forEach(b=>b.onclick=()=>{const id=b.dataset.astask;if(RT.tasks.has(id)){bg.remove();openTask(id)}});
   out.querySelector('#asCsv')?.addEventListener('click',()=>X.tableCsv(out.querySelector('#asTbl'),'AWB search '+new Date().toISOString().slice(0,10)));
   out.querySelector('#asCopyMiss')?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(R.miss.join('\n'));toast('Copied '+fmt(R.miss.length)+' AWBs')}catch(e){toast('Couldn’t copy. Select the list and copy it instead.')}});
   out.querySelector('#asRaw')?.addEventListener('click',()=>awbRaw());
@@ -2379,14 +2101,6 @@ X.awbSearch=function(side){let bg=document.getElementById('awbModal');
   loadAwbData('fwd');loadAwbData('rev')};
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const m=document.getElementById('awbModal');if(!m)return;if(document.getElementById('cellModal')||document.getElementById('imgBox'))return;const dr=document.getElementById('drawer');if(dr&&!dr.hidden)return;m.remove()},true);
 
-const sideOfTask=t=>(t.side==='rev'||String(t.pivot||'').indexOf('Rev ')===0)?'rev':'fwd';
-// fill blank hub / client / seller cells of a task's AWB table from the current base's AWB detail
-async function fillTaskAwbs(el,side){const cells=[...el.querySelectorAll('td[data-tx]')].filter(td=>!td.textContent.trim());if(!cells.length)return;
-  let L;try{L=await loadAwbData(side)}catch(e){return}if(!L||!L.A)return;const A=L.A,C=A.cols,D=A.dims;
-  const ix=L.awbIx||(L.awbIx=new Map(C.awb.map((a,i)=>[a,i])));
-  cells.forEach(td=>{const tr=td.parentNode,awb=(tr.firstElementChild.firstChild||{}).textContent||'';const i=ix.get(awb.trim());if(i==null)return;const k=td.dataset.tx;const v=C[k]&&C[k][i]>=0&&D[k]?D[k][C[k][i]]:'';if(v)td.textContent=v})}
-let TMT=null;function refreshTaskMaps(){clearTimeout(TMT);TMT=setTimeout(()=>['fwd','rev'].forEach(s=>{if(LOCD[s])API('taskMap',{side:s}).then(r=>{if(LOCD[s]){LOCD[s].tmap=r.tmap||{};CELLC.clear()}}).catch(()=>{})}),400)}
-// same rules as the server's cell lookup
 function cellLocal(r,L){
   const A=L.A,D=A.dims,C=A.cols;const side=r.side==='rev'?'rev':'fwd';
   const pi=D.pivot.indexOf(r.pivot),li=D.loc.indexOf(r.loc);
@@ -2422,18 +2136,6 @@ function cellLocal(r,L){
 function cellData(c){const k=JSON.stringify([c.side||'fwd',c.pivot,c.loc,c.ages,c.hold,c.hovOnly,!!c.volOnly,c.sub||{},c.f||{}]);
   const L=LOCD[c.side||'fwd'];if(L&&!CELLC.has(k)){try{CELLC.set(k,Promise.resolve(cellLocal(c,L)))}catch(e){console.warn('local cell',e)}}
   if(!CELLC.has(k)){const pr=API('cell',{side:c.side||'fwd',pivot:c.pivot,loc:c.loc,ages:c.ages,hold:c.hold,hovOnly:c.hovOnly,volOnly:!!c.volOnly,sub:c.sub||{},f:c.f||{}});pr.catch(()=>CELLC.delete(k));CELLC.set(k,pr)}return CELLC.get(k)}
-function lastEvent(t){
-  const evs=[...(t.history||[]).map(h=>({...h,k:h.type})),...(t.updates||[]).map(u=>({...u,k:'update'}))].sort((a,b)=>String(b.at).localeCompare(String(a.at)));
-  const e=evs[0];if(!e)return '';const nm=l=>(l||[]).map(pname).join(', ');
-  if(e.k==='update')return `${pname(e.byEmail||'')}, ${ago(e.at)}: “${(e.remark||'').slice(0,90)}${(e.remark||'').length>90?'…':''}”`;
-  if(e.k==='reassigned')return `Reassigned to ${nm(e.to)} ${ago(e.at)}`;
-  if(e.k==='cleared')return `Cleared from pendency in base ${e.base}`;
-  if(e.k==='closedWith')return `Closed with a linked task (${e.n} AWBs shared)`;
-  if(e.k==='partClosedWith')return `Linked task closed: ${e.n} AWBs covered, ${e.left} still open`;
-  if(e.k==='carried')return `Base ${e.base}: ${fmt(e.pending)} AWBs still pending`;
-  if(e.k==='added')return `Base ${e.base}: ${fmt(e.added)} new AWBs added`;
-  return `${e.auto?'Auto-assigned':'Assigned'} to ${nm(e.to)} ${ago(e.at)}`;
-}
 // true when the server already holds a newer base than the one this page loaded
 function staleBase(r,c){
   const bb=c&&c.side==='rev'?RT.cfg.revBase:RT.cfg.base;const mine=bb&&bb.uploadedAt;
@@ -2447,42 +2149,21 @@ function manHtml(r,c){
   const m=r.manifests||[];if(!m.length)return '';
   if(c&&c.pivot==='At Dock'){const k=c.sub&&c.sub.md!=null?5:3;return `<div class="pk-man"><div class="pk-ev">Manifests (${fmt(r.manifestCount)})</div>${m.slice(0,k).map(x=>`<div class="pk-mr"><b>${esc(x.mc)}</b> · ${fmt(x.n)} AWBs${c.sub&&c.sub.md!=null?'':` · ${esc(x.md)}`}<br><span class="note">Error scan: ${esc(x.esl||'–')}${x.esd?' · '+esc(x.esd):''}</span></div>`).join('')}${r.manifestCount>k?`<div class="pk-ev">+${fmt(r.manifestCount-k)} more manifests</div>`:''}</div>`}return `<div class="pk-ev" style="margin:-4px 0 8px">Manifests: ${m.slice(0,3).map(x=>`<b>${esc(x.mc)}</b> ${fmt(x.n)}`).join(' · ')}${r.manifestCount>3?` · +${fmt(r.manifestCount-3)} more`:''}</div>`}
 X.closePeek=()=>{const p=document.getElementById('peek');if(p&&!p.dataset.busy)p.remove()};
-// ---------- assign a task straight from a pivot number (central team, or the L2 of that DC's region) ----------
-const regionOfLoc=loc=>{const g=(RT.cfg.regions||[]).find(x=>(x.dcs||[]).includes(loc));return g?g.name:''};
-const canCellTask=c=>!!c&&(canAdmin()||(!RT.preview&&RT.me&&(RT.me.l2||[]).includes(regionOfLoc(c.loc))));
 const cellOwners=c=>{const l1=(RT.cfg.l1||{})[c.loc]||[];if(l1.length)return l1;const g=(RT.cfg.regions||[]).find(x=>(x.dcs||[]).includes(c.loc));return g?(g.l2||[]):[]};
-const TASK_PV={'At Dock':'At Dock','RECEIVED_AT_DC':'Received at DC','Picked_From_Client':'Picked from Client','BRSNR':'BRSNR'};
-function cellTaskForm(p,c,what,place){
-  const box=p.querySelector('.pk-as');const who=cellOwners(c).map(pname).join(', ')||'the region L2';
-  box.outerHTML=`<form class="pk-form"><label class="pk-ev" for="pkTxt">Custom task for <b>${esc(who)}</b> · ${esc(what)} (${esc(c.ageLabel)})</label>
-    <textarea id="pkTxt" rows="3" maxlength="200" placeholder="What should the DC do? e.g. Trace these AWBs on the floor and update by 6 pm"></textarea>
-    <div class="pk-row"><select id="pkPri" aria-label="Priority"><option>P0</option><option selected>P1</option><option>P2</option></select><button class="btn" type="submit">Assign</button><button class="mini" type="button" data-pk-x>Cancel</button></div><div class="err" id="pkErr"></div></form>`;
-  const f=p.querySelector('.pk-form'),ta=f.querySelector('textarea');ta.focus();place();
-  f.querySelector('[data-pk-x]').onclick=()=>X.closePeek();
-  f.onsubmit=async e=>{e.preventDefault();const title=ta.value.trim();if(!title){f.querySelector('#pkErr').textContent='Write what the DC should do.';return}
-    const btn=f.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Assigning…';p.dataset.busy='1';
-    const pv=(c.side==='rev'?'Rev ':'')+(TASK_PV[c.pivot]||c.pivot);
-    const details=`${c.pivotLabel}${c.hovOnly?' · HOV misses':''}${c.volOnly?' · Volumetric':''} · ${c.loc} · ${c.ageLabel}. Assigned from the pivot table (${what}).`;
-    try{const res=await API('cellTask',{cell:{side:c.side||'fwd',pivot:c.pivot,loc:c.loc,ages:c.ages,hold:c.hold,hovOnly:c.hovOnly,volOnly:!!c.volOnly,sub:c.sub||{},f:c.f||{}},title,details,pivot:pv,prio:f.querySelector('#pkPri').value});
-      delete p.dataset.busy;X.closePeek();setTasks(res.tasks);
-      toast(`Task assigned to ${who} · ${fmt(res.n||0)} AWBs`+(res.leftOut?` · ${fmt(res.leftOut)} AWBs already in open tasks were left out`:''))}
-    catch(err){delete p.dataset.busy;btn.disabled=false;btn.textContent='Assign';f.querySelector('#pkErr').textContent=dbMsg(err)}};
-}
-// single click on a pivot number = assign a task for the AWBs behind it (nothing to load, so it opens at once)
+// single click on a pivot number (MOM editors): add it to the MOMs; double-click opens the AWBs
 X.onCellPeek=function(c,rect){
-  X.closePeek();if(!canCellTask(c))return;
+  X.closePeek();if(!(X.momCanEdit&&X.momCanEdit()))return;
   const p=document.createElement('div');p.id='peek';p.className='peek';p.setAttribute('role','dialog');
   const place=()=>{const w=p.offsetWidth||340,h=p.offsetHeight||160;let x=rect.right+8,y=rect.top-8;if(x+w>innerWidth-12)x=Math.max(12,rect.left-w-8);if(y+h>innerHeight-12)y=Math.max(12,innerHeight-h-12);p.style.left=x+'px';p.style.top=y+'px'};
   const what=c.hovOnly?`${c.volOnly?'volumetric ':''}HOV AWBs worth ₹${c.shown||''}`:c.volOnly?`${c.shown||''} volumetric AWBs`:c.valueMode?`AWBs worth ₹${c.shown||''}`:`${c.shown||''} AWBs`;
-  p.innerHTML=`<h6></h6><div class="pk-sum"></div><div class="pk-as"><button class="btn" type="button" data-pk-as>Assign task</button><span class="pk-ev">to ${esc(cellOwners(c).map(pname).join(', ')||'the region L2')}</span>${X.momCanEdit&&X.momCanEdit()?'<button class="mini" type="button" data-pk-mom style="margin-left:auto">Add to MOM</button>':''}</div><div class="pk-foot">Double-click for all AWBs.</div>`;
+  p.innerHTML=`<h6></h6><div class="pk-sum"></div><div class="pk-as"><button class="btn" type="button" data-pk-mom>Add to MOM</button><span class="pk-ev">for ${esc(cellOwners(c).map(pname).join(', ')||'the region L2')}</span></div><div class="pk-foot">Double-click for all AWBs.</div>`;
   p.querySelector('h6').textContent=`${c.loc} · ${c.ageLabel}${c.hovOnly?' · HOV':''}${c.volOnly?' · Volumetric':''}`;p.querySelector('.pk-sum').textContent=`${c.pivotLabel} · ${what}`;
   document.body.appendChild(p);place();
-  p.querySelector('[data-pk-as]').addEventListener('click',ev=>{ev.stopPropagation();cellTaskForm(p,c,what,place)});
   p.querySelector('[data-pk-mom]')?.addEventListener('click',ev=>{ev.stopPropagation();X.closePeek();X.momAdd({point:`${c.pivotLabel}${c.hovOnly?' · HOV':''}${c.volOnly?' · Volumetric':''} · ${c.loc} · ${c.ageLabel} · ${what}: `,owner:cellOwners(c).map(pname).join(', '),where:c.loc})});
 };
 document.addEventListener('click',e=>{const p=document.getElementById('peek');if(p&&!p.contains(e.target)&&!e.target.closest('td[data-l]'))p.remove()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')X.closePeek()});
-addEventListener('scroll',e=>{const p=document.getElementById('peek');if(p&&p.contains(e.target))return;if(p&&p.querySelector('.pk-form'))return;X.closePeek()},true);
+addEventListener('scroll',e=>{const p=document.getElementById('peek');if(p&&p.contains(e.target))return;X.closePeek()},true);
 X.onCell=async function(c){
   let bg=document.getElementById('cellModal');if(!bg){bg=document.createElement('div');bg.id='cellModal';bg.className='modal-bg';document.body.appendChild(bg);bg.addEventListener('click',e=>{if(e.target===bg)bg.remove()});}
   const head=`<div class="dh"><div><div class="eyebrow">${esc(c.pivotLabel)}${c.hovOnly?' · HOV misses':''}${c.volOnly?' · Volumetric':''}${c.hold.length?' · '+esc(c.hold.join(', ')):''}</div><h2>${esc(c.loc)} · ${esc(c.ageLabel)}</h2></div><button class="xbtn" type="button" aria-label="Close" id="cmX">×</button></div>`;
@@ -2491,7 +2172,6 @@ X.onCell=async function(c){
   if(!document.body.contains(bg))return;
   if(r.missing){bg.querySelector('.modal').innerHTML=head+'<p class="note">Shipment details arrive with the next base upload. Upload the base file again from Upload base file to enable this.</p>';bg.querySelector('#cmX').onclick=()=>bg.remove();return}
   if(staleBase(r,c)){bg.querySelector('.modal').innerHTML=head+staleHtml(r);bg.querySelector('#cmX').onclick=()=>bg.remove();return}
-  const tk=new Map((r.tasks||[]).map(t=>[t.id,t]));
   const k=(l,v,s,cls)=>`<div class="kt ${cls||''}"><span>${l}</span><b>${v}</b>${s?`<small>${s}</small>`:''}</div>`;
   const PRD=r.rows.some(a=>a.pdc||a.pcat),PSUB=r.rows.some(a=>a.psub),IMG=r.rows.some(a=>a.hov);
   // which columns follow Ageing: Received at DC → hubs + client + seller (no manifest columns, no destination table); At Dock → client + seller, then the manifest columns
@@ -2499,12 +2179,10 @@ X.onCell=async function(c){
   const SEL=REVS?'<th title="The reverse base has no seller name, so this is the seller cluster code">Seller code</th>':'<th>Seller</th>';
   const xH=r.pfc?'<th>Client</th><th>Seller</th>':RDC?(REVS?'<th>Pickup hub</th>':'')+'<th>Delivery hub</th><th>Client</th>'+SEL:(DOCK?'<th>Client</th>'+SEL:'')+'<th>Manifest destination</th><th>Manifest code</th><th>Error scan location</th><th>Error scan remarks</th>';
   const xC=a=>r.pfc?`<td>${esc(a.cl||'')}</td><td>${esc(a.se||'')}</td>`:RDC?(REVS?`<td>${esc(a.ph||'')}</td>`:'')+`<td>${esc(a.dh||'')}</td><td>${esc(a.cl||'')}</td><td>${esc(a.se||'')}</td>`:(DOCK?`<td>${esc(a.cl||'')}</td><td>${esc(a.se||'')}</td>`:'')+`<td>${esc(a.md)}</td><td>${esc(a.mc)}</td><td>${esc(a.esl||'')}</td><td>${esc(a.esd||'')}</td>`;
-  bg.querySelector('.modal').innerHTML=head+`<div class="kstrip">${k('AWBs',fmt(r.n))}${k('Shipment value',rs(r.value))}${k('HOV',fmt(r.hov),rs(r.hovValue))}${c.side==='rev'?'':k('On hold',fmt(r.held))}${k('In assigned tasks',fmt(r.assigned),r.n?Math.round(r.assigned*100/r.n)+'% of AWBs':'',r.assigned?'ok':'')}${k('Not assigned',fmt(r.n-r.assigned),'',r.n-r.assigned?'warn':'')}</div>
-   ${r.tasks.length?`<h4>Tasks covering these AWBs</h4><section class="tgroup">${r.tasks.map(t=>`<div class="trow" data-cmopen="${esc(t.id)}"><div><div class="tags">${pri(t.prio)}<span class="ktag">${KIND[t.kind]||''}</span></div><div class="ttl"></div><div class="tsub">${fmt(t.matched)} of these AWBs · with ${esc((t.owners||[]).map(pname).join(', '))}</div></div><div class="tact"><span class="st ${stCls(t.status)}">${esc(t.status)}</span></div></div>`).join('')}</section>`:`<div class="banner">None of these AWBs are in an assigned task yet.</div>`}
-   ${r.pfc?`<h4>Clients and sellers (${r.dests.length})</h4><div class="scroll" style="max-height:260px"><table class="hp"><thead><tr><th>Client</th><th>Seller</th><th style="text-align:center">AWBs</th><th style="text-align:center">Value (₹)</th><th style="text-align:center">In tasks</th></tr></thead><tbody>${r.dests.map(d=>`<tr><td>${esc(d.client)}</td><td>${esc(d.seller)}</td><td class="n">${fmt(d.n)}</td><td class="n">${fmt(d.value)}</td><td class="n">${d.assigned?fmt(d.assigned):'<span class="note">–</span>'}</td></tr>`).join('')}</tbody></table></div>`
-   :RDC?'':`<h4>Manifest destinations (${r.dests.length})</h4><div class="scroll" style="max-height:260px"><table class="hp"><thead><tr><th>Manifest destination</th><th style="text-align:center">AWBs</th><th style="text-align:center">Manifests</th><th style="text-align:center">Value (₹)</th><th style="text-align:center">In tasks</th></tr></thead><tbody>${r.dests.map(d=>`<tr><td>${esc(d.dest)}</td><td class="n">${fmt(d.n)}</td><td class="n">${fmt(d.manifests)}</td><td class="n">${fmt(d.value)}</td><td class="n">${d.assigned?fmt(d.assigned):'<span class="note">–</span>'}</td></tr>`).join('')}</tbody></table></div>`}
-   <h4 style="display:flex;justify-content:space-between;align-items:center">AWBs${r.truncated?' (top 500 by value)':''} <button class="mini" type="button" id="cmCopy">Download CSV</button></h4><div class="scroll" style="max-height:320px"><table class="hp"><thead><tr><th>AWB</th><th style="text-align:center">Ageing</th>${xH}<th style="text-align:center">Value (₹)</th><th>HOV</th>${IMG?'<th>Images</th><th>HOV remarks</th>':''}${PRD?'<th>Product description</th><th>Category</th>'+(PSUB?'<th>Sub category</th>':''):''}${c.side==='rev'?'':'<th>Hold</th>'}<th>Task status</th></tr></thead><tbody>${r.rows.map(a=>{const t=a.task&&tk.get(a.task);return `<tr><td>${esc(a.awb)}</td><td class="n">${a.age}</td>${xC(a)}<td class="n">${fmt(a.pv)}</td><td>${a.hov?'HOV':''}</td>${IMG?`<td class="imgc" data-img="${esc(a.awb)}">${a.hov?'<span class="note">…</span>':''}</td><td class="rmc" data-rm="${esc(a.awb)}">${a.hov?esc(a.hrm&&a.hrm!=='(no remark)'?a.hrm:''):''}</td>`:''}${PRD?`<td>${esc(a.pdc||'')}</td><td>${esc(a.pcat||'')}</td>`+(PSUB?`<td>${esc(a.psub||'')}</td>`:''):''}${c.side==='rev'?'':`<td>${esc(a.hold)}</td>`}<td>${t?`<span class="st ${stCls(t.status)}">${esc(t.status)}</span>`:'<span class="note">Not assigned</span>'}</td></tr>`}).join('')}</tbody></table></div>`;
-  bg.querySelectorAll('[data-cmopen]').forEach(row=>{row.querySelector('.ttl').textContent=tk.get(row.dataset.cmopen).title;row.onclick=()=>{bg.remove();if(RT.tasks.has(row.dataset.cmopen))openTask(row.dataset.cmopen)}});
+  bg.querySelector('.modal').innerHTML=head+`<div class="kstrip">${k('AWBs',fmt(r.n))}${k('Shipment value',rs(r.value))}${k('HOV',fmt(r.hov),rs(r.hovValue))}${c.side==='rev'?'':k('On hold',fmt(r.held))}</div>
+   ${r.pfc?`<h4>Clients and sellers (${r.dests.length})</h4><div class="scroll" style="max-height:260px"><table class="hp"><thead><tr><th>Client</th><th>Seller</th><th style="text-align:center">AWBs</th><th style="text-align:center">Value (₹)</th></tr></thead><tbody>${r.dests.map(d=>`<tr><td>${esc(d.client)}</td><td>${esc(d.seller)}</td><td class="n">${fmt(d.n)}</td><td class="n">${fmt(d.value)}</td></tr>`).join('')}</tbody></table></div>`
+   :RDC?'':`<h4>Manifest destinations (${r.dests.length})</h4><div class="scroll" style="max-height:260px"><table class="hp"><thead><tr><th>Manifest destination</th><th style="text-align:center">AWBs</th><th style="text-align:center">Manifests</th><th style="text-align:center">Value (₹)</th></tr></thead><tbody>${r.dests.map(d=>`<tr><td>${esc(d.dest)}</td><td class="n">${fmt(d.n)}</td><td class="n">${fmt(d.manifests)}</td><td class="n">${fmt(d.value)}</td></tr>`).join('')}</tbody></table></div>`}
+   <h4 style="display:flex;justify-content:space-between;align-items:center">AWBs${r.truncated?' (top 500 by value)':''} <button class="mini" type="button" id="cmCopy">Download CSV</button></h4><div class="scroll" style="max-height:320px"><table class="hp"><thead><tr><th>AWB</th><th style="text-align:center">Ageing</th>${xH}<th style="text-align:center">Value (₹)</th><th>HOV</th>${IMG?'<th>Images</th><th>HOV remarks</th>':''}${PRD?'<th>Product description</th><th>Category</th>'+(PSUB?'<th>Sub category</th>':''):''}${c.side==='rev'?'':'<th>Hold</th>'}</tr></thead><tbody>${r.rows.map(a=>{return `<tr><td>${esc(a.awb)}</td><td class="n">${a.age}</td>${xC(a)}<td class="n">${fmt(a.pv)}</td><td>${a.hov?'HOV':''}</td>${IMG?`<td class="imgc" data-img="${esc(a.awb)}">${a.hov?'<span class="note">…</span>':''}</td><td class="rmc" data-rm="${esc(a.awb)}">${a.hov?esc(a.hrm&&a.hrm!=='(no remark)'?a.hrm:''):''}</td>`:''}${PRD?`<td>${esc(a.pdc||'')}</td><td>${esc(a.pcat||'')}</td>`+(PSUB?`<td>${esc(a.psub||'')}</td>`:''):''}${c.side==='rev'?'':`<td>${esc(a.hold)}</td>`}</tr>`}).join('')}</tbody></table></div>`;
   bg.querySelector('#cmX').onclick=()=>bg.remove();
   if(IMG){const hv=r.rows.filter(a=>a.hov).map(a=>a.awb);loadHovImages(bg,hv);loadHovRemarks(bg,hv)}
   bg.querySelector('#cmCopy').onclick=e=>X.tableCsv(e.target.closest('h4').nextElementSibling.querySelector('table'),`${c.pivotLabel} ${c.loc} ${c.ageLabel}`);
@@ -2537,63 +2215,6 @@ function imgBox(awb,L,i){
 }
 
 function copyText(txt,msg){const fb=()=>{const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();toast(ok?msg:'Copy was blocked by the browser.')};try{navigator.clipboard.writeText(txt).then(()=>toast(msg),fb)}catch(e){fb()}}
-const TYPES={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',mp4:'video/mp4',webm:'video/webm',pdf:'application/pdf'};
-async function postUpdate(t){
-  const status=document.getElementById('updStatus').value,remark=document.getElementById('updRemark').value.trim(),link=(document.getElementById('updLink').value||'').trim();
-  const files=[...(document.getElementById('updFiles')?.files||[])];
-  if(!remark){tv.formErr='Add a remark before posting.';return renderDrawer()}
-  if(link&&!/^https:\/\//i.test(link)){tv.formErr='The footage link must start with https://';return renderDrawer()}
-  const big=files.find(f=>f.size>20*1024*1024);if(big){tv.formErr=`${big.name} is over 20 MB. Paste a link to it instead.`;return renderDrawer()}
-  const btn=document.getElementById('updBtn');btn.disabled=true;btn.textContent=files.length?'Uploading…':'Posting…';
-  const att=[];
-  const b64=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(f)});
-  tv.busy=true;
-  try{for(const f of files){const ext=(f.name.split('.').pop()||'').toLowerCase();btn.textContent=`Uploading ${f.name}…`;const r=await API('uploadFile',{taskId:t.id,name:f.name,type:TYPES[ext]||f.type||'application/octet-stream',data:await b64(f)});att.push(r.file)}}
-  catch(e){tv.busy=false;tv.formErr='Upload failed. Try again or paste a link instead.';return renderDrawer()}
-  try{const r=await API('updateTask',{id:t.id,status,remark,link:link||null,files:att});tv.formErr='';tv.busy=false;setTasks(r.tasks);const allDone=status==='Closed'&&!canAdmin()&&![...RT.tasks.values()].some(x=>x.status!=='Closed'&&sees(x));toast(allDone?'All your tasks are closed. Nice work! 🎉':status==='Closed'?'Task closed':'Update posted');if(allDone&&X.confetti)X.confetti(innerWidth/2,innerHeight/3,60)}
-  catch(e){tv.busy=false;tv.formErr=dbMsg(e);renderDrawer()}
-}
-
-// ---------- custom action items (admin only) ----------
-const cf={title:'',details:'',pivot:'At Dock',region:'',loc:'',prio:'P1',due:'',awbs:''};
-function renderCustom(){
-  const root=document.getElementById('customRoot');
-  if(!isAdminView()){root.innerHTML='<div class="card empty">Custom action items are managed centrally.</div>';return}
-  const items=[...RT.tasks.values()].filter(t=>t.kind==='custom').sort((a,b)=>(a.status==='Closed')-(b.status==='Closed')||sortT(a,b));
-  const locs=cf.region?((REGS().find(g=>g.name===cf.region)||{}).dcs||[]).slice().sort():[];
-  root.innerHTML=`<div class="tv-head"><div><div class="eyebrow">Custom action items · central team only</div><h2>Assign an action item</h2><div class="note">For actions that come out of deep dives. Regional POCs see the item in My tasks but never see this page.</div></div></div>
-  ${canAdmin()?'':'<div class="banner warn">Task storage isn\'t available in this view, so items can\'t be saved here.</div>'}
-  <form class="form card" id="cForm" style="padding:16px">
-    <label>Action item<input type="text" id="cTitle" maxlength="160" placeholder="e.g. Audit exception area at Surat DC for DH bags" value="${esc(cf.title)}"></label>
-    <label>Details and expected outcome<textarea id="cDetails" placeholder="What the POC should do, what to report back, by when">${esc(cf.details)}</textarea></label>
-    <div class="row">
-      <label>Pivot<select id="cPivot">${PIVOTS.map(p=>`<option value="${p}" ${cf.pivot===p?'selected':''}>${pvDisp(p)}</option>`).join('')}</select></label>
-      <label>Region<select id="cRegion"><option value="">Choose region</option>${REGS().map(g=>`<option ${cf.region===g.name?'selected':''}>${esc(g.name)}</option>`).join('')}</select></label>
-      <label>DC<select id="cLoc" ${cf.region?'':'disabled'}><option value="">All DCs in region (L2 POC)</option>${locs.map(l=>`<option ${cf.loc===l?'selected':''}>${esc(l)}</option>`).join('')}</select></label>
-      <label>Priority<select id="cPrio">${['P0','P1','P2'].map(p=>`<option ${cf.prio===p?'selected':''}>${p}</option>`).join('')}</select></label>
-      <label>Due date<input type="text" id="cDue" placeholder="e.g. 30 Oct" value="${esc(cf.due)}"></label>
-    </div>
-    <label>AWBs (optional, one per line)<textarea id="cAwbs" style="min-height:60px" placeholder="SF4281751307FPL">${esc(cf.awbs)}</textarea></label>
-    ${tv.cErr?`<div class="err">${esc(tv.cErr)}</div>`:''}
-    <div><button class="btn" type="submit" ${canAdmin()?'':'disabled'}>Assign action item</button></div>
-  </form>
-  ${items.length?groupHtml(items,false):'<div class="card empty">No custom action items yet.</div>'}`;
-  const bind=(id,k)=>{const e=root.querySelector('#'+id);e.oninput=e.onchange=()=>{cf[k]=e.value;if(k==='region'){cf.loc='';renderCustom()}}};
-  bind('cTitle','title');bind('cDetails','details');bind('cPivot','pivot');bind('cRegion','region');bind('cLoc','loc');bind('cPrio','prio');bind('cDue','due');bind('cAwbs','awbs');
-  root.querySelector('#cForm').onsubmit=e=>{e.preventDefault();createCustom()};
-  wire(root);
-}
-async function createCustom(){
-  if(!canAdmin())return;
-  if(!cf.title.trim()||!cf.region){tv.cErr='Add the action item and choose a region.';return renderCustom()}
-  const awbs=cf.awbs.split(/[\s,]+/).map(x=>x.trim()).filter(Boolean).slice(0,2000);
-  try{
-    const r=await API('createCustom',{title:cf.title.trim(),details:cf.details.trim(),pivot:cf.pivot,region:cf.region,loc:cf.loc||null,prio:cf.prio,due:cf.due.trim()||null,awbs});
-    Object.assign(cf,{title:'',details:'',awbs:'',due:''});tv.cErr='';RT.tasks=new Map((r.tasks||[]).map(t=>[t.id,t]));toast('Action item assigned'+(r.leftOut?`. ${r.leftOut} AWBs left out: already in open tasks`:''));
-  }catch(e){tv.cErr=dbMsg(e)}
-  renderCustom();
-}
-
 // ---------- POC mapping (escalation matrix) ----------
 let pocOpen=null,newCode=null,addForm=null;
 function personChip(e,rmKey){const signed=RT.binds[e];return `<span class="person" title="${esc(e)}"><span class="dot ${signed?'on':''}" title="${signed?'Signed in '+ago(signed):'Not signed in yet'}"></span>${esc(pname(e))}${canAdmin()?`<button type="button" data-prev="${esc(e)}" class="linkbtn" title="See the dashboard as this person">Preview</button><button type="button" data-rm="${esc(rmKey)}" aria-label="Remove">×</button>`:''}</span>`}
@@ -2603,7 +2224,7 @@ function renderPocs(){
   if(!isAdminView()){root.innerHTML='<div class="card empty">Only the central team can change POC mapping.</div>';return}
   const c=RT.cfg;const ppl=Object.keys(c.people||{}).sort((a,b)=>pname(a).localeCompare(pname(b)));
   const placed=new Set(REGS().flatMap(g=>g.dcs||[]));const unplaced=X.dims.loc.filter(l=>!placed.has(l));
-  root.innerHTML=`<div class="tv-head"><div><div class="eyebrow">POC mapping · escalation matrix</div><h2>L1 and L2 POCs</h2><div class="note">L2 POCs see every DC in their region and its tasks. L1 POCs see only their DCs. Each person signs in at the dashboard link with their work email and access code.</div></div></div>
+  root.innerHTML=`<div class="tv-head"><div><div class="eyebrow">POC mapping · escalation matrix</div><h2>L1 and L2 POCs</h2><div class="note">L2 POCs see every DC in their region. L1 POCs see only their DCs. Each person signs in at the dashboard link with their work email and access code.</div></div></div>
   ${newCode?`<div class="banner warn codebox"><div>New access code for <b>${esc(pname(newCode.email))}</b> (${esc(newCode.email)}): <code>${esc(newCode.code)}</code></div><div class="note">Copy it now and send it to them. It is not shown again; their old code stops working.</div><div><button class="mini" type="button" id="copyCode">Copy code</button> <button class="mini" type="button" id="hideCode">Done</button></div></div>`:''}
   ${(c.autoPlaced||[]).length?`<div class="banner">These DCs weren't in the matrix, so they sit under the nearest region's L2 with no L1 yet: <b>${esc(c.autoPlaced.join(', '))}</b>.</div>`:''}
   ${REGS().map(g=>{const open=pocOpen===g.name;const dcs=(g.dcs||[]).slice().sort();const l1n=dcs.filter(l=>(c.l1[l]||[]).length).length;
@@ -2637,8 +2258,8 @@ async function mutate(fn){
 }
 
 // ---------- orchestration ----------
-function renderAll(){renderSide();const v=X.view();if(v==='tasks')renderTasks();if(v==='pocs')renderPocs();if(v==='custom')renderCustom()}
-X.onView=v=>{if(v==='tasks')renderTasks();if(v==='pocs')renderPocs();if(v==='custom')renderCustom()};
+function renderAll(){renderSide();const v=X.view();if(v==='pocs')renderPocs()}
+X.onView=v=>{if(v==='pocs')renderPocs()};
 start();
 };
 
@@ -2663,7 +2284,12 @@ const sortRegions=a=>a.sort((x,y)=>regRank(x)-regRank(y)||x.localeCompare(y));
 const CK=k=>'sfx-cache-'+k+'-'+((B&&B.me&&B.me.email)||'');
 const cRead=k=>{try{const s=localStorage.getItem(CK(k));return s?JSON.parse(s):null}catch(e){return null}};
 const cWrite=(k,v)=>{try{localStorage.setItem(CK(k),JSON.stringify(v))}catch(e){try{localStorage.removeItem(CK(k))}catch(_){}}};
-let DATA=cRead('rep'),LOADING=null,OPEN=null;
+// a DC's region always comes from the current POC mapping; the sheets' own Region columns are only a fallback
+const nDc=n=>String(n).replace(/_/g,' ').replace(/\s+/g,' ').trim().toLowerCase();
+function cfgRegMap(){const m={};((B.config&&B.config.regions)||[]).forEach(g=>(g.dcs||[]).forEach(d=>{const k=nDc(d);m[k]=g.name;m[k.replace(/ dc$/,'')]=g.name}));return m}
+function regFor(n,M){M=M||cfgRegMap();const k=nDc(n);return M[k]||M[k.replace(/ dc$/,'')]||M[k+' dc']||''}
+function fixRegions(d){if(d&&d.proc){const M=cfgRegMap();['fwd','rev'].forEach(k=>(d.proc[k]&&d.proc[k].rows||[]).forEach(r=>{const g=regFor(r[0],M);if(g)r[1]=g}))}return d}
+let DATA=fixRegions(cRead('rep')),LOADING=null,OPEN=null;
 const ST={proc:{type:'fwd',region:new Set(),dc:new Set(),days:15,end:null},
   cl:{view:new Set(),region:new Set(),site:new Set(),from:null,to:null,metric:'pct',siteView:'Fwd Rec at DC',min20:true}};
 
@@ -2759,7 +2385,7 @@ table.rt.cd tfoot td{background:#D9D9D9;font-weight:700;position:sticky;bottom:0
 
 async function load(fresh,net){
   if(DATA&&!fresh&&!net)return DATA;if(LOADING&&!fresh)return LOADING;
-  LOADING=API('reports',{fresh:!!fresh}).then(r=>{DATA=r;LOADING=null;cWrite('rep',r);return r}).catch(e=>{LOADING=null;throw e});return LOADING;
+  LOADING=API('reports',{fresh:!!fresh}).then(r=>{DATA=fixRegions(r);LOADING=null;cWrite('rep',r);return r}).catch(e=>{LOADING=null;throw e});return LOADING;
 }
 function head(title,eyebrow,sub){
   const at=DATA&&DATA.fetchedAt?new Date(DATA.fetchedAt).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'';
@@ -2976,7 +2602,7 @@ function clModel(){
   const C=DATA.closure;const s=ST.cl;
   const di=C.dates.map((d,i)=>[d,i]).sort((a,b)=>a[0].localeCompare(b[0]));const dates=di.map(x=>x[0]);const pos={};di.forEach(([d,i],k)=>pos[i]=k);
   const regOf={};if(DATA.proc)['fwd','rev'].forEach(k=>DATA.proc[k].rows.forEach(r=>{if(r[1]&&r[1]!=='Unmapped')regOf[r[0]]=r[1]}));
-  const region=site=>regOf[site]||(X.locRegion||{})[site]||'Unmapped';
+  const region=site=>regFor(site)||regOf[site]||(X.locRegion||{})[site]||'Unmapped';
   const views=[...C.views];if(views.includes('Fwd Dock (Excluding Hold)')&&views.includes('Fwd Dock (Hold)'))views.push(INCL);
   views.sort((a,b)=>{const i=VIEW_ORDER.indexOf(a),j=VIEW_ORDER.indexOf(b);return (i<0?99:i)-(j<0?99:j)||a.localeCompare(b)});
   let a=s.from?dates.indexOf(s.from):Math.max(0,dates.length-15),z=s.to?dates.indexOf(s.to):dates.length-1;if(a<0)a=0;if(z<0)z=dates.length-1;if(a>z)[a,z]=[z,a];
@@ -3161,7 +2787,8 @@ function parseTab(tab){
 }
 const normDc=n=>String(n).replace(/_/g,' ').replace(/\s+/g,' ').trim().toLowerCase();
 function regionMap(){const m={};const lr=X.locRegion||{};Object.keys(lr).forEach(k=>m[normDc(k)]=lr[k]);
-  if(DATA&&DATA.proc)['fwd','rev'].forEach(k=>DATA.proc[k].rows.forEach(r=>{if(r[1]&&r[1]!=='Unmapped')m[normDc(r[0])]=r[1]}));return m}
+  if(DATA&&DATA.proc)['fwd','rev'].forEach(k=>DATA.proc[k].rows.forEach(r=>{if(r[1]&&r[1]!=='Unmapped')m[normDc(r[0])]=r[1]}));
+  const C=cfgRegMap();Object.keys(C).forEach(k=>{m[k]=C[k]});return m}
 function renderFloor(){
   const root=document.getElementById('floorRoot');if(!root)return;
   const H=head('Floor trends','Reports','Trend views from the FLOOR TRENDS sheet').replace(/data read [^<·]*/, FDATA&&FDATA.fetchedAt?`data read ${esc(new Date(FDATA.fetchedAt).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}))}`:'');
@@ -3170,7 +2797,7 @@ function renderFloor(){
   const tabs=FDATA.tabs.filter(t=>parseTab(t));
   if(FL.tab&&!tabs.some(t=>t.name===FL.tab))FL.tab='';
   const P=FL.tab?parseTab(tabs.find(t=>t.name===FL.tab)):null;
-  const RM=regionMap();const regOf=n=>RM[normDc(n)]||'Unmapped';
+  const RM=regionMap();const regOf=n=>{const k=normDc(n);return RM[k]||RM[k.replace(/ dc$/,'')]||RM[k+' dc']||'Unmapped'};
   const regs=P?sortRegions([...new Set(P.rows.map(r=>regOf(r.name)))]):[];
   [...FL.region].forEach(r=>{if(P&&!regs.includes(r))FL.region.delete(r)});
   let a=0,z=-1;if(P){z=P.dates.length-1;a=Math.max(0,z-14);if(FL.from&&P.dates.includes(FL.from))a=P.dates.indexOf(FL.from);if(FL.to&&P.dates.includes(FL.to))z=P.dates.indexOf(FL.to);if(a>z)[a,z]=[z,a]}
@@ -3774,7 +3401,7 @@ async function boot(){
   // each part starts on its own, so a problem in one view can't hide the menu or the task screens
   document.querySelectorAll('.side-nav [data-upload]').forEach(a=>a.hidden=!B.me.admin);
   window.__VIEWER=!!(B.me&&B.me.viewer&&!B.me.admin);document.querySelectorAll('.side-nav [data-noviewer]').forEach(a=>a.hidden=window.__VIEWER);
-  if(window.__VIEWER&&['mom','tasks','pocs','custom','upload'].includes(location.hash.slice(1)))history.replaceState(null,'','#forward');
+  if(window.__VIEWER&&['mom','pocs','upload'].includes(location.hash.slice(1)))history.replaceState(null,'','#forward');
   window.__PODIUM=(B.config&&B.config.hovPodium)||null;
   const REGMAP={};((B.config&&B.config.regions)||[]).forEach(g=>(g.dcs||[]).forEach(dc=>{REGMAP[dc]=g.name}));
   try{window.startDash(B.data||EMPTY,{regmap:REGMAP,noBase:!B.data,base:B.config&&B.config.base,admin:!!(B.me&&B.me.admin)})}
@@ -3790,8 +3417,8 @@ async function boot(){
   const X=window.SFX;const prev=X.onView;X.onView=v=>{prev&&prev(v);if(v==='upload')renderUpload(B)};
   document.querySelectorAll('.side-nav [data-upload]').forEach(a=>a.hidden=!B.me.admin);
   if(X.view()==='upload')renderUpload(B);
-  if(!B.data){const nb=document.getElementById('noBase');if(nb){nb.hidden=false;nb.innerHTML=B.me.admin?'No base file has been uploaded yet. <a href="#upload">Upload today’s Forward pendency base</a> to fill the dashboard and the task suggestions.':'The central team hasn’t uploaded today’s base file yet. Check back later.'}}
-  if(!B.revData){const nb=document.getElementById('rnoBase');if(nb){nb.hidden=false;nb.innerHTML=B.me.admin?'No reverse base has been uploaded yet. <a href="#upload">Upload the Reverse_Overall_Base_Final file</a> to fill this view and its task suggestions.':'The central team hasn’t uploaded the reverse base file yet. Check back later.'}}
+  if(!B.data){const nb=document.getElementById('noBase');if(nb){nb.hidden=false;nb.innerHTML=B.me.admin?'No base file has been uploaded yet. <a href="#upload">Upload today’s Forward pendency base</a> to fill the dashboard.':'The central team hasn’t uploaded today’s base file yet. Check back later.'}}
+  if(!B.revData){const nb=document.getElementById('rnoBase');if(nb){nb.hidden=false;nb.innerHTML=B.me.admin?'No reverse base has been uploaded yet. <a href="#upload">Upload the Reverse_Overall_Base_Final file</a> to fill this view.':'The central team hasn’t uploaded the reverse base file yet. Check back later.'}}
   RAW=(B.config&&B.config.raw)||{};
   // AWB detail for instant double-clicks, fetched quietly after the screens are up
   setTimeout(()=>{const X=window.SFX;if(!X||!X.loadAwbData)return;(B.data?X.loadAwbData('fwd'):Promise.resolve()).then(()=>B.revData&&X.loadAwbData('rev'))},1500);
@@ -3944,19 +3571,16 @@ function hovImgSync(B,side){IMGS[side]='Updating HOV images from BigQuery…';re
   window.API('hovSync',{side}).then(x=>{IMGS[side]=`${fmtN(x.hovAwbs)} HOV AWBs · ${fmtN(x.lookedUp)} looked up · ${fmtN(x.newImages)} new images (${fmtN(x.withImages)} AWBs) · ${fmtN(x.removed)} closed rows removed`;renderUpload(B)})
     .catch(e=>{IMGS[side]='HOV images could not be updated: '+(e.message||e);renderUpload(B)})}
 const fmtN=n=>Number(n||0).toLocaleString('en-IN');
-function baseLine(b,label){return b?`<div class="banner">${label} live now: base <b>${esc(b.asOf)}</b> · ${Number(b.awbs||0).toLocaleString('en-IN')} AWBs · ${b.suggestions} suggested tasks · uploaded ${esc(new Date(b.uploadedAt).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}))} by ${esc(b.uploadedBy)}</div>`:`<div class="banner warn">No ${label.toLowerCase()} base uploaded yet.</div>`}
+function baseLine(b,label){return b?`<div class="banner">${label} live now: base <b>${esc(b.asOf)}</b> · ${Number(b.awbs||0).toLocaleString('en-IN')} AWBs · uploaded ${esc(new Date(b.uploadedAt).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}))} by ${esc(b.uploadedBy)}</div>`:`<div class="banner warn">No ${label.toLowerCase()} base uploaded yet.</div>`}
 function pivotCounts(d){const W={'At Dock':5,'RECEIVED_AT_DC':3,'BRSNR':3};const m={};(d.cols.p||[]).forEach((p,i)=>{const k=d.dims.pivot[p];if(d.cols.a[i]<(W[k]||0))return;m[k]=(m[k]||0)+d.cols.n[i]});return m}
 function renderUpload(B){
   const root=document.getElementById('uploadRoot');
   if(!B.me.admin){root.innerHTML='<div class="card empty">Only the central team can upload the base file.</div>';return}
   const o=up.out;const side=o&&o.side==='rev'?'rev':'fwd';const nm=SIDE_NAME[side];
-  const T=o?o.suggestions.tasks:[];const k=(f)=>T.filter(f).length;
   const pc=o?pivotCounts(o.data):{};
-  const facts=!o?'':side==='rev'?`<div><span>AWBs considered</span>${(o.data.total-o.data.excludedNA-(o.data.otherReasons||0)).toLocaleString('en-IN')}</div><div><span>At Dock, ageing 5+ (connection + manifested + VIA DC)</span>${(pc['At Dock']||0).toLocaleString('en-IN')}</div><div><span>Received at DC, ageing 3+ (+ misrouted)</span>${(pc['RECEIVED_AT_DC']||0).toLocaleString('en-IN')}</div><div><span>BRSNR, ageing 3+</span>${(pc['BRSNR']||0).toLocaleString('en-IN')}</div><div><span>Excluded (Ecom Data #N/A)</span>${o.data.excludedNA.toLocaleString('en-IN')}</div><div><span>Current locations</span>${o.data.dims.loc.length}</div>
-      <div><span>Suggested tasks</span>${T.length}</div><div><span>Spike manifests</span>${k(t=>t.kind==='spike')}</div><div><span>HOV (PV = 1)</span>${k(t=>t.kind==='hov')}</div><div><span>Received at DC action user / bin</span>${k(t=>/^rdc/.test(t.kind))}</div><div><span>BRSNR trends</span>${k(t=>t.kind==='brsnr')}</div><div><span>P0 tasks</span>${k(t=>t.prio==='P0')}</div>`
-    :`<div><span>AWBs considered</span>${(o.data.total-o.data.excludedNA).toLocaleString('en-IN')}</div><div><span>Excluded (Ecom Data #N/A)</span>${o.data.excludedNA.toLocaleString('en-IN')}</div><div><span>Current locations</span>${o.data.dims.loc.length}</div><div><span>Hold plan rows matched</span>${Object.keys(o.data.plan).length}</div>
-      <div><span>Suggested tasks</span>${T.length}</div><div><span>Spike manifests</span>${k(t=>t.kind==='spike')}</div><div><span>RTO queued</span>${k(t=>t.kind==='rto')}</div><div><span>HOV</span>${k(t=>t.kind==='hov')}</div><div><span>Volumetric</span>${k(t=>t.kind==='vol')}</div><div><span>P0 tasks</span>${k(t=>t.prio==='P0')}</div>`;
-  root.innerHTML=`<div class="tv-head"><div><div class="eyebrow">Upload base file · central team</div><h2>Forward or reverse pendency base</h2><div class="note">Pick either file: the page tells forward and reverse apart by the sheet inside. The file is read in your browser; the dashboard summary, the task suggestions and a compressed copy of the full file (for “Download base file”) are sent to the server. A 120 MB file takes about a minute.</div></div></div>
+  const facts=!o?'':side==='rev'?`<div><span>AWBs considered</span>${(o.data.total-o.data.excludedNA-(o.data.otherReasons||0)).toLocaleString('en-IN')}</div><div><span>At Dock, ageing 5+ (connection + manifested + VIA DC)</span>${(pc['At Dock']||0).toLocaleString('en-IN')}</div><div><span>Received at DC, ageing 3+ (+ misrouted)</span>${(pc['RECEIVED_AT_DC']||0).toLocaleString('en-IN')}</div><div><span>BRSNR, ageing 3+</span>${(pc['BRSNR']||0).toLocaleString('en-IN')}</div><div><span>Excluded (Ecom Data #N/A)</span>${o.data.excludedNA.toLocaleString('en-IN')}</div><div><span>Current locations</span>${o.data.dims.loc.length}</div>`
+    :`<div><span>AWBs considered</span>${(o.data.total-o.data.excludedNA).toLocaleString('en-IN')}</div><div><span>Excluded (Ecom Data #N/A)</span>${o.data.excludedNA.toLocaleString('en-IN')}</div><div><span>Current locations</span>${o.data.dims.loc.length}</div><div><span>Hold plan rows matched</span>${Object.keys(o.data.plan).length}</div>`;
+  root.innerHTML=`<div class="tv-head"><div><div class="eyebrow">Upload base file · central team</div><h2>Forward or reverse pendency base</h2><div class="note">Pick either file: the page tells forward and reverse apart by the sheet inside. The file is read in your browser; the dashboard summary and a compressed copy of the full file (for “Download base file”) are sent to the server. A 120 MB file takes about a minute.</div></div></div>
   ${baseLine(B.config&&B.config.base,'Forward')}${baseLine(B.config&&B.config.revBase,'Reverse')}
   <div class="card uploadcard">
     <label class="drop" id="drop" for="upFile"><input type="file" id="upFile" accept=".xlsx" ${up.busy?'disabled':''}>
@@ -3969,10 +3593,10 @@ function renderUpload(B){
     ${o&&o.data&&o.data.noRca?`<div class="note" style="margin-top:10px;color:var(--bad)">This reverse file has no <b>Shipment RCA</b> column. It will still publish, but the Shipment RCA filter and the RCA split in the Received at DC summary will be blank for this base, and bin / message / action user come from the regular columns for every row.</div>`:''}${up.busy||up.phase?`<div class="prog"><div class="bar"><span style="width:${Math.round(up.pct*100)}%"></span></div><div class="note">${esc(up.phase)} ${up.busy?Math.round(up.pct*100)+'%':''}</div></div>`:''}
     ${up.err?`<div class="err" style="margin-top:10px">${esc(up.err)}</div>`:''}
   </div>
-  ${up.done?`<div class="card"><h2>Published · ${esc(SIDE_NAME[up.done.side]||'')} base</h2><div class="facts" style="margin-top:6px"><div><span>HOV${up.done.side==='rev'?'':' + RTO'} tasks auto-assigned</span>${up.done.autoAssigned||0}</div><div><span>Assigned tasks still pending</span>${up.done.carried||0}</div><div><span>Closed (cleared from pendency)</span>${up.done.cleared||0}</div><div><span>New AWBs added to existing tasks</span>${up.done.added||0}</div></div><p class="note">${esc(up.done.clNote||'')} Only ${esc((SIDE_NAME[up.done.side]||'').toLowerCase())} tasks are checked against this file. Tasks still in pendency keep their age; tasks with no AWBs left at the same DC and pivot were closed automatically.${up.done.rawWarn?' <b>'+esc(up.done.rawWarn)+'</b>':up.done.raw?' The full file is ready under “Download base file”.':''}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" onclick="location.hash='${up.done.side==='rev'?'reverse':'forward'}';location.reload()">Open the updated dashboard</button><button class="btn ghost" type="button" onclick="location.hash='tasks';location.reload()">Open the task assigner</button></div></div>`:''}
+  ${up.done?`<div class="card"><h2>Published · ${esc(SIDE_NAME[up.done.side]||'')} base</h2><p class="note">${esc(up.done.clNote||'')}${up.done.rawWarn?' <b>'+esc(up.done.rawWarn)+'</b>':up.done.raw?' The full file is ready under “Download base file”.':''}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" onclick="location.hash='${up.done.side==='rev'?'reverse':'forward'}';location.reload()">Open the updated dashboard</button></div></div>`:''}
   ${o&&!up.done?`<div class="card"><h2>Ready to publish · ${nm} base ${esc(o.data.asOf)}</h2>
     <div class="facts" style="margin-top:6px">${facts}</div>
-    <p class="note">Publishing replaces the ${nm.toLowerCase()} dashboard data for everyone, assigns HOV${side==='rev'?'':' and RTO-queued'} tasks automatically, and checks every assigned ${nm.toLowerCase()} task against this base: tasks still pending carry forward, tasks with no AWBs left are closed. ${side==='rev'?'Forward':'Reverse'} data and tasks are not touched.</p>
+    <p class="note">Publishing replaces the ${nm.toLowerCase()} dashboard data for everyone. ${side==='rev'?'Forward':'Reverse'} data is not touched.</p>
     <button class="btn" type="button" id="upPub" ${up.busy?'disabled':''}>${up.busy?'Publishing…':'Publish '+nm.toLowerCase()+' base to dashboard'}</button></div>`:''}`;
   root.insertAdjacentHTML('beforeend',`<div class="card"><h2>HOV shipment images</h2><p class="note">After each upload the HOV AWBs are looked up in BigQuery (sorter and Muvro images, last 90 days) and kept in the “HOV Images” tab; AWBs that are no longer HOV are removed. They show when a HOV number is double-clicked.</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">${['fwd','rev'].map(s=>`<button class="btn ghost" type="button" data-imgsync="${s}" ${/^Updating/.test(IMGS[s])?'disabled':''}>Update ${SIDE_NAME[s].toLowerCase()} HOV images</button>`).join('')}</div>
@@ -4019,8 +3643,8 @@ async function publish(B){
       for(let i=0;i<C.awb.length;i++){if(!C.hov[i]||(D.hold||[])[C.h[i]]==='Hold')continue;const loc=D.loc[C.l[i]];if(T.has(C.awb[i]+'\u0001'+D.pivot[C.p[i]]+'\u0001'+loc))continue;const x=rows[loc]||(rows[loc]=[0,0]);x[0]++;x[1]+=C.pv[i]||0}
       hovClosed={from:A.asOf||'',rows}}}catch(e){console.warn('hov closures',e)}}
     up.phase='Sending to the server…';up.pct=1;renderUpload(B);
-    const res=await window.API('uploadBase',{side,data:o.data,suggestions:o.suggestions,awbs:o.awbs,snap:o.snap||null,closure,hovClosed,asOf:o.data.asOf,baseDate:o.suggestions.baseDate,fileName:up.file.name});
-    const rc=Object.assign({side,clNote},res.reconcile||{});
+    const res=await window.API('uploadBase',{side,data:o.data,awbs:o.awbs,snap:o.snap||null,closure,hovClosed,asOf:o.data.asOf,baseDate:o.suggestions.baseDate,fileName:up.file.name});
+    const rc={side,clNote};
     if(side==='rev')B.config.revBase=res.base;else B.config.base=res.base;
     // the full file, compressed, in ~6 MB parts, for "Download base file"
     if(o.raw&&o.raw.length){
