@@ -3162,6 +3162,67 @@ function tmpCard(){
     ${tot.length?`<div class="sc-stage" data-tstage><div class="sc-in"><div class="sc-wrap"><table class="sct tmpt${SC.tmpMore?'':' fold'}" id="tmpTbl"><thead><tr><th rowspan="2">Rank</th><th rowspan="2">Site</th><th rowspan="2">Region</th><th rowspan="2">Temp IDs</th><th rowspan="2">AWBs (Day 2–20)</th><th class="grp" colspan="19">Ageing (days)</th><th rowspan="2">Temp IDs (AWBs)</th></tr><tr>${AG.map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div></div></div>`:'<div class="card empty" style="margin:0">No pending AWB aged 2–20 days was scanned by a temp ID for these filters.</div>'}
     <p class="note" style="margin:8px 2px 0">A temp ID is any action user or last action user with “temp” in its name. An AWB counts once even if both columns are temp IDs. Ranked on both the AWBs scanned and the number of temp IDs used (sum of the two ranks; ties go to more AWBs).</p></section>`;
 }
+// ---------- WPTR trends (from the WPTR Daily Tracker sheet, filled every afternoon from the WPTR Report Summary mail) ----------
+let WD=cRead('wptr'),WLOAD=null,WERR='';
+const W={side:'fwd',days:14,more:false};
+function loadW(fresh){if(WLOAD)return WLOAD;WLOAD=API('wptr',{fresh:!!fresh}).then(r=>{WD=r;WERR=(r.errors||[]).join(' ');cWrite('wptr',r);WLOAD=null;return r}).catch(e=>{WLOAD=null;WERR=e.message||'Could not read the WPTR sheet.';throw e});return WLOAD}
+const wCss=document.createElement('style');wCss.textContent=`
+table.sct.wpt td{padding:4px 6px}table.sct.wpt td.site{min-width:150px}
+table.sct.wpt td.r4{background:#F4B6B6;color:#7A0F0F;font-weight:700}table.sct.wpt td.r3{background:#FFE7B0;color:#6B4A00}
+table.sct.wpt td.lay{text-align:left;font-family:var(--font-mono,ui-monospace,monospace);font-size:12px;font-weight:600;min-width:230px}
+table.sct.wpt tr.sec td{background:#0B3D33;color:#fff;font-weight:700;text-align:left;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;padding:6px 10px}
+table.sct.wpt td.dlt{font-weight:700}table.sct.wpt .upc{color:#B42318}table.sct.wpt .dnc{color:#0B7A3B}
+.w-bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 12px}
+.w-kp{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.w-kp span{background:#F3F6F8;border-radius:999px;padding:3px 10px;font-size:12px}.w-kp b{color:#0B3D33}
+`;document.head.appendChild(wCss);
+const pc=x=>x==null?'–':(x*100).toFixed(2)+'%';
+const wCls=x=>x==null?'':x>=0.04?'r4':x>=0.03?'r3':'';
+function wptrPane(){
+  if(!WD){loadW(false).then(()=>{if(X.view()==='score'&&SC.tab==='wptr')renderScore()}).catch(()=>{if(X.view()==='score'&&SC.tab==='wptr')renderScore()});
+    return WERR?`<section class="rp-card"><div class="banner warn">${esc(WERR)}</div></section>`:'<section class="rp-card"><div class="card empty" style="margin:0">Reading the WPTR tracker sheet…</div></section>'}
+  const T=WD[W.side];const SL=W.side==='rev'?'Reverse':'Forward';
+  const bar=`<div class="w-bar">${seg('wside',[['fwd','Forward'],['rev','Reverse']],W.side)}<span class="flabel">Days</span>${seg('wdays',[[7,'7'],[14,'14'],[30,'30']],W.days)}<button class="mini" type="button" data-wrefresh>Refresh WPTR</button>
+    <span class="note" style="margin-left:auto">${WD.fetchedAt?'Sheet read '+esc(new Date(WD.fetchedAt).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})):''}</span></div>`;
+  if(WERR&&!T)return bar+`<section class="rp-card"><div class="banner warn">${esc(WERR)}</div></section>`;
+  if(!T||!T.dates.length)return bar+'<section class="rp-card"><div class="card empty" style="margin:0">The WPTR tracker sheet has no dates yet.</div></section>';
+  // ---- site-wise daily WPTR% ----
+  const n=T.dates.length,b=Math.max(0,n-W.days),dates=T.dates.slice(b);
+  const sel=r=>{const g=regFor(r[1])||'Unmapped';return (!SC.region.size||SC.region.has(g))&&(!SC.site.size||SC.site.has(r[1]))};
+  const secs=[...new Set(T.rows.map(r=>r[0]))];
+  let body='',low=0;
+  const rowH=(r,cls)=>{const v=r[2].slice(b),last=v[v.length-1],prev=v.length>1?v[v.length-2]:null,dl=last!=null&&prev!=null?(last-prev)*100:null,num=v.filter(x=>x!=null),avg=num.length?num.reduce((a,c)=>a+c,0)/num.length:null;
+    return `<tr class="${cls||''}"><td class="site">${esc(r[1])}</td>${v.map(x=>`<td class="${wCls(x)}">${pc(x)}</td>`).join('')}<td class="sp">${num.length>1?spark(v.map(x=>(x||0)*100),cls==='tot'?'#123F3A':'#C0392B',avg*100):''}</td><td class="dlt ${dl>0.005?'upc':dl<-0.005?'dnc':''}">${dl==null?'–':(dl>0?'▲ ':dl<0?'▼ ':'')+Math.abs(dl).toFixed(2)+' pp'}</td><td>${pc(avg)}</td></tr>`};
+  secs.forEach(sec=>{const rs=T.rows.filter(r=>r[0]===sec);const gt=rs.find(r=>/grand total/i.test(r[1]));const sites=rs.filter(r=>r!==gt&&sel(r));
+    const last=r=>{const v=r[2].slice(b);for(let i=v.length-1;i>=0;i--)if(v[i]!=null)return v[i];return -1};
+    sites.sort((x,y)=>last(y)-last(x));
+    const live=sites.filter(r=>Math.max(...r[2].slice(b).map(x=>x||0))>=0.001),quiet=sites.filter(r=>!live.includes(r));low+=quiet.length;
+    body+=`<tr class="sec"><td colspan="${dates.length+4}">${esc(sec)} sites</td></tr>`+live.map(r=>rowH(r)).join('')+quiet.map(r=>rowH(r,'more')).join('')+(gt?rowH(gt,'tot'):'')});
+  const gts=secs.map(sec=>{const g=T.rows.find(r=>r[0]===sec&&/grand total/i.test(r[1]));if(!g)return '';const v=g[2];return `<span>${esc(sec)} grand total <b>${pc(v[v.length-1])}</b> on ${dShort(T.dates[n-1])}</span>`}).join('');
+  const hot=T.rows.filter(r=>!/grand total/i.test(r[1])&&(r[2][n-1]||0)>=0.04&&sel(r)).map(r=>`${esc(r[1])} ${pc(r[2][n-1])}`);
+  const t1=`<section class="rp-card"><div class="cd-head"><div><h2>${SL} WPTR % · site-wise daily trend</h2><div class="sub">${dShort(dates[0])} to ${dShort(dates[dates.length-1])} · highest WPTR on the latest day first, within each section · ≥ 4% red, 3–4% amber</div></div><button class="mini" type="button" data-wcsv="site">Download CSV</button></div>
+    <div class="w-kp">${gts}${hot.length?`<span>At or above 4% on ${dShort(T.dates[n-1])}: <b>${hot.join(', ')}</b></span>`:''}</div>
+    <div class="sc-stage" data-wstage><div class="sc-in"><div class="sc-wrap"><table class="sct wpt${W.more?'':' fold'}" id="wSite"><thead><tr><th>Site</th>${dates.map(d=>`<th>${dShort(d)}</th>`).join('')}<th>Trend</th><th>vs previous day</th><th>${dates.length}-day avg</th></tr></thead><tbody>${body}
+    ${low?`<tr class="gh tgl" data-wmore tabindex="0" role="button"><td colspan="${dates.length+4}"><span class="car">▶</span>${W.more?'Hide':'Show'} the ${low} site${low>1?'s':''} under 0.1% WPTR every day<span>listed inside their section</span></td></tr>`:''}</tbody></table></div></div></div></section>`;
+  // ---- top 10 layouts: the latest day's top 10, with their WPTR count on each earlier day ----
+  const dir=W.side==='rev'?'Reverse':'Forward';const LL=(WD.layouts||[]).filter(x=>x[1]===dir);const ld=[...new Set(LL.map(x=>x[0]))].sort();
+  let t2='';
+  if(!ld.length)t2=`<section class="rp-card"><h2>${SL} · top 10 layouts</h2><div class="card empty" style="margin:10px 0 0">No layout rows in the sheet yet.</div></section>`;
+  else{const lastD=ld[ld.length-1],lds=ld.slice(-Math.min(ld.length,W.days));const top=LL.filter(x=>x[0]===lastD).sort((x,y)=>x[2]-y[2]);
+    const at=(lay,d)=>LL.find(x=>x[0]===d&&x[3]===lay);const allW=top.reduce((a,x)=>a+x[4],0);
+    const mx=Math.max(1,...top.map(x=>x[4]));
+    const rows=top.map(x=>{const series=lds.map(d=>{const h=at(x[3],d);return h?h[4]:null});const pd=lds.length>1?at(x[3],lds[lds.length-2]):null;const ch=pd&&pd[4]?x[4]/pd[4]-1:null;const nn=series.filter(v=>v!=null);
+      return `<tr><td class="rk">${x[2]}</td><td class="lay">${esc(x[3])}</td>${series.map((v,i)=>`<td style="${i===series.length-1?scHeat(v,mx,'42,120,214'):''}">${v==null?'<span class="note">–</span>':fmt(v)}</td>`).join('')}<td class="sp">${nn.length>1?spark(series.map(v=>v||0),'#2A78D6'):''}</td><td class="${wCls(x[6])}">${pc(x[6])}</td><td>${fmt(x[5])}</td><td class="dlt ${ch>0.005?'upc':ch<-0.005?'dnc':''}">${ch==null?'–':(ch>0?'▲ ':'▼ ')+Math.abs(Math.round(ch*100))+'%'}</td></tr>`}).join('');
+    t2=`<section class="rp-card"><div class="cd-head"><div><h2>${SL} · top 10 layouts by WPTR</h2><div class="sub">The ${dShort(lastD)} top 10, ranked by WPTR shipment count, with their count on each earlier report day · ${fmt(allW)} WPTR shipments in these 10 layouts</div></div><button class="mini" type="button" data-wcsv="lay">Download CSV</button></div>
+      <div class="sc-wrap"><table class="sct wpt" id="wLay"><thead><tr><th>#</th><th>Layout</th>${lds.map(d=>`<th>${dShort(d)}</th>`).join('')}<th>Trend</th><th>WPTR % (${dShort(lastD)})</th><th>Orders</th><th>vs ${lds.length>1?dShort(lds[lds.length-2]):'previous'}</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <p class="note" style="margin:8px 2px 0">The sheet keeps each day's top 10 only, so “–” means the layout was outside that day's top 10 (or not live; dated layouts get renamed). Days with no report are skipped.</p></section>`}
+  return bar+t1+t2;
+}
+function bindW(root){
+  root.querySelectorAll('[data-seg="wside"]').forEach(b=>b.onclick=()=>{W.side=b.dataset.v;renderScore()});
+  root.querySelectorAll('[data-seg="wdays"]').forEach(b=>b.onclick=()=>{W.days=+b.dataset.v;renderScore()});
+  root.querySelector('[data-wrefresh]')?.addEventListener('click',async e=>{e.target.disabled=true;e.target.textContent='Refreshing…';try{await loadW(true);toast('WPTR refreshed from the sheet')}catch(x){toast(x.message||'Refresh failed')}renderScore()});
+  root.querySelectorAll('[data-wcsv]').forEach(b=>b.onclick=()=>X.tableCsv(document.getElementById(b.dataset.wcsv==='lay'?'wLay':'wSite'),`WPTR ${b.dataset.wcsv==='lay'?'top layouts':'site-wise'} ${W.side==='rev'?'reverse':'forward'}`));
+}
 function renderScore(){const root=document.getElementById('scoreRoot');if(!root)return;
   if(!DATA){root.innerHTML=head('Site scorecard','Reports','Reading the DC Processing Volumes sheet…');load().then(()=>{if(X.view()==='score')renderScore()}).catch(e=>{root.innerHTML=head('Site scorecard','Reports','')+`<div class="banner warn">${esc(e.message||'Could not read the processing sheet.')}</div>`});return}
   const ms0=[scModel('fwd'),scModel('rev')].filter(m=>!m.err);const tm=[tmpModel('fwd'),tmpModel('rev')].filter(Boolean);
@@ -3171,8 +3232,8 @@ function renderScore(){const root=document.getElementById('scoreRoot');if(!root)
   const bar=`<div class="rp-filters"><span class="flabel">Filters</span>${ms('screg','Region',regs.map(r=>({v:r,t:r})),SC.region)}${ms('scsite','Site',sites.map(r=>({v:r,t:r})),SC.site,true)}<button class="reset" type="button" data-screset>Reset</button><span class="note" style="margin-left:auto">Ranks and status stay network-wide when you filter</span></div>`;
   const tabs=[['rdc','Site RDC scorecard'],['wptr','WPTR trends'],['tmp','Temp ID usage']];
   const tabBar=`<div class="sc-tabs" role="tablist">${tabs.map(([k,t])=>`<button type="button" role="tab" data-sctab="${k}" aria-selected="${SC.tab===k}">${t}</button>`).join('')}</div>`;
-  const pane=SC.tab==='tmp'?tmpCard():SC.tab==='wptr'?`<section class="rp-card"><h2>WPTR trends</h2><div class="card empty" style="margin:10px 0 0">The WPTR view is being set up. It will appear here once its logic is added.</div></section>`:scCard('fwd')+scCard('rev');
-  root.innerHTML=head('Site scorecard','Reports',SC.tab==='tmp'?'Sites whose pending AWBs were scanned by temp IDs':SC.tab==='wptr'?'WPTR trends':'Received at DC misses aged 6–20 days against each site’s average daily processing (last 15 days)').replace('Refresh from sheet','Refresh processing')+bar+tabBar+`<div class="sc-pane">${pane}</div>`;
+  const pane=SC.tab==='tmp'?tmpCard():SC.tab==='wptr'?wptrPane():scCard('fwd')+scCard('rev');
+  root.innerHTML=head('Site scorecard','Reports',SC.tab==='tmp'?'Sites whose pending AWBs were scanned by temp IDs':SC.tab==='wptr'?'Daily WPTR % by site and the top 10 layouts, from the WPTR Daily Tracker sheet':'Received at DC misses aged 6–20 days against each site’s average daily processing (last 15 days)').replace('Refresh from sheet','Refresh processing')+bar+tabBar+`<div class="sc-pane">${pane}</div>`;
   bindScore(root);
 }
 function scSwap(side){const st=document.querySelector(`[data-stage="${side}"]`);const M=scModel(side);if(!st||M.err){renderScore();return}
@@ -3194,13 +3255,17 @@ function bindScore(root){
   const goT=tr=>{SC.tmpMore=!SC.tmpMore;const tb=tr.closest('table'),st=tr.closest('.sc-stage');const h0=st.offsetHeight;st.style.height=h0+'px';st.classList.add('anim');tb.classList.toggle('fold',!SC.tmpMore);
     const n=tr.querySelector('td');n.childNodes[1].textContent=n.childNodes[1].textContent.replace(/^(Show|Hide)/,SC.tmpMore?'Hide':'Show');
     st.style.height='auto';const h1=st.offsetHeight;st.style.height=h0+'px';void st.offsetHeight;st.style.height=h1+'px';setTimeout(()=>{st.style.height='';st.classList.remove('anim')},380)};
+  const goW=tr=>{W.more=!W.more;const tb=tr.closest('table'),st=tr.closest('.sc-stage');const h0=st.offsetHeight;st.style.height=h0+'px';st.classList.add('anim');tb.classList.toggle('fold',!W.more);
+    const n=tr.querySelector('td');n.childNodes[1].textContent=n.childNodes[1].textContent.replace(/^(Show|Hide)/,W.more?'Hide':'Show');
+    st.style.height='auto';const h1=st.offsetHeight;st.style.height=h0+'px';void st.offsetHeight;st.style.height=h1+'px';setTimeout(()=>{st.style.height='';st.classList.remove('anim')},380)};
   const idPop=b=>{document.getElementById('idPop')?.remove();const M=tmpModel(SC.tmpSide);const r=M&&M.rows.find(x=>x.loc===b.dataset.idloc);if(!r)return;
     const p=document.createElement('div');p.id='idPop';p.className='idpop';p.innerHTML=`<div class="hd"><b>${esc(r.loc)}</b> · ${r.ids.length} temp IDs<button type="button" aria-label="Close">×</button></div><div class="chips">${r.ids.map(([u,c])=>`<span>${esc(u)} · ${c}</span>`).join('')}</div>`;
     document.body.appendChild(p);const q=b.getBoundingClientRect();p.style.top=Math.min(innerHeight-p.offsetHeight-8,q.bottom+6)+'px';p.style.left=Math.max(8,Math.min(innerWidth-p.offsetWidth-8,q.right-p.offsetWidth))+'px';
     p.onclick=e=>e.stopPropagation();p.querySelector('button').onclick=()=>p.remove()};
-  root.onclick=e=>{const tr=e.target.closest('[data-scmore]');if(tr)go(tr);const tt=e.target.closest('[data-tmpmore]');if(tt)goT(tt);const ib=e.target.closest('.idmore');if(ib){e.stopPropagation();idPop(ib)}};
+  root.onclick=e=>{const tr=e.target.closest('[data-scmore]');if(tr)go(tr);const tt=e.target.closest('[data-tmpmore]');if(tt)goT(tt);const wm=e.target.closest('[data-wmore]');if(wm)goW(wm);const ib=e.target.closest('.idmore');if(ib){e.stopPropagation();idPop(ib)}};
   root.onkeydown=e=>{const tr=e.target.closest&&e.target.closest('[data-scmore]');if(tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go(tr)}const tt=e.target.closest&&e.target.closest('[data-tmpmore]');if(tt&&(e.key==='Enter'||e.key===' ')){e.preventDefault();goT(tt)}};
   root.querySelectorAll('[data-scv]').forEach(cb=>cb.onchange=()=>{const side=cb.dataset.scv;SC.view[side]=cb.checked?'val':'vol';scSwap(side)});
+  bindW(root);
   root.querySelectorAll('[data-sctab]').forEach(b=>b.onclick=()=>{SC.tab=b.dataset.sctab;try{localStorage.setItem('scTab',SC.tab)}catch(e){}renderScore()});
   root.querySelectorAll('[data-seg="tmps"]').forEach(b=>b.onclick=()=>{SC.tmpSide=b.dataset.v;SC.tmpPiv='all';renderScore()});
   root.querySelectorAll('[data-seg="tmpp"]').forEach(b=>b.onclick=()=>{SC.tmpPiv=b.dataset.v;renderScore()});
