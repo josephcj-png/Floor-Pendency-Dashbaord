@@ -1588,7 +1588,7 @@ async function parseBase(getChunks,size,opts){
   const baseSp=splitter('</row>',seg=>{
     const i=seg.indexOf('<row');if(i<0)return;const xml=seg.slice(i);
     const all=parseRow(xml,sst,null);
-    if(!H){NC=Math.max(...Object.keys(all).map(Number))+1;H=[];for(let c=0;c<NC;c++)H.push(s(all[c]));
+    if(!H){NC=Math.max(...Object.keys(all).map(Number))+1;H=[];for(let c=0;c<NC;c++)H.push(s(all[c]).replace(/\s+/g,' ')); // headers sometimes carry double spaces (e.g. 'DSP  bin_level')
       COL={};
       if(side==='fwd'){NEED_FWD.forEach(k=>{COL[k]=H.indexOf(k)});LAST_FWD.forEach(k=>{COL[k]=H.lastIndexOf(k)});
         const miss=Object.keys(COL).filter(k=>COL[k]<0&&k!=='Error Type');if(miss.length)throw new Error('Missing columns in base sheet: '+miss.join(', '));
