@@ -577,6 +577,39 @@ html[data-theme="dark"] .theme-tog .ic .moon{opacity:0;transform:rotate(90deg) s
 .theme-tog[aria-checked="true"] .trk{background:var(--teal)}.theme-tog[aria-checked="true"] .trk::after{left:14px}
 .side[data-collapsed="true"] .theme-tog{justify-content:center;padding:7px 0}.side[data-collapsed="true"] .theme-tog .lbl,.side[data-collapsed="true"] .theme-tog .trk{display:none}
 .side .theme-tog+.side-me{margin-top:8px}
+
+.pvbody.noins{grid-template-columns:minmax(0,1fr)}.pvbody.noins .pvtables{border-right:0}
+.pvpage{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+.pvpage.has-mom{grid-template-columns:minmax(0,1fr) 340px}.pvpage.has-mom.mom-off{grid-template-columns:minmax(0,1fr) 40px}
+.momside{position:sticky;top:var(--fbh,128px);max-height:calc(100vh - var(--fbh,128px) - 14px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;font-size:12.5px;scrollbar-width:thin}
+.momside .ms-hd{position:sticky;top:0;z-index:2;background:var(--panel);border-bottom:1px solid var(--line);padding:10px 12px 9px;display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center}
+.momside .ms-hd .eyebrow{color:#0B3D33;font-weight:800;margin:0}
+.momside .ms-hd h3{margin:0;font:700 15px var(--font-display);color:#0B3D33;display:flex;align-items:center;gap:6px}
+.momside .ms-hd .sub{grid-column:1/3;color:var(--muted);font-size:11.5px}
+.momside .ms-nav{display:inline-flex;gap:2px}.momside .ms-nav button,.momside .ms-x{appearance:none;border:1px solid var(--line-strong);background:var(--panel);color:var(--teal-deep);border-radius:7px;width:24px;height:24px;cursor:pointer;font-size:11px;padding:0;display:grid;place-items:center}
+.momside .ms-nav button:disabled{opacity:.35;cursor:default}.momside .ms-nav button:not(:disabled):hover,.momside .ms-x:hover{background:var(--teal-soft)}
+.momside .ms-tools{display:flex;align-items:center;gap:4px}
+.momside table{width:100%;border-collapse:collapse}
+.momside td{padding:7px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.momside tr.dcrow td{background:color-mix(in srgb,var(--teal-soft) 45%,var(--panel));padding:6px 12px;font-weight:700;color:#0B3D33}
+.momside tr.dcrow .poc{float:right;font-weight:500;color:var(--muted);font-size:11.5px;max-width:55%;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.momside .pt{display:grid;grid-template-columns:14px 1fr;gap:6px;cursor:pointer}
+.momside .pt .dot{width:9px;height:9px;border-radius:50%;margin-top:4px;background:var(--teal);box-shadow:0 0 0 2px color-mix(in srgb,var(--teal) 22%,transparent)}
+.momside .pt.done .dot{background:#9DB8B1;box-shadow:none}.momside .pt.late .dot{background:var(--bad);box-shadow:0 0 0 2px var(--bad-soft)}
+.momside .pt .tx{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.4}
+.momside .pt.done .tx{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(0,0,0,.25)}
+.momside .pt .mt{grid-column:2;font-size:11px;color:var(--muted);margin-top:2px}.momside .pt.late .mt{color:var(--bad);font-weight:600}
+.momside .pt:hover .tx{color:var(--teal-deep)}
+.momside .ms-ft{padding:9px 12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px}
+.momside .ms-ft a{color:var(--teal-deep);font-weight:600;text-decoration:none}.momside .ms-ft a:hover{text-decoration:underline}
+.momside .ms-empty{padding:16px 12px;color:var(--muted)}
+.pvpage.mom-off .momside{overflow:hidden;cursor:pointer;border-radius:10px}.pvpage.mom-off .momside>*{display:none}
+.pvpage.mom-off .momside::after{content:'MOMs';display:block;writing-mode:vertical-rl;margin:18px auto;font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#0B3D33}
+.pvpage.mom-off .momside:hover{background:var(--teal-soft)}
+.pvpage.mom-off .momside .ms-badge{display:block;position:absolute}
+@media (max-width:1330px){.pvpage.has-mom,.pvpage.has-mom.mom-off{grid-template-columns:minmax(0,1fr)}.momside{position:static;max-height:340px;order:-1}
+  .pvpage.mom-off .momside{max-height:none}.pvpage.mom-off .momside::after{writing-mode:horizontal-tb;margin:8px 12px;content:'MOMs · show'}}
+html[data-theme="dark"] .momside .ms-hd .eyebrow,html[data-theme="dark"] .momside .ms-hd h3,html[data-theme="dark"] .momside tr.dcrow td,html[data-theme="dark"] .pvpage.mom-off .momside::after{color:#00FF41}
 </style>
 <style>html,body{margin:0;height:100%}img{max-width:100%}</style>
 </head>
@@ -593,6 +626,7 @@ html[data-theme="dark"] .theme-tog .ic .moon{opacity:0;transform:rotate(90deg) s
     <a href="#closure" data-view="closure"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 8.2l1.7 1.7L10.7 6.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Closure tracker</span></a>
     <a href="#floor" data-view="floor"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 12.5l3.5-4 3 2.5L14 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.5 4.5H14V8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Floor trends</span></a>
     <a href="#loss" data-view="loss"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 3h7M4.5 6h7M4.5 3c2.8 0 4 1.3 4 3s-1.2 3-4 3l5 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Estimated losses</span></a>
+    <a href="#score" data-view="score"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13.5V9M6.3 13.5V6M9.7 13.5V8M13 13.5V3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M2 13.5h12" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Site scorecard</span></a>
     <div class="side-sep" data-noviewer><span>Calls</span></div>
     <a href="#mom" data-view="mom" data-noviewer><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.5h7l2 2v9h-9z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M5.5 7h5M5.5 9.5h5M5.5 12h3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>MOMs</span></a>
     <div class="side-sep" data-admin hidden><span>Settings</span></div>
@@ -628,6 +662,8 @@ html[data-theme="dark"] .theme-tog .ic .moon{opacity:0;transform:rotate(90deg) s
     <div class="ms xf" data-dim="pdesc"></div>
     <div class="ms xf" data-dim="mcat"></div>
     <div class="ms xf" data-dim="cl"></div>
+    <div class="ms xf" data-dim="lau"></div>
+    <div class="ms xf" data-dim="mcd"></div>
     <div class="ms xf" data-dim="vol"></div>
     <div class="ms xf" data-dim="mp"></div>
     <div class="ms xf" data-dim="esd"></div>
@@ -649,7 +685,7 @@ html[data-theme="dark"] .theme-tog .ic .moon{opacity:0;transform:rotate(90deg) s
 
   <main class="wrap"><div class="inner">
     <div class="banner warn" id="noBase" hidden></div>
-    <div id="pivots" style="display:flex;flex-direction:column;gap:18px"></div>
+    <div class="pvpage" id="pvpage"><div id="pivots" style="display:flex;flex-direction:column;gap:18px;min-width:0"></div><aside class="momside" id="momSide" data-side="fwd" hidden></aside></div>
     <section class="card" id="holdplan"></section>
   </div></main>
 </div>
@@ -676,6 +712,8 @@ html[data-theme="dark"] .theme-tog .ic .moon{opacity:0;transform:rotate(90deg) s
     <div class="ms xf" data-dim="dln"></div>
     <div class="ms xf" data-dim="sct"></div>
     <div class="ms xf" data-dim="cl"></div>
+    <div class="ms xf" data-dim="lau"></div>
+    <div class="ms xf" data-dim="mcd"></div>
     <div class="ms xf" data-dim="pvf"></div>
     <div class="ms xf" data-dim="hrm"></div>
     <div class="ms xf" data-dim="et"></div>
@@ -694,7 +732,7 @@ html[data-theme="dark"] .theme-tog .ic .moon{opacity:0;transform:rotate(90deg) s
   </div></div>
   <main class="wrap"><div class="inner">
     <div class="banner warn" id="rnoBase" hidden></div>
-    <div id="rpivots" style="display:flex;flex-direction:column;gap:18px"></div>
+    <div class="pvpage" id="rpvpage"><div id="rpivots" style="display:flex;flex-direction:column;gap:18px;min-width:0"></div><aside class="momside" id="rmomSide" data-side="rev" hidden></aside></div>
     <section class="card" id="rholdplan" hidden></section>
   </div></main>
 </div>
@@ -704,6 +742,7 @@ html[data-theme="dark"] .theme-tog .ic .moon{opacity:0;transform:rotate(90deg) s
 <div id="view-closure" hidden><main class="wrap"><div class="inner" id="closureRoot"></div></main></div>
 <div id="view-floor" hidden><main class="wrap"><div class="inner" id="floorRoot"></div></main></div>
 <div id="view-loss" hidden><main class="wrap"><div class="inner" id="lossRoot"></div></main></div>
+<div id="view-score" hidden><main class="wrap"><div class="inner" id="scoreRoot"></div></main></div>
 <div id="view-mom" hidden><main class="wrap"><div class="inner" id="momRoot"></div></main></div>
 <footer class="wrap"><div class="inner" id="foot"></div></footer>
 </div></div>
@@ -755,16 +794,16 @@ const X=D.det?D.det.cols:null,XD=D.det?D.det.dims:{},XN=X?X.n.length:0;
   D.dims.region.length=0;names.forEach(n=>D.dims.region.push(n))})();
 // bases uploaded by an earlier build lack some detail fields: fill them so nothing breaks, and switch off the features that need them
 const DET_FULL=!!(X&&X.vol&&X.esd&&X.rca&&X.ln&&X.bn&&X.ssm);
-const NAMEDX=['dh','ph','mor','hrm','pdesc','mcat','scat','rqa','cl','se','esd','bin','bn','msg','et','liq','sct','srca','dbin','dbn','dmsg','dau','dln','auth','ga','exs','cla'],FLAGX=['vol','mp','pvf','rq'];
+const NAMEDX=['dh','ph','mor','hrm','pdesc','mcat','scat','rqa','cl','se','esd','bin','bn','msg','et','liq','sct','srca','dbin','dbn','dmsg','dau','dln','auth','ga','exs','cla','lau','mcd'],FLAGX=['vol','mp','pvf','rq'];
 const RQ_OK=!!(X&&X.rq); // RTO queued flag (forward bases uploaded from now on)
 if(X){['vol','ssm','mp','rto','v','rq'].forEach(k=>{if(!X[k])X[k]=new Array(XN).fill(0)});
-  ['md','hub','mo','cl','se','bin','msg','au','pd','esd','rca','ln','bn','et','liq','sct','dh','ph','mor','hrm','pdesc','mcat','scat','rqa','srca','dbin','dbn','dmsg','dau','dln','auth','ga','exs','cla'].forEach(k=>{if(!X[k])X[k]=new Array(XN).fill(-1);if(!XD[k])XD[k]=[]})}
+  ['md','hub','mo','cl','se','bin','msg','au','pd','esd','rca','ln','bn','et','liq','sct','dh','ph','mor','hrm','pdesc','mcat','scat','rqa','srca','dbin','dbn','dmsg','dau','dln','auth','ga','exs','cla','lau','mcd'].forEach(k=>{if(!X[k])X[k]=new Array(XN).fill(-1);if(!XD[k])XD[k]=[]})}
 // reverse: Received at DC drills through the shipment RCA; for reverse-side RCAs the bin level / message / action user come from the DSP columns
 const REV_RCA=/^(reverse leg miss|post bbb miss|no landroval details)$/i;
 const isRevRca=k=>k!=null&&k>=0&&REV_RCA.test(XD.srca[k]||'');
 const XL=(f,k)=>{if(k==null||k<0)return '';const v=XD[f][k];if(v===''||v==null)return f==='bin'?'No bin scan':f==='se'?'(no seller name)':f==='pd'?'(no description)':'(blank)';return f==='bin'?'Bin level '+v:f==='ln'?'Layout '+v:f==='bn'?'Bin '+v:f==='au'?'User '+v:v};
 const DRILL=REV?{'At Dock':['md'],'RECEIVED_AT_DC':['srca','bin','msg','au'],'BRSNR':['mo']}:{'At Dock':['md'],'RECEIVED_AT_DC':DET_FULL?['bin','msg','ln','bn','au']:['bin','msg','au'],'Picked_From_Client':['cl','se'],'BRSNR':['mo']};
-const DRILL_LBL={age:'ageing days',srca:'shipment RCAs',dbin:'DSP bin levels',dbn:'DSP bin names',bn:'bin names',dmsg:'DSP messages',dau:'DSP action users',dln:'DSP layouts',esd:'error scan remarks',et:'error scan types',liq:'liquid tags',vol:'volumetric tags',mp:'MPSR tags',pvf:'HOV tags',hold:'hold flags',auth:'authenticity values',ga:'GA values',exs:'EXP statuses',cla:'closure actions',md:'manifest destinations',bin:'bin levels',msg:'messages',ln:'layouts',bn:'bin names',au:'action users',cl:'clients',se:'sellers',mo:'manifest origins',srca:'shipment RCAs'};
+const DRILL_LBL={lau:'last action users',mcd:'manifest codes',age:'ageing days',srca:'shipment RCAs',dbin:'DSP bin levels',dbn:'DSP bin names',bn:'bin names',dmsg:'DSP messages',dau:'DSP action users',dln:'DSP layouts',esd:'error scan remarks',et:'error scan types',liq:'liquid tags',vol:'volumetric tags',mp:'MPSR tags',pvf:'HOV tags',hold:'hold flags',auth:'authenticity values',ga:'GA values',exs:'EXP statuses',cla:'closure actions',md:'manifest destinations',bin:'bin levels',msg:'messages',ln:'layouts',bn:'bin names',au:'action users',cl:'clients',se:'sellers',mo:'manifest origins',srca:'shipment RCAs'};
 // label of a drop-down row: under a reverse-side RCA the bin level / message / user are the DSP ones
 const XLP=(f,k,path)=>{const s=XL(f,k);return REV&&path&&path.length&&isRevRca(path[0])&&(f==='bin'||f==='msg'||f==='au')?'DSP '+s.replace(/^User /,'action user '):s};
 
@@ -774,7 +813,7 @@ const FL={};
 const dictF=(k,lbl)=>{FL[k]={lbl,get:j=>X[k][j],parse:s=>+s,name:v=>v<0||v==null?'(blank)':XL(k,v)}};
 [['md','Manifest destination'],['mo','Manifest origin (BRSNR)'],['dh','Delivery hub'],['ph','Pickup hub'],['mor','Manifest origin'],['hrm','HOV remarks'],['pdesc','Product description'],['mcat',REV?'Main category':'Product category'],['scat','Sub category'],['rqa','RTO queued ageing'],['cl','Client'],['se','Seller'],['bin',REV?'Bin level':'Bin level'],['msg','Message'],['ln','Layout'],['bn','Bin name'],['au','Action user'],
  ['srca','Shipment RCA'],['dbin','DSP bin level'],['dbn','DSP bin name'],['dmsg','DSP message'],['dau','DSP action user'],['dln','DSP layout'],['esd','Error scan remarks'],['et','Error scan type'],['liq','Liquid'],
- ['auth','Product authenticity'],['ga','Moved to GA'],['exs','EXP status'],['cla','Closure action']].forEach(([k,l])=>dictF(k,l));
+ ['auth','Product authenticity'],['ga','Moved to GA'],['exs','EXP status'],['cla','Closure action'],['lau','Last action user'],['mcd','Manifest code']].forEach(([k,l])=>dictF(k,l));
 FL.liq.name=v=>{const s=v>=0?XD.liq[v]:'';return s==='Yes'?'Liquid':s==='No'?'Not liquid':'(blank)'};
 FL.dbin.name=v=>{const s=v>=0?XD.dbin[v]:'';return s?'DSP bin level '+s:'No DSP bin scan'};
 FL.hold={lbl:'Hold flag',get:j=>X.h[j],parse:s=>+s,name:v=>dims.hold[v]||'(blank)'};
@@ -784,7 +823,7 @@ FL.pvf={lbl:REV?'PV (HOV)':'HOV',get:j=>X.v[j],parse:s=>+s,name:v=>v?'HOV':'Not 
 dictF('sct',REV?'DSP scan time':'Scan time');FL.sct.name=v=>v<0?'(blank)':SCT_LBL(XD.sct[v]);
 FL.rq={lbl:'RTO queued',get:j=>X.rq[j],parse:s=>+s,name:v=>v?'RTO queued':'Not RTO queued'};
 FL.age={lbl:REV?'Ageing':'Ageing from bag rec.',get:j=>ageKey(X.a[j]),parse:s=>s,name:v=>v==='NA'?'Blank':'Day '+v};
-const FL_ORDER=['age','rqa','dh','ph','mor','hrm','pdesc','mcat','scat','md','mo','cl','se','bin','msg','ln','bn','au','srca','dbin','dbn','dmsg','dau','dln','esd','et','liq','sct','vol','mp','rq','pvf','hold','auth','ga','exs','cla'];
+const FL_ORDER=['age','rqa','dh','ph','mor','hrm','pdesc','mcat','scat','md','mcd','mo','cl','se','bin','msg','ln','bn','au','lau','srca','dbin','dbn','dmsg','dau','dln','esd','et','liq','sct','vol','mp','rq','pvf','hold','auth','ga','exs','cla'];
 const FL_OK={}; // fields that carry data for a pivot
 function fieldsFor(pi){if(FL_OK[pi])return FL_OK[pi];const ok=new Set(['age','vol','mp','pvf']);if(!REV&&RQ_OK)ok.add('rq');if(!REV&&dims.hold.length>1)ok.add('hold');
   if(X)for(let j=0;j<XN;j++){if(X.p[j]!==pi)continue;for(const k of FL_ORDER){if(ok.has(k)||!XD[k])continue;const v=X[k][j];if(v>=0&&XD[k][v]!=='')ok.add(k)}}
@@ -874,6 +913,8 @@ const DIMDEF={
   ph:{k:'Pickup hub',search:true,cap:150,opts:()=>(XD.ph||[]).map((v,i)=>({v:i,t:v||'(blank)'}))},
   mor:{k:'Manifest origin',search:true,cap:150,opts:()=>(XD.mor||[]).map((v,i)=>({v:i,t:v||'(blank)'}))},
   se:{k:'Seller',search:true,cap:150,opts:()=>(XD.se||[]).map((v,i)=>({v:i,t:v||'(blank)'}))},
+  lau:{k:'Last action user',search:true,cap:150,opts:()=>(XD.lau||[]).map((v,i)=>({v:i,t:v||'(blank)'})).sort((a,b)=>a.t.localeCompare(b.t))},
+  mcd:{k:'Manifest code',search:true,cap:150,opts:()=>(XD.mcd||[]).map((v,i)=>({v:i,t:v||'(blank)'})).sort((a,b)=>a.t.localeCompare(b.t))},
   sct:{k:REV?'DSP scan time':'Scan time',opts:()=>['Today','Yesterday','Earlier','No scan'].map(c=>({v:(XD.sct||[]).indexOf(c),t:SCT_LBL(c)})).filter(o=>o.v>=0)}
 };
 // scan recency against the base date (forward: scanned_time; reverse: DSP scanned_time)
@@ -992,7 +1033,7 @@ function render(){
     const tgl=`<div class="pvmode" role="group" aria-label="What the table shows"><label class="sw21 sm"><input type="checkbox" data-pvmode="hov" data-pvn="${esc(name)}" ${mVal==='hov'?'checked':''}><span class="trk" aria-hidden="true"></span>HOV</label><label class="sw21 sm"><input type="checkbox" data-pvmode="pv" data-pvn="${esc(name)}" ${mVal==='pv'?'checked':''}><span class="trk" aria-hidden="true"></span>Product value</label>${X&&X.vol?`<label class="sw21 sm"><input type="checkbox" data-pvmode="vol" data-pvn="${esc(name)}" ${mVol?'checked':''}><span class="trk" aria-hidden="true"></span>Volumetric</label>`:''}</div>`;
     const head=`<div class="pvhead"><div><div class="pvtitle"><h2>${esc(pl(name))}</h2>${tgl}</div><div class="note">${SHOW21?(WINLBL[name]||''):(WINLBL[name]||'').replace(', 21+ as one column',' · 21+ hidden')}${AGE_SRC}</div></div><div class="stats"><span class="chip"><b data-cu="${p.n}" data-was="${CU_PREV[name+'n']||0}">${fmt(p.n)}</b> AWBs</span>${REV?'':`<span class="chip"><b>${fmt(p.hold)}</b> on hold</span>`}<span class="chip"><b>${p.loc.size}</b> sites</span><span class="chip"><b data-cu="${Math.round(p.hv)}" data-cf="rs" data-was="${CU_PREV[name+'v']||0}">${rs(p.hv)}</b> HOV value</span></div></div>`;
     const off=INS_SIDE.has(name);
-    return `<section class="pvsec" id="${PF}pv-${i}">${head}<div class="pvbody${off?' ins-off':''}"><div class="pvtables">${md==='hovvol'?table(i,'hovvol',p.hovvol,p.ages,'HOV misses · volumetric only',`sum of product value (₹) of HOV AWBs that are volumetric · L = lakh, K = thousand`,kfmt):md==='pvvol'?table(i,'pvvol',p.pvvol,p.ages,'Product value · volumetric only','sum of product value (₹) of volumetric AWBs · L = lakh, K = thousand',kfmt):md==='hov'?table(i,'hov',p.hov,p.ages,'HOV misses',REV?'sum of product value (₹), PV = 1 · L = lakh, K = thousand':'sum of product value (₹), HOV2 = HOV · L = lakh, K = thousand',kfmt):md==='pv'?table(i,'pv',p.pvm,p.ages,'Product value','sum of product value (₹), all AWBs · L = lakh, K = thousand',kfmt):md==='vol'&&X&&X.vol?table(i,'vol',p.vol,p.ages,'Volumetric misses',`count of volumetric AWBs (Volumetric_flag = Volumetric) · ${fmt(p.vn)} of ${fmt(p.n)} AWBs`,fmt):table(i,'cnt',p.loc,p.ages,'Count of AWB','current location × ageing (days)',fmt)}</div><aside class="insight" id="${PF}ins-${i}"></aside><button class="ins-tog" type="button" data-instog="${esc(name)}" aria-expanded="${!off}" title="${off?'Show the summary':'Hide the summary and widen the table'}"><span class="arr" aria-hidden="true">${off?'◀':'▶'}</span><span class="lbl">${off?'Show summary':'Hide summary'}</span></button></div></section>`}).join('')||'<div class="card empty">No pivot has pendency for these filters.</div>';
+    return `<section class="pvsec" id="${PF}pv-${i}">${head}<div class="pvbody noins"><div class="pvtables">${md==='hovvol'?table(i,'hovvol',p.hovvol,p.ages,'HOV misses · volumetric only',`sum of product value (₹) of HOV AWBs that are volumetric · L = lakh, K = thousand`,kfmt):md==='pvvol'?table(i,'pvvol',p.pvvol,p.ages,'Product value · volumetric only','sum of product value (₹) of volumetric AWBs · L = lakh, K = thousand',kfmt):md==='hov'?table(i,'hov',p.hov,p.ages,'HOV misses',REV?'sum of product value (₹), PV = 1 · L = lakh, K = thousand':'sum of product value (₹), HOV2 = HOV · L = lakh, K = thousand',kfmt):md==='pv'?table(i,'pv',p.pvm,p.ages,'Product value','sum of product value (₹), all AWBs · L = lakh, K = thousand',kfmt):md==='vol'&&X&&X.vol?table(i,'vol',p.vol,p.ages,'Volumetric misses',`count of volumetric AWBs (Volumetric_flag = Volumetric) · ${fmt(p.vn)} of ${fmt(p.n)} AWBs`,fmt):table(i,'cnt',p.loc,p.ages,'Count of AWB','current location × ageing (days)',fmt)}</div></div></section>`}).join('')||'<div class="card empty">No pivot has pendency for these filters.</div>';
   renderInsights();if(FP.open)drawPane();
   ROOT.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copyTable(b));
   renderHold(idx);
@@ -1170,7 +1211,8 @@ function togIns(name){const off=!INS_SIDE.has(name);if(off)INS_SIDE.add(name);el
   if(body&&!matchMedia('(max-width:1330px)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches){body.classList.toggle('ins-off',off);setTimeout(render,300)}else render()}
 const INS=REV?{'At Dock':insAtDock,'RECEIVED_AT_DC':insRevRdc,'BRSNR':insBrsnr}:{'At Dock':insAtDock,'RECEIVED_AT_DC':insRdc,'Picked_From_Client':insPfc,'BRSNR':insBrsnr};
 let INS_DIRTY=false;
-function renderInsights(){
+function renderInsights(){return; // the per-table summary is retired: the MOM panel sits beside the tables instead
+
   if(!LAST)return;INS_DIRTY=!!ROOT.hidden; // panels sized while the view is hidden get re-measured when it opensif(!X){renderInsightsBasic();return}
   const tasks=(window.SFX&&window.SFX.getTasks)?window.SFX.getTasks():[];
   LAST.showPv.forEach(i=>{const el=$id('ins-'+i);if(!el)return;try{insOne(i,el,tasks)}catch(e){console.error('summary',e);el.innerHTML='<p class="note">Summary unavailable for this pivot.</p>'}});
@@ -1358,7 +1400,7 @@ if($id('vsub')){const today=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolk
 const META=window.__META||(window.__META={});META[SIDE]=OPT.noBase?'<span class="chip">No '+SIDE_LBL.toLowerCase()+' base uploaded yet</span>':`<span class="chip">${SIDE_LBL} base <b>${esc(D.asOf)}</b></span><span class="chip"><b>${fmt(D.total-D.excludedNA-(D.otherReasons||0))}</b> AWBs considered</span><span class="chip"><b>${fmt(D.excludedNA)}</b> excluded (Ecom Data #N/A)</span>`;
 const FOOT=window.__FOOT||(window.__FOOT={});FOOT[SIDE]=REV?`Source: Reverse_Overall_Base_Final ${D.asOf}. Reverse pivot = Reason of Loss: At Dock = Connection pendency + Manifested + VIA DC pendency (Ageing 5–20 + 21+); Received at DC = Received_at_dc + MISROUTED (Ageing 3–20 + 21+); BRSNR = Reason of Loss BRSNR (Ageing 3–20 + 21+). Ageing = Ageing column. HOV = PV column = 1, or product value above ₹3,500. For Reverse Leg miss, Post BBB miss and No Landroval Details the bin level, message and action user are the DSP columns. AWBs with Ecom Data = #N/A are excluded throughout.`:`Source: Forward Overall Pendency base ${D.asOf}. Ageing = Ageing_from_Bag_Rec (At Dock 5–20 + 21+, Received at DC up to 20, Picked from Client 3–20, BRSNR all days); Region = Region (pivot "Region2"); HOV value = product_value (pivot "product_value2") where HOV2 = HOV. AWBs with Ecom Data = #N/A are excluded throughout.`;
 if(PRIMARY){
-const VIEWS=['forward','reverse','pocs','proc','closure','floor','loss','mom','upload'];
+const VIEWS=['forward','reverse','pocs','proc','closure','floor','loss','score','mom','upload'];
 function setTab(t){if(!VIEWS.includes(t))t='forward';if(window.__VIEWER&&['mom','pocs','upload'].includes(t))t='forward';VIEWS.forEach(v=>document.getElementById('view-'+v).hidden=v!==t);{const ve=document.getElementById('view-'+t);ve.classList.remove('view-in');void ve.offsetWidth;ve.classList.add('view-in')}document.querySelectorAll('.side-nav a').forEach(a=>{if(a.dataset.view===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});const ft=document.getElementById('foot'),mt=document.getElementById('meta'),sd=t==='reverse'?'rev':'fwd';ft.hidden=!(t==='forward'||t==='reverse');ft.textContent=(window.__FOOT||{})[sd]||'';if(window.__META)mt.innerHTML=window.__META[sd]||(sd==='rev'?'<span class="chip">No reverse base uploaded yet</span>':'');if(matchMedia('(max-width:760px)').matches)setSide(true);const sx=window.SFX;if(sx){if(t==='forward'&&sx.shown)sx.shown();if(t==='reverse'&&sx.rev)sx.rev.shown();sx.closeFields&&sx.closeFields();sx.rev&&sx.rev.closeFields&&sx.rev.closeFields()}window.SFX&&window.SFX.onView&&window.SFX.onView(t)}
 // sidebar collapse
 const side=document.getElementById('side');
@@ -1550,7 +1592,7 @@ async function parseBase(getChunks,size,opts){
       COL={};
       if(side==='fwd'){NEED_FWD.forEach(k=>{COL[k]=H.indexOf(k)});LAST_FWD.forEach(k=>{COL[k]=H.lastIndexOf(k)});
         const miss=Object.keys(COL).filter(k=>COL[k]<0&&k!=='Error Type');if(miss.length)throw new Error('Missing columns in base sheet: '+miss.join(', '));
-        COL['_sct']=H.indexOf('scanned_time');COL['_ph']=H.indexOf('Pickup_Hub');COL['_rqt']=H.indexOf('rto_queued_time')}
+        COL['_hov']=H.indexOf('HOV');COL['_sct']=H.indexOf('scanned_time');COL['_ph']=H.indexOf('Pickup_Hub');COL['_rqt']=H.indexOf('rto_queued_time')}
       else{const miss=[];for(const k in REV_MAP){const c=REV_MAP[k];if(c==='=')COL[k]=k;else{COL[k]=H.indexOf(c);if(COL[k]<0)miss.push(c)}}
         for(const k in REV_LAST){COL[k]=H.lastIndexOf(REV_LAST[k]);if(COL[k]<0)miss.push(REV_LAST[k])}
         const must=['Ageing','Reason of Loss','Awb_number','Current_location','PV','product_value'];/* Shipment RCA is optional: without it the RCA view stays blank */const bad=miss.filter(m=>must.includes(m));
@@ -1760,7 +1802,7 @@ function build(rows,COL,planRows,opts){
   const locsByRegion={};for(const k in lbr)locsByRegion[k]=[...lbr[k]].sort();
   const WIN=REV?{'At Dock':[5,1e9],'RECEIVED_AT_DC':[3,1e9],'BRSNR':[3,1e9]}:{'At Dock':[5,1e9],'RECEIVED_AT_DC':[0,20],'Picked_From_Client':[3,20],'BRSNR':[2,20]};
   const pIdx=data.dims.pivot,lIdx=data.dims.loc,hIdx=data.dims.hold;const MD=new Map();const mdi=v=>{if(!MD.has(v))MD.set(v,MD.size);return MD.get(v)};
-  const XTRA=['et','liq','srca','dbin','dbn','dmsg','dau','dln','auth','ga','exs','cla','sct','dh','ph','mor','hrm','pdesc','mcat','scat','rqa'];
+  const XTRA=['et','liq','srca','dbin','dbn','dmsg','dau','dln','auth','ga','exs','cla','sct','dh','ph','mor','hrm','pdesc','mcat','scat','rqa','lau','mcd'];
   // RTO queued ageing (forward): days from rto_queued_time to the base date; blank when the AWB was never RTO queued
   const CATC=new Map();const catOf=v=>{v=v.replace(/\s+/g,' ').trim().slice(0,40);const k=v.toLowerCase();if(!CATC.has(k))CATC.set(k,v);return CATC.get(k)}; // same category in any case = one value
   const rqaOf=r=>{const v=g(r,'_rqt');let d=typeof v==='number'?Math.floor(v):NaN;if(isNaN(d)){const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s(v));if(m)d=Math.round((Date.UTC(+m[1],+m[2]-1,+m[3])-Date.UTC(1899,11,30))/864e5)}
@@ -1771,8 +1813,8 @@ function build(rows,COL,planRows,opts){
   const D0=DATE?Math.round((Date.UTC(+DATE.slice(0,4),+DATE.slice(5,7)-1,+DATE.slice(8,10))-Date.UTC(1899,11,30))/864e5):null;
   const sctOf=r=>{const v=g(r,'_sct');let d=typeof v==='number'?Math.floor(v):NaN;if(isNaN(d)){const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s(v));if(m)d=Math.round((Date.UTC(+m[1],+m[2]-1,+m[3])-Date.UTC(1899,11,30))/864e5)}
     if(isNaN(d))return 'No scan';if(D0==null)return 'Earlier';const k=D0-d;return k<=0?'Today':k===1?'Yesterday':'Earlier'};
-  const xval=(r,k)=>k==='pdesc'?s(g(r,'Product Description')).replace(/\s+/g,' ').slice(0,50).trim():k==='mcat'?catOf(s(g(r,REV?'_mcat':'Product Category'))):k==='scat'?(REV?s(g(r,'_scat')):''):k==='rqa'?(REV?'':rqaOf(r)):k==='hrm'?rmOf(r):k==='dh'?s(g(r,'Delivery_hub')):k==='ph'?s(g(r,'_ph')):k==='mor'?s(g(r,'Manifest_origin')):k==='sct'?sctOf(r):k==='et'?etOf(s(g(r,'Error Type'))):k==='liq'?(REV?(s(g(r,'liq'))||'No'):liqOf(s(g(r,'Product Description')),s(g(r,'Product Category')))):s(g(r,k));
-  const xon=k=>k==='et'||k==='liq'||k==='sct'||k==='dh'||k==='ph'||k==='mor'||k==='hrm'||k==='pdesc'||k==='mcat'||k==='rqa'||REV;
+  const xval=(r,k)=>k==='lau'?s(g(r,'last_action_user')):k==='mcd'?s(g(r,'Manifest_code')):k==='pdesc'?s(g(r,'Product Description')).replace(/\s+/g,' ').slice(0,50).trim():k==='mcat'?catOf(s(g(r,REV?'_mcat':'Product Category'))):k==='scat'?(REV?s(g(r,'_scat')):''):k==='rqa'?(REV?'':rqaOf(r)):k==='hrm'?rmOf(r):k==='dh'?s(g(r,'Delivery_hub')):k==='ph'?s(g(r,'_ph')):k==='mor'?s(g(r,'Manifest_origin')):k==='sct'?sctOf(r):k==='et'?etOf(s(g(r,'Error Type'))):k==='liq'?(REV?(s(g(r,'liq'))||'No'):liqOf(s(g(r,'Product Description')),s(g(r,'Product Category')))):s(g(r,k));
+  const xon=k=>k==='lau'||k==='mcd'||k==='et'||k==='liq'||k==='sct'||k==='dh'||k==='ph'||k==='mor'||k==='hrm'||k==='pdesc'||k==='mcat'||k==='rqa'||REV;
   const A={awb:[],p:[],l:[],a:[],h:[],md:[],mc:[],pv:[],hov:[],vol:[],rq:[],mp:[],cl:[],se:[],esd:[],esl:[],bin:[],msg:[],ln:[],bn:[],au:[],mo:[],pdc:[],pcat:[],psub:[],mrm:[],gar:[],est:[]};XTRA.forEach(k=>A[k]=[]);
   const AD={cl:new Map(),se:new Map(),esd:new Map(),esl:new Map(),bin:new Map(),msg:new Map(),ln:new Map(),bn:new Map(),au:new Map(),mo:new Map(),pdc:new Map(),pcat:new Map(),psub:new Map(),mrm:new Map(),gar:new Map()};XTRA.forEach(k=>AD[k]=new Map());
   const ai2=(k,v)=>{const m=AD[k];if(!m.has(v))m.set(v,m.size);return m.get(v)};
@@ -1834,6 +1876,26 @@ function build(rows,COL,planRows,opts){
   const det={dims:{},cols:{n:[],pv:[]}};XF.forEach(f=>det.cols[f]=[]);Object.keys(DD).forEach(k=>det.dims[k]=[...DD[k].keys()]);
   for(const [k,v] of dag){k.split(',').forEach((x,i)=>det.cols[XF[i]].push(+x));det.cols.n.push(v[0]);det.cols.pv.push(Math.round(v[1]))}
   data.det=det;
+  // ---- site scorecard: Received at DC misses aged 6–20 per site, with product value (NA filled) and debit value (capped at 5,000) ----
+  {const num=v=>{if(typeof v==='number')return isFinite(v)?v:NaN;const t=String(v==null?'':v).replace(/[,\s₹]/g,'');if(!t||t==='#N/A')return NaN;const n=+t;return isFinite(n)?n:NaN};
+   const isH=r=>s(g(r,'HOV2'))==='HOV';let fills;
+   if(!REV){let t=0,c=0;for(const r of base){const v=num(g(r,'product_value'));if(isNaN(v)||isH(r)||(COL['_hov']>=0&&s(r[COL['_hov']])==='HOV'))continue;t+=v;c++}
+     fills={hov2:2000,hov:1000,non:c?Math.round(t/c):0}}
+   else{let t=0,c=0;for(const r of base){if(s(g(r,'PV'))!=='0')continue;const v=num(g(r,'product_value'));if(isNaN(v))continue;t+=v;c++}fills={pv1:5000,non:c?Math.round(t/c):0}}
+   const pvF=r=>{const v=num(g(r,'product_value'));if(!isNaN(v))return v;
+     if(!REV)return isH(r)?fills.hov2:COL['_hov']>=0&&s(r[COL['_hov']])==='HOV'?fills.hov:fills.non;return s(g(r,'PV'))==='1'?fills.pv1:fills.non};
+   const SC={};for(const r of base){if(s(g(r,'Pivot'))!=='RECEIVED_AT_DC')continue;const a0=g(r,'Ageing_from_Bag_Rec');if(typeof a0!=='number')continue;const a=Math.trunc(a0);if(a<6||a>20)continue;
+     const loc=s(g(r,'Current_location'));let o=SC[loc];if(!o){o=SC[loc]=[0,0,0,0,0].concat(new Array(15).fill(0))}
+     const v=pvF(r);o[0]++;o[1]+=v;o[2]+=Math.min(v,5000);if(isH(r)){o[3]++;o[4]+=v}o[5+a-6]++}
+   Object.values(SC).forEach(o=>{o[1]=Math.round(o[1]);o[2]=Math.round(o[2]);o[4]=Math.round(o[4])});
+   data.sc={fills,rows:SC,reg:Object.fromEntries(Object.keys(SC).map(l=>[l,reg[l]||'']))};
+   // ---- temp IDs: pending AWBs aged 2–20 whose action user or last action user is a temp ID ----
+   const TMP=/temp/i,users=r=>REV?[g(r,'action_user'),g(r,'last_action_user'),COL['_au']>=0?r[COL['_au']]:'',COL['dau']>=0?r[COL['dau']]:'']:[g(r,'action_user'),g(r,'last_action_user')];
+   const TM={};for(const r of base){const a0=g(r,'Ageing_from_Bag_Rec');if(typeof a0!=='number')continue;const a=Math.trunc(a0);if(a<2||a>20)continue;
+     const ids=[...new Set(users(r).map(s).filter(u=>u&&TMP.test(u)))];if(!ids.length)continue;
+     const loc=s(g(r,'Current_location')),piv=s(g(r,'Pivot'));let o=TM[loc];if(!o){o=TM[loc]={reg:reg[loc]||'',p:{}}}
+     let q=o.p[piv];if(!q){q=o.p[piv]={n:0,a:new Array(19).fill(0),ids:{}}}q.n++;q.a[a-2]++;ids.forEach(u=>q.ids[u]=(q.ids[u]||0)+1)}
+   data.tmp=TM}
   const awbs={asOf,dims:{pivot:pIdx,loc:lIdx,hold:hIdx,md:[...MD.keys()],...Object.fromEntries(Object.keys(AD).map(k=>[k,[...AD[k].keys()]]))},cols:A,loss:LOSS};
   // ---- closures: AWBs aged 3–20 kept for tomorrow's comparison, and today's AWB + pivot + location keys ----
   // (an AWB from yesterday's base is open only if today's base has it under the same pivot and the same current location)
@@ -2407,8 +2469,8 @@ function bindMs(root,map,rerender){
     pop.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(b.dataset.a==='none')set.clear();else pop.querySelectorAll('label.opt:not([hidden]) input').forEach(cb=>set.add(cb.dataset.v));rerender()});
     const q=pop.querySelector('[data-q]');if(q){q.focus();q.oninput=()=>{const s=q.value.toLowerCase();pop.querySelectorAll('label.opt').forEach(l=>l.hidden=!l.textContent.toLowerCase().includes(s))}}});
 }
-document.addEventListener('click',e=>{if(OPEN&&!e.target.closest('.rp-ms')){OPEN=null;const v=X.view();if(v==='proc')renderProc();if(v==='closure')renderClosure();if(v==='floor')renderFloor();if(v==='loss')renderLoss()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&OPEN){OPEN=null;const v=X.view();if(v==='proc')renderProc();if(v==='closure')renderClosure();if(v==='floor')renderFloor();if(v==='loss')renderLoss()}});
+document.addEventListener('click',e=>{if(OPEN&&!e.target.closest('.rp-ms')){OPEN=null;const v=X.view();if(v==='proc')renderProc();if(v==='closure')renderClosure();if(v==='floor')renderFloor();if(v==='loss')renderLoss();if(v==='score')renderScore()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&OPEN){OPEN=null;const v=X.view();if(v==='proc')renderProc();if(v==='closure')renderClosure();if(v==='floor')renderFloor();if(v==='loss')renderLoss();if(v==='score')renderScore()}});
 const seg=(k,opts,cur)=>`<div class="seg" role="group">${opts.map(([v,t])=>`<button type="button" data-seg="${k}" data-v="${esc(v)}" aria-pressed="${String(cur)===String(v)}">${esc(t)}</button>`).join('')}</div>`;
 function spark(vals,color,avg){
   const w=84,h=24,p=3;const mx=Math.max(...vals,avg||0,1e-9),mn=Math.min(...vals,avg||0);const rg=mx-mn||1;
@@ -2593,7 +2655,7 @@ function bindProc(root){
   root.querySelector('[data-reset]')?.addEventListener('click',()=>{s.region.clear();s.dc.clear();s.days=15;s.end=null;renderProc()});
   root.querySelector('[data-csv]')?.addEventListener('click',()=>X.tableCsv(document.getElementById('procTbl'),`DC processing ${s.type==='fwd'?'Forward':'Reverse'}`));
 }
-function bindHead(root){root.querySelector('[data-refresh]')?.addEventListener('click',async e=>{e.target.disabled=true;e.target.textContent='Refreshing…';try{await load(true);toast('Reports refreshed from the sheets')}catch(err){toast(err.message||'Refresh failed')}renderProc();renderClosure()})}
+function bindHead(root){root.querySelector('[data-refresh]')?.addEventListener('click',async e=>{e.target.disabled=true;e.target.textContent='Refreshing…';try{await load(true);toast('Reports refreshed from the sheets')}catch(err){toast(err.message||'Refresh failed')}renderProc();renderClosure();if(X.view()==='score')renderScore()})}
 
 // ================= Closure tracker =================
 const VIEW_ORDER=['Fwd Dock (Excluding Hold)','Fwd Dock (Including Hold)','Fwd Dock (Hold)','Fwd Rec at DC','Fwd Picked From Client','Fwd BRSNR','Fwd Short Dispatched - DCH2','Fwd Short Dispatched - DC-DC','Rev At Dock','Rev Rec at DC','Rev BRSNR','LMODC (Reverse Short Shipment)'];
@@ -2935,7 +2997,194 @@ function* lossRowsAny(){for(const s of ['fwd','rev']){const keep=LS.f;const save
   Object.values(keep).forEach(x=>x.clear());const r=lossRows(s);Object.keys(save).forEach(k=>save[k].forEach(v=>keep[k].add(v)));yield* r}}
 async function loadLossAll(force){if(LS.busy)return;LS.busy=true;try{await Promise.all(['fwd','rev'].map(s=>loadLoss(s,force).catch(e=>{LS.err[s]='Couldn’t read the '+(s==='rev'?'reverse':'forward')+' base: '+(e.message||e)})))}finally{LS.busy=false}if(X.view()==='loss')renderLoss()}
 
-const prev=X.onView;X.onView=v=>{prev&&prev(v);if(v==='proc'||v==='closure'||v==='floor')show(v);if(v==='loss'){renderLoss();loadLossAll(false)}};
+// ================= Site scorecard: Received at DC misses (Day 6–20) vs average daily processing, forward and reverse =================
+const SC={more:{fwd:false,rev:false},region:new Set(),site:new Set(),view:{fwd:'vol',rev:'vol'},tmpOpen:(()=>{try{return localStorage.getItem('scTmpOpen')==='1'}catch(e){return false}})(),tmpSide:'fwd',tmpPiv:'all'};
+const scCss=document.createElement('style');scCss.textContent=`
+.sc-card .cd-head{margin-bottom:6px}
+.sc-tog{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sc-stage{transition:height .36s cubic-bezier(.3,.7,.3,1)}
+.sc-stage.anim{overflow:hidden}
+.sc-stage>.sc-in{transition:opacity .16s ease,transform .16s ease}
+.sc-stage.out>.sc-in{opacity:0;transform:translateY(-6px) scale(.995)}
+.sc-stage.in>.sc-in{animation:scIn .34s cubic-bezier(.2,.8,.3,1) both}
+@keyframes scIn{from{opacity:0;transform:translateY(10px)}}
+@media (prefers-reduced-motion:reduce){.sc-stage{transition:none}.sc-stage>.sc-in{transition:none}.sc-stage.in>.sc-in{animation:none}}
+.sc-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table.sct{border-collapse:separate;border-spacing:0;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
+table.sct th{background:#123F3A;color:#fff;font-weight:600;padding:7px 6px;text-align:center;white-space:normal;line-height:1.2;font-size:11.5px;border-left:1px solid rgba(255,255,255,.14);vertical-align:bottom}
+table.sct th.grp{background:#0B3D33;font-size:11px;letter-spacing:.04em}
+table.sct td{padding:5px 6px;text-align:center;border-bottom:1px solid var(--line);border-left:1px solid var(--line);white-space:nowrap}
+table.sct td.site{text-align:left;font-weight:700;min-width:150px}table.sct td.rg{color:var(--muted);font-size:12px}
+table.sct td.b{font-weight:700}table.sct td.rk{font-weight:700;width:46px}
+table.sct td.scs{font-weight:700;min-width:70px}
+table.sct .g4{background:#0E6B3E;color:#fff}.sct .g3{background:#2E9E5B;color:#fff}.sct .g2{background:#86CDA0;color:#0B3D24}.sct .g1{background:#CDEDD8;color:#0B3D24}
+table.sct .w1{background:#FFEDB3;color:#5C4300}.sct .w2{background:#FFD866;color:#5C4300}.sct .w3{background:#F2B42F;color:#4A3300}.sct .w4{background:#C98A0B;color:#fff}
+table.sct .c1{background:#F7C9C9;color:#6B1111}.sct .c2{background:#EE9494;color:#5A0E0E}.sct .c3{background:#D64545;color:#fff}.sct .c4{background:#A11B1B;color:#fff}
+table.sct tr.tot td{background:#D7E7E3;font-weight:700;border-top:2px solid #9CC9BC}
+table.sct tr.gh td{background:#F1F5F4;color:#0B3D33;font-weight:700;text-align:left;font-size:12px;letter-spacing:.02em;padding:8px 10px;border-top:2px solid var(--line-strong)}
+table.sct tr.gh td span{font-weight:500;color:var(--muted);margin-left:6px}
+table.sct.fold tr.more{display:none}
+table.sct tr.gh.tgl td{cursor:pointer;color:var(--teal-deep);background:#EAF4F1}table.sct tr.gh.tgl:hover td{background:var(--teal-soft)}
+table.sct tr.gh.tgl .car{display:inline-block;margin-right:8px;font-size:10px;transition:transform .25s}table.sct:not(.fold) tr.gh.tgl .car{transform:rotate(90deg)}
+table.sct tr.small td{color:var(--muted)}table.sct tr.small td.site{font-weight:600}
+table.sct tr:hover td{filter:brightness(.97)}
+.sc-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin:8px 2px 0}
+.sc-legend i{display:inline-block;width:22px;height:11px;border-radius:2px;vertical-align:-1px;margin-right:5px}
+.sc-bench{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 10px}
+.sc-bench span{background:#F3F6F8;border-radius:999px;padding:3px 10px;font-size:12px}.sc-bench b{color:#0B3D33}
+.tmp-card{padding:0;overflow:hidden}
+.tmp-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;cursor:pointer;user-select:none}
+.tmp-bar:hover{background:var(--teal-soft)}
+.tmp-bar h2{margin:0;font:700 17px var(--font-display);color:#0B3D33}
+.tmp-bar .arr{display:inline-block;transition:transform .25s;color:var(--teal-deep);font-size:12px}
+.tmp-card.open .tmp-bar .arr{transform:rotate(90deg)}
+.tmp-pill{background:#FDEBDD;color:#8A3A10;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}
+.tmp-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s ease}
+.tmp-card.open .tmp-body{grid-template-rows:1fr}
+.tmp-body>div{overflow:hidden}
+.tmp-in{padding:0 16px 16px;border-top:1px solid var(--line)}
+table.sct td.ids{text-align:left;white-space:normal;min-width:220px;font-size:12px}
+table.sct td.ids details summary{cursor:pointer;list-style:none;color:var(--ink)}table.sct td.ids details summary::-webkit-details-marker{display:none}
+table.sct td.ids details summary em{font-style:normal;color:var(--teal-deep);font-weight:600}
+table.sct td.ids .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+table.sct td.ids .chips span{background:#F3F6F8;border-radius:6px;padding:1px 6px;font-size:11.5px}
+html[data-theme="dark"] .tmp-bar h2{color:#00FF41}
+`;document.head.appendChild(scCss);
+const isoOf=asOf=>{const m=/^(\d{2})-(\d{2})-(\d{4})$/.exec(asOf||'');return m?`${m[3]}-${m[2]}-${m[1]}`:''};
+const dKey=n=>{const k=normDc(n);return [k,k.replace(/ dc$/,''),k+' dc']};
+const ratioCls=x=>x==null||!isFinite(x)?'':x<=1?(x<=.4?'g4':x<=.6?'g3':x<=.8?'g2':'g1'):x<=2?(x<=1.25?'w1':x<=1.5?'w2':x<=1.75?'w3':'w4'):(x<=2.5?'c1':x<=3?'c2':x<=4?'c3':'c4');
+const ratioLbl=x=>x==null||!isFinite(x)?'–':x<=1?'Good':x<=2?'Watch':'Critical';
+const scD=side=>side==='rev'?(X.rev&&X.rev.D):X.D;
+function scModel(side){
+  const D=scD(side);if(!D||!D.sc)return {err:D?'old':'none',D};
+  const P=DATA&&DATA.proc&&DATA.proc[side];if(!P||!P.dates.length)return {err:'proc',D};
+  const bi=isoOf(D.asOf);let e=P.dates.length-1;if(bi)while(e>0&&P.dates[e]>bi)e--;const b=Math.max(0,e-14);const win=P.dates.slice(b,e+1);
+  const sites=new Map();const keyOf=new Map();
+  P.rows.forEach(r=>{const v=r[2].slice(b,e+1).filter(x=>x>0);const avg=v.length?v.reduce((a,c)=>a+c,0)/v.length:0;const o={name:r[0],preg:r[1],avg,n:0,pv:0,dv:0,hn:0,hpv:0,ages:new Array(15).fill(0)};
+    sites.set(r[0],o);dKey(r[0]).forEach(k=>{if(!keyOf.has(k))keyOf.set(k,r[0])})});
+  Object.entries(D.sc.rows).forEach(([loc,a])=>{const hit=dKey(loc).map(k=>keyOf.get(k)).find(Boolean);let o=hit&&sites.get(hit);
+    if(!o){o={name:loc,preg:'',avg:0,n:0,pv:0,dv:0,hn:0,hpv:0,ages:new Array(15).fill(0),noproc:true};sites.set('~'+loc,o)}
+    o.name=loc;o.loc=loc;o.n+=a[0];o.pv+=a[1];o.dv+=a[2];o.hn+=a[3];o.hpv+=a[4];for(let i=0;i<15;i++)o.ages[i]+=a[5+i]});
+  const all=[...sites.values()].filter(o=>o.avg>0||o.n>0);
+  all.forEach(o=>{o.region=regFor(o.name)||(D.sc.reg&&D.sc.reg[o.loc])||(o.preg&&o.preg!=='Unmapped'?o.preg:'')||'Unmapped';
+    o.rate=o.avg?o.n/o.avg*1000:null;o.vr=o.avg?o.pv/o.avg*1000:null;o.dr=o.avg?o.dv/o.avg*1000:null});
+  const byVol=all.filter(o=>o.avg>0).sort((a,c)=>c.avg-a.avg);byVol.forEach((o,i)=>o.volRank=i+1);
+  const top=byVol.slice(0,15);top.forEach(o=>o.top=true);
+  const sum=(L,k)=>L.reduce((a,o)=>a+o[k],0);const tv=sum(top,'avg');
+  const bench={c:tv?sum(top,'n')/tv*1000:0,v:tv?sum(top,'pv')/tv*1000:0,d:tv?sum(top,'dv')/tv*1000:0};
+  all.forEach(o=>{o.xc=o.rate!=null&&bench.c?o.rate/bench.c:null;o.xv=o.vr!=null&&bench.v?o.vr/bench.v:null;o.xd=o.dr!=null&&bench.d?o.dr/bench.d:null});
+  // ranks: the top 15 are ranked 1–15; the other sites doing 1,000+ a day carry on from 16; smaller sites are listed without a rank
+  const rest=byVol.slice(15).filter(o=>o.avg>=1000);rest.forEach(o=>o.rest=true);
+  const rank=(L,k,key,off)=>L.slice().sort((a,c)=>a[k]-c[k]||c.avg-a.avg).forEach((o,i)=>o[key]=off+i+1);
+  [['rate','rkC'],['vr','rkV'],['dr','rkD']].forEach(([k,key])=>{rank(top,k,key,0);rank(rest,k,key,15)});
+  const small=all.filter(o=>!o.top&&!o.rest);
+  return {D,win,top,rest,small,bench,all};
+}
+const scShow=o=>(!SC.region.size||SC.region.has(o.region))&&(!SC.site.size||SC.site.has(o.name));
+const scHeat=(v,mx,rgb)=>v&&mx?`background:rgba(${rgb},${(0.08+0.62*v/mx).toFixed(3)})`:'';
+function scTable(side,M,view){
+  const T=M.top.filter(scShow),R=M.rest.filter(scShow),S=M.small.filter(scShow);
+  const sum=(L,k)=>L.reduce((a,o)=>a+o[k],0);const DAYS=[...Array(15)].map((_,i)=>i+6);
+  const L15=M.win.length;const vol=view==='vol';
+  const all=T.concat(R,S);const mxA=Math.max(1,...all.flatMap(o=>o.ages)),mxN=Math.max(1,...all.map(o=>o.n)),mxD=Math.max(1,...all.map(o=>o.dv));
+  const rs0=v=>'₹'+fmt(v);
+  const rowV=o=>`<tr class="${o.top||o.rest?'':'small'}"><td class="rk">${o.rkC||'–'}</td><td class="site">${esc(o.name)}</td><td class="rg">${esc(o.region)}</td>${o.ages.map(v=>`<td style="${scHeat(v,mxA,'214,69,69')}">${v?fmt(v):'–'}</td>`).join('')}<td class="b" style="${scHeat(o.n,mxN,'42,120,214')}">${fmt(o.n)}</td><td>${o.avg?fmt(o.avg):'<span class="note">no data</span>'}</td><td class="b">${o.rate!=null?o.rate.toFixed(2):'–'}</td>${o.top||o.rest?`<td class="scs ${ratioCls(o.xc)}">${ratioLbl(o.xc)}</td>`:'<td>–</td>'}<td>${o.xc!=null?o.xc.toFixed(1)+'x':'–'}</td><td>${o.volRank||'–'}</td></tr>`;
+  const rowD=o=>`<tr class="${o.top||o.rest?'':'small'}"><td class="rk">${o.rkD||'–'}</td><td class="site">${esc(o.name)}</td><td class="rg">${esc(o.region)}</td><td>${o.avg?fmt(o.avg):'<span class="note">no data</span>'}</td><td>${fmt(o.n)}</td><td class="b">${rs0(o.pv)}</td><td class="b" style="${scHeat(o.dv,mxD,'42,120,214')}">${rs0(o.dv)}</td><td class="b">${o.hn?fmt(o.hn):'–'}</td><td>${rs0(o.hpv)}</td><td>${o.rate!=null?o.rate.toFixed(2):'–'}</td><td>${o.vr!=null?rs0(o.vr):'–'}</td><td class="b">${o.dr!=null?rs0(o.dr):'–'}</td>${o.top||o.rest?`<td class="scs ${ratioCls(o.xv)}">${ratioLbl(o.xv)}</td><td class="scs ${ratioCls(o.xd)}">${ratioLbl(o.xd)}</td>`:'<td>–</td><td>–</td>'}<td>${o.rkV||'–'}</td><td>${o.rkC||'–'}</td></tr>`;
+  const totV=(lbl,L)=>{const n=sum(L,'n'),av=sum(L,'avg');return `<tr class="tot"><td></td><td class="site">${lbl}</td><td></td>${DAYS.map((_,i)=>`<td>${fmt(L.reduce((a,o)=>a+o.ages[i],0))}</td>`).join('')}<td>${fmt(n)}</td><td>${fmt(av)}</td><td>${av?(n/av*1000).toFixed(2):'–'}</td><td></td><td></td><td></td></tr>`};
+  const totD=(lbl,L)=>{const n=sum(L,'n'),av=sum(L,'avg');return `<tr class="tot"><td></td><td class="site">${lbl}</td><td></td><td>${fmt(av)}</td><td>${fmt(n)}</td><td>${rs0(sum(L,'pv'))}</td><td>${rs0(sum(L,'dv'))}</td><td>${fmt(sum(L,'hn'))}</td><td>${rs0(sum(L,'hpv'))}</td><td>${av?(n/av*1000).toFixed(2):'–'}</td><td>${av?rs0(sum(L,'pv')/av*1000):'–'}</td><td>${av?rs0(sum(L,'dv')/av*1000):'–'}</td><td></td><td></td><td></td><td></td></tr>`};
+  const row=vol?rowV:rowD,tot=vol?totV:totD,sortK=vol?'rkC':'rkD';const ncol=vol?25:16;
+  const srt=L=>L.slice().sort((a,c)=>(c[sortK]||0)-(a[sortK]||0)||a.avg-c.avg); // worst first: Critical on top, Good at the bottom
+  const gh=(t,sub)=>`<tr class="gh"><td colspan="${ncol}">${t}<span>${sub}</span></td></tr>`;
+  const head=vol?`<tr><th rowspan="2">Rank</th><th rowspan="2">Site</th><th rowspan="2">Region</th><th class="grp" colspan="15">Ageing (days) · Rec@DC miss count</th><th rowspan="2">Total Day 6–20</th><th rowspan="2">Avg daily ${side==='rev'?'REV':'FWD'} processed (${L15}D)</th><th rowspan="2">Misses per 1,000 processed</th><th rowspan="2">Status</th><th rowspan="2">vs Top-15 (x)</th><th rowspan="2">Volume rank</th></tr><tr>${DAYS.map(d=>`<th>${d}</th>`).join('')}</tr>`
+    :`<tr><th>Debit rank</th><th>Site</th><th>Region</th><th>Avg daily ${side==='rev'?'REV':'FWD'} processed (${L15}D)</th><th>Misses (Day 6–20)</th><th>Product value (₹)</th><th>Debit value (₹)</th><th>of which HOV</th><th>HOV product value (₹)</th><th>Misses per 1,000</th><th>Product value ₹ per 1,000</th><th>Debit value ₹ per 1,000</th><th>Product value status</th><th>Debit status</th><th>Product value rank</th><th>Misses rank</th></tr>`;
+  let body='';
+  if(T.length)body+=srt(T).map(row).join('')+tot(T.length===M.top.length?'Top 15 total':`Top-15 sites shown (${T.length})`,T);
+  const nMore=R.length+S.length,mo=x=>x.replace(/^<tr class="/,'<tr class="more ');
+  if(nMore)body+=`<tr class="gh tgl" data-scmore="${side}" tabindex="0" role="button" aria-expanded="${SC.more[side]}"><td colspan="${ncol}"><span class="car">▶</span>${SC.more[side]?'Hide':'Show'} the other ${nMore} site${nMore>1?'s':''}<span>${R.length} doing 1,000+ shipments a day${S.length?`, ${S.length} smaller`:''}</span></td></tr>`;
+  if(R.length)body+=mo(gh('Other sites · 1,000+ shipments a day','ranked from 16, against the same top-15 benchmark'))+srt(R).map(o=>mo(row(o))).join('');
+  if(S.length)body+=mo(gh('Smaller sites · under 1,000 a day or no processing data','not ranked; the ratio means little at these volumes'))+S.slice().sort((a,c)=>c.n-a.n).map(o=>mo(row(o))).join('');
+  if(nMore)body+=mo(tot('All sites shown',all));
+  if(!body)body=`<tr><td colspan="${ncol}" style="padding:18px;color:var(--muted)">No sites match these filters.</td></tr>`;
+  return `<div class="sc-in"><div class="sc-wrap"><table class="sct${SC.more[side]?'':' fold'}" data-sct="${side}"><thead>${head}</thead><tbody>${body}</tbody></table></div></div>`;
+}
+function scCard(side){
+  const M=scModel(side);const SL=side==='rev'?'Reverse':'Forward';
+  if(M.err){const msg=M.err==='none'?`No ${SL.toLowerCase()} base has been uploaded yet.`:M.err==='old'?`The ${SL.toLowerCase()} base on the dashboard (${esc(M.D.asOf||'')}) was uploaded before the scorecard existed. Upload today's ${SL.toLowerCase()} base again to fill it.`:'The DC Processing Volumes sheet could not be read, so there is no volume to compare against.';
+    return `<section class="rp-card sc-card"><h2>${SL} · Site scorecard</h2><div class="banner warn" style="margin-top:8px">${msg}</div></section>`}
+  const v=SC.view[side],f=M.D.sc.fills||{};
+  const dd=x=>dShort(x);
+  return `<section class="rp-card sc-card" data-scard="${side}"><div class="cd-head"><div><h2>${SL} · Site scorecard</h2><div class="sub">${side==='rev'?'Reason of Loss Received_at_dc + MISROUTED':'Pivot RECEIVED_AT_DC'}, ageing Day 6–20, by current location · base ${esc(M.D.asOf)} · processing ${dd(M.win[0])} to ${dd(M.win[M.win.length-1])}</div></div>
+    <div class="sc-tog"><label class="sw21"><input type="checkbox" data-scv="${side}" ${v==='val'?'checked':''}><span class="trk" aria-hidden="true"></span>Value &amp; debit view</label><button class="mini" type="button" data-sccsv="${side}">Download CSV</button></div></div>
+    <div class="sc-bench"><span>Top-15 benchmark: <b>${M.bench.c.toFixed(2)}</b> misses per 1,000</span><span><b>₹${fmt(M.bench.v)}</b> product value per 1,000</span><span><b>₹${fmt(M.bench.d)}</b> debit value per 1,000</span></div>
+    <div class="sc-stage" data-stage="${side}">${scTable(side,M,v)}</div>
+    <div class="sc-legend"><span><i style="background:#0E6B3E"></i><i style="background:#CDEDD8"></i>Good ≤ 1x the top-15 ratio (darker = better)</span><span><i style="background:#FFEDB3"></i><i style="background:#C98A0B"></i>Watch ≤ 2x (darker = worse)</span><span><i style="background:#F7C9C9"></i><i style="background:#A11B1B"></i>Critical > 2x (darker = worse)</span></div>
+    <p class="note" style="margin:8px 2px 0">Worst first: Critical sites at the top, Good at the bottom. Rank 1 = fewest misses for the volume handled. Product value blanks are filled as ${side==='rev'?`PV = 1 → ₹${fmt(f.pv1||5000)}, otherwise ₹${fmt(f.non||0)} (average of the PV 0 values in this base)`:`HOV2 = HOV → ₹${fmt(f.hov2||2000)}, HOV → ₹${fmt(f.hov||1000)}, otherwise ₹${fmt(f.non||0)} (average known non-HOV value)`}. Debit value = product value capped at ₹5,000 per shipment. Days with no processing figure are left out of the average.</p></section>`;
+}
+// ---------- temp IDs: sites whose pending AWBs (Day 2–20) were scanned by a temp ID ----------
+const TPL={'At Dock':'At Dock','RECEIVED_AT_DC':'Received at DC','Picked_From_Client':'Picked from Client','BRSNR':'BRSNR'};
+function tmpModel(side){const D=scD(side);if(!D||!D.tmp)return null;
+  const rows=Object.entries(D.tmp).map(([loc,o])=>{const ps=Object.entries(o.p).filter(([p])=>SC.tmpPiv==='all'||p===SC.tmpPiv);const a=new Array(19).fill(0),ids={};let n=0;
+    ps.forEach(([,q])=>{n+=q.n;q.a.forEach((v,i)=>a[i]+=v);Object.entries(q.ids).forEach(([u,c])=>ids[u]=(ids[u]||0)+c)});
+    return {loc,region:regFor(loc)||o.reg||'Unmapped',n,a,ids:Object.entries(ids).sort((x,y)=>y[1]-x[1])}}).filter(r=>r.n>0);
+  // rank on both: AWBs scanned by temp IDs and how many temp IDs were used (sum of the two ranks; ties go to more AWBs)
+  const rA=new Map(rows.slice().sort((x,y)=>y.n-x.n).map((r,i)=>[r,i+1])),rI=new Map(rows.slice().sort((x,y)=>y.ids.length-x.ids.length||y.n-x.n).map((r,i)=>[r,i+1]));
+  rows.sort((x,y)=>(rA.get(x)+rI.get(x))-(rA.get(y)+rI.get(y))||y.n-x.n).forEach((r,i)=>r.rank=i+1);
+  const pivs=[...new Set(Object.values(D.tmp).flatMap(o=>Object.keys(o.p)))];return {D,rows,pivs}}
+function tmpCard(){
+  const M=tmpModel(SC.tmpSide);const other=tmpModel(SC.tmpSide==='fwd'?'rev':'fwd');
+  const tot=M?M.rows.filter(r=>(!SC.region.size||SC.region.has(r.region))&&(!SC.site.size||SC.site.has(r.loc))):[];
+  const nA=tot.reduce((a,r)=>a+r.n,0);const short=u=>u.split('@')[0];
+  const sideSeg=seg('tmps',[['fwd','Forward'],['rev','Reverse']],SC.tmpSide);
+  let inner;
+  if(!M)inner=`<div class="banner warn" style="margin-top:12px">${scD(SC.tmpSide)?`Upload today's ${SC.tmpSide==='rev'?'reverse':'forward'} base again to fill this table.`:'No base uploaded yet.'}</div>`;
+  else{const mx=Math.max(1,...tot.flatMap(r=>r.a));const AG=[...Array(19)].map((_,i)=>i+2);
+    inner=`<div class="rp-bar" style="margin:12px 0 10px">${sideSeg}<span class="flabel">Bucket</span>${seg('tmpp',[['all','All']].concat(M.pivs.map(p=>[p,TPL[p]||p])),SC.tmpPiv)}<button class="mini" type="button" data-tmpcsv>Download CSV</button></div>
+    ${tot.length?`<div class="sc-wrap"><table class="sct" id="tmpTbl"><thead><tr><th rowspan="2">Rank</th><th rowspan="2">Site</th><th rowspan="2">Region</th><th rowspan="2">Temp IDs used</th><th rowspan="2">AWBs scanned by temp IDs (Day 2–20)</th><th class="grp" colspan="19">Ageing (days)</th><th rowspan="2">Temp IDs (AWBs)</th></tr><tr>${AG.map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>
+      ${tot.map(r=>`<tr><td class="rk">${r.rank}</td><td class="site">${esc(r.loc)}</td><td class="rg">${esc(r.region)}</td><td class="b">${r.ids.length}</td><td class="b" style="${scHeat(r.n,Math.max(...tot.map(x=>x.n)),'42,120,214')}">${fmt(r.n)}</td>${r.a.map(v=>`<td style="${scHeat(v,mx,'214,69,69')}">${v?fmt(v):'–'}</td>`).join('')}
+        <td class="ids">${r.ids.length>3?`<details><summary>${r.ids.slice(0,3).map(([u,c])=>`<span title="${esc(u)}">${esc(short(u))} (${c})</span>`).join(', ')} <em>+${r.ids.length-3} more</em></summary><div class="chips">${r.ids.map(([u,c])=>`<span title="${esc(u)}">${esc(short(u))} · ${c}</span>`).join('')}</div></details>`:r.ids.map(([u,c])=>`<span title="${esc(u)}">${esc(short(u))} (${c})</span>`).join(', ')}</td></tr>`).join('')}
+      <tr class="tot"><td></td><td class="site">Total</td><td></td><td>${new Set(tot.flatMap(r=>r.ids.map(x=>x[0]))).size}</td><td>${fmt(nA)}</td>${AG.map((_,i)=>`<td>${fmt(tot.reduce((a,r)=>a+r.a[i],0))}</td>`).join('')}<td></td></tr></tbody></table></div>`:'<div class="card empty" style="margin:0">No pending AWB aged 2–20 days was scanned by a temp ID for these filters.</div>'}
+    <p class="note" style="margin:8px 2px 0">A temp ID is any action user or last action user with “temp” in its name (e.g. 74TEMP@OneNCR_DC, Temp23@Hyderabad_DC). An AWB counts once even if both columns are temp IDs. Ranked on both the AWBs scanned by temp IDs and the number of temp IDs used (sum of the two ranks; ties go to more AWBs). Base ${esc(M.D.asOf)}.</p>`}
+  const nAll=M?M.rows.length:0;
+  return `<section class="rp-card tmp-card${SC.tmpOpen?' open':''}"><div class="tmp-bar" data-tmptog role="button" tabindex="0" aria-expanded="${SC.tmpOpen}"><span class="arr">▶</span><h2>Temp ID usage</h2>${M?`<span class="tmp-pill">${fmt(nAll)} site${nAll===1?'':'s'} · ${fmt(M.rows.reduce((a,r)=>a+r.n,0))} AWBs</span>`:''}<span class="note">${SC.tmpSide==='rev'?'Reverse':'Forward'} · pending AWBs aged 2–20 days scanned by a temp ID${other&&other.rows.length?` · ${SC.tmpSide==='fwd'?'reverse':'forward'}: ${other.rows.length} sites`:''}</span></div>
+    <div class="tmp-body"><div><div class="tmp-in">${inner}</div></div></div></section>`;
+}
+function renderScore(){const root=document.getElementById('scoreRoot');if(!root)return;
+  if(!DATA){root.innerHTML=head('Site scorecard','Reports','Reading the DC Processing Volumes sheet…');load().then(()=>{if(X.view()==='score')renderScore()}).catch(e=>{root.innerHTML=head('Site scorecard','Reports','')+`<div class="banner warn">${esc(e.message||'Could not read the processing sheet.')}</div>`});return}
+  const ms0=[scModel('fwd'),scModel('rev')].filter(m=>!m.err);const tm=[tmpModel('fwd'),tmpModel('rev')].filter(Boolean);
+  const regs=sortRegions([...new Set(ms0.flatMap(m=>m.all.map(o=>o.region)).concat(tm.flatMap(m=>m.rows.map(r=>r.region))))]);
+  const sites=[...new Set(ms0.flatMap(m=>m.all.filter(o=>!SC.region.size||SC.region.has(o.region)).map(o=>o.name)))].sort((a,b)=>a.localeCompare(b));
+  [...SC.site].forEach(x=>{if(!sites.includes(x))SC.site.delete(x)});
+  const bar=`<div class="rp-filters"><span class="flabel">Filters</span>${ms('screg','Region',regs.map(r=>({v:r,t:r})),SC.region)}${ms('scsite','Site',sites.map(r=>({v:r,t:r})),SC.site,true)}<button class="reset" type="button" data-screset>Reset</button><span class="note" style="margin-left:auto">Ranks and status stay network-wide when you filter</span></div>`;
+  root.innerHTML=head('Site scorecard','Reports','Received at DC misses aged 6–20 days against each site’s average daily processing (last 15 days)').replace('Refresh from sheet','Refresh processing')+bar+tmpCard()+scCard('fwd')+scCard('rev');
+  bindScore(root);
+}
+function scSwap(side){const st=document.querySelector(`[data-stage="${side}"]`);const M=scModel(side);if(!st||M.err){renderScore();return}
+  const html=scTable(side,M,SC.view[side]);if(matchMedia('(prefers-reduced-motion:reduce)').matches){st.innerHTML=html;return}
+  const h0=st.offsetHeight;st.style.height=h0+'px';st.classList.add('anim','out');
+  setTimeout(()=>{st.innerHTML=html;st.classList.remove('out');st.classList.add('in');st.style.height='auto';const h1=st.offsetHeight;st.style.height=h0+'px';void st.offsetHeight;st.style.height=h1+'px';
+    setTimeout(()=>{st.style.height='';st.classList.remove('anim','in')},380)},170)}
+function bindScore(root){
+  bindHead(root);
+  bindMs(root,{screg:SC.region,scsite:SC.site},renderScore);
+  root.querySelector('[data-screset]').onclick=()=>{SC.region.clear();SC.site.clear();renderScore()};
+  // expand / collapse the other sites (delegated, so it keeps working after the view switch swaps the table)
+  const go=tr=>{const side=tr.dataset.scmore;SC.more[side]=!SC.more[side];const tb=tr.closest('table'),st=tr.closest('.sc-stage');
+    const h0=st.offsetHeight;st.style.height=h0+'px';st.classList.add('anim');tb.classList.toggle('fold',!SC.more[side]);tr.setAttribute('aria-expanded',String(SC.more[side]));
+    const n=tr.querySelector('td');n.childNodes[1].textContent=n.childNodes[1].textContent.replace(/^(Show|Hide)/,SC.more[side]?'Hide':'Show');
+    st.style.height='auto';const h1=st.offsetHeight;st.style.height=h0+'px';void st.offsetHeight;st.style.height=h1+'px';setTimeout(()=>{st.style.height='';st.classList.remove('anim')},380)};
+  root.onclick=e=>{const tr=e.target.closest('[data-scmore]');if(tr)go(tr)};
+  root.onkeydown=e=>{const tr=e.target.closest&&e.target.closest('[data-scmore]');if(tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go(tr)}};
+  root.querySelectorAll('[data-scv]').forEach(cb=>cb.onchange=()=>{const side=cb.dataset.scv;SC.view[side]=cb.checked?'val':'vol';scSwap(side)});
+  const tg=root.querySelector('[data-tmptog]');if(tg){const t=()=>{SC.tmpOpen=!SC.tmpOpen;try{localStorage.setItem('scTmpOpen',SC.tmpOpen?'1':'0')}catch(e){}const c=tg.closest('.tmp-card');c.classList.toggle('open',SC.tmpOpen);tg.setAttribute('aria-expanded',String(SC.tmpOpen))};
+    tg.onclick=t;tg.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}}}
+  root.querySelectorAll('[data-seg="tmps"]').forEach(b=>b.onclick=()=>{SC.tmpSide=b.dataset.v;SC.tmpPiv='all';renderScore()});
+  root.querySelectorAll('[data-seg="tmpp"]').forEach(b=>b.onclick=()=>{SC.tmpPiv=b.dataset.v;renderScore()});
+  root.querySelector('[data-tmpcsv]')?.addEventListener('click',()=>X.tableCsv(document.getElementById('tmpTbl'),`Temp ID usage ${SC.tmpSide==='rev'?'reverse':'forward'}`));
+  root.querySelectorAll('[data-sccsv]').forEach(b=>b.onclick=()=>{const side=b.dataset.sccsv;X.tableCsv(document.querySelector(`table[data-sct="${side}"]`),`Site scorecard ${side==='rev'?'reverse':'forward'} ${SC.view[side]==='val'?'value and debit':'volume'}`)});
+}
+
+const prev=X.onView;X.onView=v=>{prev&&prev(v);if(v==='proc'||v==='closure'||v==='floor')show(v);if(v==='loss'){renderLoss();loadLossAll(false)}if(v==='score')renderScore()};
+if(X.view()==='score')renderScore();
 const v0=X.view();if(v0==='proc'||v0==='closure'||v0==='floor')show(v0);if(v0==='loss'){renderLoss();loadLossAll(false)}
 // preload: fetch both report payloads now so opening a tab is instant; repaint an open tab only if the data changed
 setTimeout(()=>{
@@ -3244,7 +3493,7 @@ function bindForm(f,m,done){const ta=f.querySelector('.mpt');ownerAuto(f.querySe
       done&&done(r);if(X.view()==='mom')render(true)}catch(x){btn.disabled=false;er.textContent=x.message||'Couldn’t save. Try again.'}}}
 let LP=null;function load(force){if(LP)return LP;if(ST.list&&!force)return Promise.resolve();LP=(async()=>{try{const r=await API('moms',{});take(r);ST.err=''}catch(x){ST.err=x.message||'Couldn’t read the MOMs.';if(!ST.list)ST.list=null}LP=null;fab()})();return LP}
 // a server answer: the list, whether this person edits, and which points they (a POC) may close
-function take(r){ST.list=r.moms;ST.canEdit=!!r.canEdit;ST.canClose=new Set(r.canClose||[]);if(ST.mine==null)ST.mine=!ST.canEdit&&ST.canClose.size>0}
+function take(r){ST.list=r.moms;ST.canEdit=!!r.canEdit;ST.canClose=new Set(r.canClose||[]);if(ST.mine==null)ST.mine=!ST.canEdit&&ST.canClose.size>0;setTimeout(()=>{try{sidePanels()}catch(e){console.error('mom panel',e)}},0)}
 const mayTick=m=>ST.canEdit||ST.canClose.has(m.id);
 const istDay=iso=>{const d=new Date(iso);return isNaN(d)?'':new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(d)};
 const closedChip=m=>m.status==='Done'&&m.upBy?`<span class="mom-chip ok">✓ Closed by ${esc(X.pname?X.pname(m.upBy):m.upBy)}${m.upAt?' · '+esc(dLbl(istDay(m.upAt))):''}</span>`:'';
@@ -3342,10 +3591,36 @@ function quick(pre){if(!ST.canEdit)return;let p=document.getElementById('momPop'
   p.innerHTML=`<h4>Add to MOM · ${esc(dLbl(today()))}'s call</h4>`+formHtml(pre||{},true);document.body.appendChild(p);
   bindForm(p,null,r=>{if(r===null)p.remove()});const ta=p.querySelector('.mpt');ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);
   p.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();p.remove()}})}
+
+// ---------- MOM panel beside the Forward / Reverse tables: a short DC-wise view of one call (yesterday's by default) ----------
+let SIDE_DAY=null;const SIDE_OFF_K='momSideOff';
+const sideOff=()=>{try{return localStorage.getItem(SIDE_OFF_K)==='1'}catch(e){return false}};
+function sidePanels(){
+  [['momSide','pvpage','filters'],['rmomSide','rpvpage','filters']].forEach(([id,pg])=>{const el=document.getElementById(id),page=document.getElementById(pg);if(!el||!page)return;
+    const on=!window.__VIEWER&&!!ST.list;el.hidden=!on;page.classList.toggle('has-mom',on);page.classList.toggle('mom-off',on&&sideOff());if(!on)return;
+    const fb=page.closest('[id^="view-"]')?.querySelector('.filters');if(fb)page.style.setProperty('--fbh',(fb.offsetHeight+12)+'px');
+    const t=today(),days=[...new Set(ST.list.map(m=>m.date).filter(Boolean))].sort();
+    let d=SIDE_DAY&&days.includes(SIDE_DAY)?SIDE_DAY:(days.filter(x=>x<t).pop()||days[days.length-1]||'');
+    const di=days.indexOf(d);const pts=ST.list.filter(m=>m.date===d);const open=pts.filter(m=>m.status!=='Done').length;
+    const older=ST.list.filter(m=>m.status!=='Done'&&m.date<d).length;
+    const R=dcRows(pts);
+    const ptH=m=>{const late=m.status!=='Done'&&m.due&&m.due<t;return `<div class="pt${m.status==='Done'?' done':''}${late?' late':''}" title="${esc(m.point)}${m.update?'\nUpdate: '+esc(m.update):''}"><i class="dot"></i><span class="tx">${esc(m.point)}</span>${m.status==='Done'?`<span class="mt">✓ Done${m.update?' · '+esc(m.update.slice(0,60)):''}</span>`:m.due?`<span class="mt">Due ${esc(dLbl(m.due))}${late?' · overdue':''}</span>`:''}</div>`};
+    el.innerHTML=`<div class="ms-hd"><div><div class="eyebrow">Floor call MOMs</div><h3>${d?esc(dLbl(d))+"'s call":'No calls yet'}</h3></div>
+      <div class="ms-tools"><span class="ms-nav"><button type="button" data-mprev ${di>0?'':'disabled'} title="Earlier call" aria-label="Earlier call">◀</button><button type="button" data-mnext ${di>=0&&di<days.length-1?'':'disabled'} title="Later call" aria-label="Later call">▶</button></span><button type="button" class="ms-x" data-mhide title="Hide the MOM panel and widen the tables" aria-label="Hide MOMs">⟩</button></div>
+      <div class="sub">${pts.length?`${pts.length} point${pts.length>1?'s':''} · <b>${open}</b> open · ${R.length} DC${R.length>1?'s':''}`:'No points on this call'}</div></div>
+      ${pts.length?`<table><tbody>${R.map(r=>{const who=r.own.length?r.own:r.mapped;return `<tr class="dcrow"><td>${esc(r.dc.replace(/ DC$/,''))}${who.length?`<span class="poc" title="${esc(who.join(', '))}">${esc(who.join(', '))}</span>`:''}</td></tr>`+r.pts.map(m=>`<tr><td>${ptH(m)}</td></tr>`).join('')}).join('')}</tbody></table>`:'<div class="ms-empty">Nothing was noted for this call.</div>'}
+      <div class="ms-ft">${older?`<span>${older} still open from earlier calls</span>`:'<span></span>'}<a href="#mom">Open MOMs →</a></div>`;
+    el.querySelector('[data-mprev]').onclick=e=>{e.stopPropagation();SIDE_DAY=days[di-1];sidePanels()};
+    el.querySelector('[data-mnext]').onclick=e=>{e.stopPropagation();SIDE_DAY=days[di+1];sidePanels()};
+    el.querySelector('[data-mhide]').onclick=e=>{e.stopPropagation();try{localStorage.setItem(SIDE_OFF_K,'1')}catch(x){}sidePanels()};
+    el.querySelectorAll('.pt').forEach(x=>x.onclick=()=>{location.hash='#mom'});
+    el.onclick=()=>{if(page.classList.contains('mom-off')){try{localStorage.setItem(SIDE_OFF_K,'0')}catch(x){}sidePanels()}};
+  })}
+addEventListener('resize',()=>{clearTimeout(sidePanels._t);sidePanels._t=setTimeout(sidePanels,150)});
 X.momAdd=pre=>{if(!ST.canEdit)return false;quick(pre);return true};
 X.momCanEdit=()=>ST.canEdit;
 document.addEventListener('keydown',e=>{if((e.key==='m'||e.key==='M')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&ST.canEdit){const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;if(document.getElementById('momPop')||document.querySelector('.fs-ov'))return;e.preventDefault();if(X.view()==='mom'){document.querySelector('#momAdd .mpt')?.focus()}else quick()}});
-const prev=X.onView;X.onView=v=>{prev&&prev(v);fab();if(v==='mom'){document.getElementById('momPop')?.remove();render();load(true).then(()=>{if(X.view()==='mom')render(true)})}};
+const prev=X.onView;X.onView=v=>{prev&&prev(v);fab();if(v==='forward'||v==='reverse'){try{sidePanels()}catch(e){}if(!window.__VIEWER)load(true)}if(v==='mom'){document.getElementById('momPop')?.remove();render();load(true).then(()=>{if(X.view()==='mom')render(true)})}};
 load().then(()=>{if(X.view()==='mom')render()});
 if(X.view()==='mom')render();
 };
