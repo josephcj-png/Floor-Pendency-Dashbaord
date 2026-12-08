@@ -604,11 +604,11 @@ html[data-theme="dark"] .theme-tog .ic .moon{opacity:0;transform:rotate(90deg) s
 .momside .ms-ft a{color:var(--teal-deep);font-weight:600;text-decoration:none}.momside .ms-ft a:hover{text-decoration:underline}
 .momside .ms-empty{padding:16px 12px;color:var(--muted)}
 .pvpage.mom-off .momside{overflow:hidden;cursor:pointer;border-radius:10px}.pvpage.mom-off .momside>*{display:none}
-.pvpage.mom-off .momside::after{content:'MOMs';display:block;writing-mode:vertical-rl;margin:18px auto;font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#0B3D33}
+.pvpage.mom-off .momside::after{content:'MoMs';display:block;writing-mode:vertical-rl;margin:18px auto;font-size:12.5px;font-weight:800;letter-spacing:.06em;color:#0B3D33}
 .pvpage.mom-off .momside:hover{background:var(--teal-soft)}
 .pvpage.mom-off .momside .ms-badge{display:block;position:absolute}
 @media (max-width:1330px){.pvpage.has-mom,.pvpage.has-mom.mom-off{grid-template-columns:minmax(0,1fr)}.momside{position:static;max-height:340px;order:-1}
-  .pvpage.mom-off .momside{max-height:none}.pvpage.mom-off .momside::after{writing-mode:horizontal-tb;margin:8px 12px;content:'MOMs · show'}}
+  .pvpage.mom-off .momside{max-height:none}.pvpage.mom-off .momside::after{writing-mode:horizontal-tb;margin:8px 12px;content:'MoMs · show';text-transform:none}}
 html[data-theme="dark"] .momside .ms-hd .eyebrow,html[data-theme="dark"] .momside .ms-hd h3,html[data-theme="dark"] .momside tr.dcrow td,html[data-theme="dark"] .pvpage.mom-off .momside::after{color:#00FF41}
 </style>
 <style>html,body{margin:0;height:100%}img{max-width:100%}</style>
@@ -628,7 +628,7 @@ html[data-theme="dark"] .momside .ms-hd .eyebrow,html[data-theme="dark"] .momsid
     <a href="#loss" data-view="loss"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 3h7M4.5 6h7M4.5 3c2.8 0 4 1.3 4 3s-1.2 3-4 3l5 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Estimated losses</span></a>
     <a href="#score" data-view="score"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13.5V9M6.3 13.5V6M9.7 13.5V8M13 13.5V3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M2 13.5h12" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Site scorecard</span></a>
     <div class="side-sep" data-noviewer><span>Calls</span></div>
-    <a href="#mom" data-view="mom" data-noviewer><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.5h7l2 2v9h-9z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M5.5 7h5M5.5 9.5h5M5.5 12h3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>MOMs</span></a>
+    <a href="#mom" data-view="mom" data-noviewer><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.5h7l2 2v9h-9z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M5.5 7h5M5.5 9.5h5M5.5 12h3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>MoMs</span></a>
     <div class="side-sep" data-admin hidden><span>Settings</span></div>
     <a href="#pocs" data-view="pocs" data-admin hidden><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6" cy="5.5" r="2.3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2 13c.6-2.2 2.1-3.3 4-3.3s3.4 1.1 4 3.3M11 5.5h3M12.5 4v3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>POC mapping</span></a>
     <a href="#upload" data-view="upload" data-upload hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 11V2.5M4.5 6 8 2.5 11.5 6M2.5 10.5v3h11v-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Upload base file</span></a>
@@ -1211,7 +1211,7 @@ function togIns(name){const off=!INS_SIDE.has(name);if(off)INS_SIDE.add(name);el
   if(body&&!matchMedia('(max-width:1330px)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches){body.classList.toggle('ins-off',off);setTimeout(render,300)}else render()}
 const INS=REV?{'At Dock':insAtDock,'RECEIVED_AT_DC':insRevRdc,'BRSNR':insBrsnr}:{'At Dock':insAtDock,'RECEIVED_AT_DC':insRdc,'Picked_From_Client':insPfc,'BRSNR':insBrsnr};
 let INS_DIRTY=false;
-function renderInsights(){return; // the per-table summary is retired: the MOM panel sits beside the tables instead
+function renderInsights(){return; // the per-table summary is retired: the MoM panel sits beside the tables instead
 
   if(!LAST)return;INS_DIRTY=!!ROOT.hidden; // panels sized while the view is hidden get re-measured when it opensif(!X){renderInsightsBasic();return}
   const tasks=(window.SFX&&window.SFX.getTasks)?window.SFX.getTasks():[];
@@ -2212,13 +2212,13 @@ function manHtml(r,c){
   if(c&&c.pivot==='At Dock'){const k=c.sub&&c.sub.md!=null?5:3;return `<div class="pk-man"><div class="pk-ev">Manifests (${fmt(r.manifestCount)})</div>${m.slice(0,k).map(x=>`<div class="pk-mr"><b>${esc(x.mc)}</b> · ${fmt(x.n)} AWBs${c.sub&&c.sub.md!=null?'':` · ${esc(x.md)}`}<br><span class="note">Error scan: ${esc(x.esl||'–')}${x.esd?' · '+esc(x.esd):''}</span></div>`).join('')}${r.manifestCount>k?`<div class="pk-ev">+${fmt(r.manifestCount-k)} more manifests</div>`:''}</div>`}return `<div class="pk-ev" style="margin:-4px 0 8px">Manifests: ${m.slice(0,3).map(x=>`<b>${esc(x.mc)}</b> ${fmt(x.n)}`).join(' · ')}${r.manifestCount>3?` · +${fmt(r.manifestCount-3)} more`:''}</div>`}
 X.closePeek=()=>{const p=document.getElementById('peek');if(p&&!p.dataset.busy)p.remove()};
 const cellOwners=c=>{const l1=(RT.cfg.l1||{})[c.loc]||[];if(l1.length)return l1;const g=(RT.cfg.regions||[]).find(x=>(x.dcs||[]).includes(c.loc));return g?(g.l2||[]):[]};
-// single click on a pivot number (MOM editors): add it to the MOMs; double-click opens the AWBs
+// single click on a pivot number (MoM editors): add it to the MoMs; double-click opens the AWBs
 X.onCellPeek=function(c,rect){
   X.closePeek();if(!(X.momCanEdit&&X.momCanEdit()))return;
   const p=document.createElement('div');p.id='peek';p.className='peek';p.setAttribute('role','dialog');
   const place=()=>{const w=p.offsetWidth||340,h=p.offsetHeight||160;let x=rect.right+8,y=rect.top-8;if(x+w>innerWidth-12)x=Math.max(12,rect.left-w-8);if(y+h>innerHeight-12)y=Math.max(12,innerHeight-h-12);p.style.left=x+'px';p.style.top=y+'px'};
   const what=c.hovOnly?`${c.volOnly?'volumetric ':''}HOV AWBs worth ₹${c.shown||''}`:c.volOnly?`${c.shown||''} volumetric AWBs`:c.valueMode?`AWBs worth ₹${c.shown||''}`:`${c.shown||''} AWBs`;
-  p.innerHTML=`<h6></h6><div class="pk-sum"></div><div class="pk-as"><button class="btn" type="button" data-pk-mom>Add to MOM</button><span class="pk-ev">for ${esc(cellOwners(c).map(pname).join(', ')||'the region L2')}</span></div><div class="pk-foot">Double-click for all AWBs.</div>`;
+  p.innerHTML=`<h6></h6><div class="pk-sum"></div><div class="pk-as"><button class="btn" type="button" data-pk-mom>Add to MoM</button><span class="pk-ev">for ${esc(cellOwners(c).map(pname).join(', ')||'the region L2')}</span></div><div class="pk-foot">Double-click for all AWBs.</div>`;
   p.querySelector('h6').textContent=`${c.loc} · ${c.ageLabel}${c.hovOnly?' · HOV':''}${c.volOnly?' · Volumetric':''}`;p.querySelector('.pk-sum').textContent=`${c.pivotLabel} · ${what}`;
   document.body.appendChild(p);place();
   p.querySelector('[data-pk-mom]')?.addEventListener('click',ev=>{ev.stopPropagation();X.closePeek();X.momAdd({point:`${c.pivotLabel}${c.hovOnly?' · HOV':''}${c.volOnly?' · Volumetric':''} · ${c.loc} · ${c.ageLabel} · ${what}: `,owner:cellOwners(c).map(pname).join(', '),where:c.loc})});
@@ -3466,8 +3466,8 @@ function ride(){if(calm){toast('📦 Delivered!');return}if(document.querySelect
 
 </script>
 <script>
-// MOMs: minutes of the floor pendency call. Everyone signed in reads; the central team adds and edits.
-// Quick add from anywhere (the "+ MOM" button or the M key), and "Add to MOM" from a pivot cell.
+// MoMs: minutes of the floor pendency call. Everyone signed in reads; the central team adds and edits.
+// Quick add from anywhere (the "+ MoM" button or the M key), and "Add to MoM" from a pivot cell.
 window.startMom=function(B){
 const X=window.SFX,API=window.API;if(!X)return;const esc=s=>s==null?'':X.esc(s),toast=X.toast;
 const css=document.createElement('style');css.textContent=`
@@ -3562,7 +3562,7 @@ function micBtn(ta){const SR=window.SpeechRecognition||window.webkitSpeechRecogn
   b.innerHTML='<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="1.5" width="5" height="8.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 7.5a5 5 0 0 0 10 0M8 12.5v2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
   let rec=null;b.onclick=()=>{if(rec){rec.stop();return}rec=new SR();rec.lang='en-IN';rec.interimResults=true;rec.continuous=true;const base=ta.value?ta.value.replace(/\s*$/,' '):'';
     rec.onresult=e=>{let s='';for(let i=0;i<e.results.length;i++)s+=e.results[i][0].transcript;ta.value=base+s};rec.onend=()=>{rec=null;b.classList.remove('on')};rec.onerror=()=>{rec=null;b.classList.remove('on')};rec.start();b.classList.add('on')};return b}
-function formHtml(m,compact){m=m||{};return `<textarea class="mpt" maxlength="1000" placeholder="MOM point, e.g. Kolkata DC to trace the 412 At Dock AWBs aged 6–10 days and share RCA by tomorrow">${esc(m.point||'')}</textarea>
+function formHtml(m,compact){m=m||{};return `<textarea class="mpt" maxlength="1000" placeholder="MoM point, e.g. Kolkata DC to trace the 412 At Dock AWBs aged 6–10 days and share RCA by tomorrow">${esc(m.point||'')}</textarea>
   <div class="mom-row"><label style="flex:${compact?'1 1 100%':'0 0 auto'}">Owner<input class="own" placeholder="Type a name…" value="${esc(m.owner||'')}"></label>
    <label>DC / region<input class="whr" list="momWhereDl" placeholder="optional" value="${esc(m.where||'')}"></label>
    <label>Due<input class="dt" type="date" value="${esc(m.due||'')}"></label>
@@ -3574,14 +3574,14 @@ function formHtml(m,compact){m=m||{};return `<textarea class="mpt" maxlength="10
 function bindForm(f,m,done){const ta=f.querySelector('.mpt');ownerAuto(f.querySelector('.own'));lists();const mb=micBtn(ta);if(mb)f.querySelector('.mic-slot').appendChild(mb);
   ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();f.requestSubmit()}});
   f.querySelector('[data-cancel]')?.addEventListener('click',()=>done&&done(null));
-  f.onsubmit=async e=>{e.preventDefault();const point=ta.value.trim();const er=f.querySelector('.err');if(!point){er.textContent='Write the MOM point.';ta.focus();return}
+  f.onsubmit=async e=>{e.preventDefault();const point=ta.value.trim();const er=f.querySelector('.err');if(!point){er.textContent='Write the MoM point.';ta.focus();return}
     const mom=Object.assign({},m||{},{point,owner:f.querySelector('.own').value.trim().replace(/,\s*$/,''),where:f.querySelector('.whr').value.trim(),due:f.querySelector('.dt').value,date:(f.querySelector('.dd')||{}).value||(m&&m.date)||today()});
     if(f.querySelector('.upd'))mom.update=f.querySelector('.upd').value.trim();
     const btn=f.querySelector('button[type=submit]');btn.disabled=true;er.textContent='';
     try{const r=await API('momSave',{mom});take(r);btn.disabled=false;
       if(!m||!m.id){ta.value='';f.querySelector('.own').value='';f.querySelector('.whr').value='';f.querySelector('.dt').value='';const s=f.querySelector('.mom-saved');s.textContent='Saved ✓';setTimeout(()=>{s.textContent=''},1800);ta.focus()}
       done&&done(r);if(X.view()==='mom')render(true)}catch(x){btn.disabled=false;er.textContent=x.message||'Couldn’t save. Try again.'}}}
-let LP=null;function load(force){if(LP)return LP;if(ST.list&&!force)return Promise.resolve();LP=(async()=>{try{const r=await API('moms',{});take(r);ST.err=''}catch(x){ST.err=x.message||'Couldn’t read the MOMs.';if(!ST.list)ST.list=null}LP=null;fab()})();return LP}
+let LP=null;function load(force){if(LP)return LP;if(ST.list&&!force)return Promise.resolve();LP=(async()=>{try{const r=await API('moms',{});take(r);ST.err=''}catch(x){ST.err=x.message||'Couldn’t read the MoMs.';if(!ST.list)ST.list=null}LP=null;fab()})();return LP}
 // a server answer: the list, whether this person edits, and which points they (a POC) may close
 function take(r){ST.list=r.moms;ST.canEdit=!!r.canEdit;ST.canClose=new Set(r.canClose||[]);if(ST.mine==null)ST.mine=!ST.canEdit&&ST.canClose.size>0;setTimeout(()=>{try{sidePanels()}catch(e){console.error('mom panel',e)}},0)}
 const mayTick=m=>ST.canEdit||ST.canClose.has(m.id);
@@ -3596,7 +3596,7 @@ function item(m){const t=today(),late=m.status!=='Done'&&m.due&&m.due<t;
     ${m.update?`<div class="upd"><b>Update:</b> ${esc(m.update)}${m.upBy?` <span class="note">· ${esc(X.pname?X.pname(m.upBy):m.upBy)}</span>`:''}</div>`:''}</div>
    ${ST.canEdit?`<div class="acts"><button type="button" data-ed>Edit</button><button type="button" class="del" data-del>Delete</button></div>`:'<div></div>'}</div>`}
 function textFor(arr){const byDay={};arr.forEach(m=>{(byDay[m.date]=byDay[m.date]||[]).push(m)});
-  return Object.keys(byDay).sort().reverse().map(d=>`*Floor Pendency Call MOM · ${new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}*\n`+byDay[d].map((m,i)=>`${i+1}. ${m.point}${m.owner?` — *${m.owner}*`:''}${m.where?` (${m.where})`:''}${m.due?` · due ${dLbl(m.due)}`:''}${m.status==='Done'?' ✅':''}${m.update?`\n   Update: ${m.update}`:''}`).join('\n')).join('\n\n')}
+  return Object.keys(byDay).sort().reverse().map(d=>`*Floor Pendency Call MoM · ${new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}*\n`+byDay[d].map((m,i)=>`${i+1}. ${m.point}${m.owner?` — *${m.owner}*`:''}${m.where?` (${m.where})`:''}${m.due?` · due ${dLbl(m.due)}`:''}${m.status==='Done'?' ✅':''}${m.update?`\n   Update: ${m.update}`:''}`).join('\n')).join('\n\n')}
 // DC table (DC name | points | POC): a point's DC / region decides its row; points with none go to "General / network"
 const DCS=()=>{const o=[];((B.config&&B.config.regions)||[]).forEach(g=>(g.dcs||[]).forEach(d=>o.push({dc:d,reg:g.name})));return o};
 function canon(w){w=String(w||'').trim();if(!w)return '';const L=DCS(),lw=w.toLowerCase();
@@ -3626,11 +3626,11 @@ function tableHtml(arr){const R=dcRows(arr);
     <td><ol>${r.pts.map(p=>liItem(p,r.own.length>1)).join('')}</ol></td>
     <td class="poc">${r.own.length?r.own.map(n=>`<span class="nm">${esc(n)}</span>`).join(''):r.mapped.length?r.mapped.map(n=>`<span class="mp" title="No owner on these points; this is the mapped POC">${esc(n)}</span>`).join(''):'<span class="note">–</span>'}</td></tr>`).join('')}</tbody></table></div>`}
 function textByDc(arr){const d=new Date(today()+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
-  return `*Floor Pendency Call MOM · ${d}*\n\n`+dcRows(arr).map(r=>{const who=r.own.length?r.own:r.mapped;return `*${r.dc}*${who.length?` (${who.join(', ')})`:''}\n`+r.pts.map((m,i)=>`${i+1}. ${m.point}${r.own.length>1&&m.owner?` — ${m.owner}`:''}${m.due?` · due ${dLbl(m.due)}`:''}${m.status==='Done'?' ✅':''}${m.update?`\n   Update: ${m.update}`:''}`).join('\n')}).join('\n\n')}
+  return `*Floor Pendency Call MoM · ${d}*\n\n`+dcRows(arr).map(r=>{const who=r.own.length?r.own:r.mapped;return `*${r.dc}*${who.length?` (${who.join(', ')})`:''}\n`+r.pts.map((m,i)=>`${i+1}. ${m.point}${r.own.length>1&&m.owner?` — ${m.owner}`:''}${m.due?` · due ${dLbl(m.due)}`:''}${m.status==='Done'?' ✅':''}${m.update?`\n   Update: ${m.update}`:''}`).join('\n')}).join('\n\n')}
 function render(keepScroll){const root=document.getElementById('momRoot');if(!root)return;const y=scrollY;
   const head=`<div class="tv-head"><div><div class="eyebrow">Calls · Floor Pendency Call</div><h2>Minutes of meeting</h2><div class="note">Points, owners and follow-ups from the call. Everyone can see this page; ${esc(editorNames().join(', '))} can add and edit.${!ST.canEdit&&ST.canClose.size?' <b>To close a point for your DC, tick it and write what was done.</b>':''}</div></div></div>`;
   if(ST.err&&!ST.list){root.innerHTML=head+`<div class="banner warn">${esc(ST.err)}</div>`;return}
-  if(!ST.list){root.innerHTML=head+'<div class="card empty">Reading the MOMs…</div>';load().then(()=>{if(ST.list||ST.err)render()});return}
+  if(!ST.list){root.innerHTML=head+'<div class="card empty">Reading the MoMs…</div>';load().then(()=>{if(ST.list||ST.err)render()});return}
   const t=today(),days=[...new Set(ST.list.map(m=>m.date))].sort().reverse().slice(0,40);
   const F=filtered();const open=ST.list.filter(m=>m.status!=='Done');
   const seg=(k,opts,cur)=>`<span class="seg" role="group">${opts.map(([v,l])=>`<button type="button" data-${k}="${v}" aria-pressed="${cur===v}">${l}</button>`).join('')}</span>`;
@@ -3641,7 +3641,7 @@ function render(keepScroll){const root=document.getElementById('momRoot');if(!ro
   const add=ST.canEdit?`<form class="mom-add" id="momAdd"><div class="flabel" style="margin-bottom:6px">Add a point · Enter to save, Shift+Enter for a new line</div>${formHtml(null,false)}</form>`:'';
   const pend=F.filter(m=>m.status!=='Done'&&m.date<t),now=F.filter(m=>m.date===t),rest=F.filter(m=>!(m.status!=='Done'&&m.date<t)&&m.date!==t);
   const grp=(l,arr,sub)=>arr.length?`<div class="mom-grp"><b>${l}</b><span>${arr.length} point${arr.length>1?'s':''}${sub?' · '+sub:''}</span></div><div class="mom-list">${arr.map(item).join('')}</div>`:'';
-  const body=!F.length?`<div class="mom-empty">${ST.list.length?'No MOM points for these filters.':ST.canEdit?'No MOM points yet. Add the first one above, or press M anywhere on the dashboard during the call.':'No MOM points yet.'}</div>`
+  const body=!F.length?`<div class="mom-empty">${ST.list.length?'No MoM points for these filters.':ST.canEdit?'No MoM points yet. Add the first one above, or press M anywhere on the dashboard during the call.':'No MoM points yet.'}</div>`
     :ST.layout==='table'?tableHtml(F):grp("Today's call",now)+grp('Pending from earlier calls',pend.sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:1),'still open')+grp(ST.status==='done'?'Done':'Earlier',rest.sort((a,b)=>b.date.localeCompare(a.date)));
   root.innerHTML=head+add+bar+body;if(keepScroll)scrollTo(0,y);
   const af=root.querySelector('#momAdd');if(af)bindForm(af,null,null);
@@ -3652,14 +3652,14 @@ function render(keepScroll){const root=document.getElementById('momRoot');if(!ro
   const qi=root.querySelector('[data-q]');qi.oninput=()=>{ST.q=qi.value;clearTimeout(qi._t);qi._t=setTimeout(()=>{render(true);const n=document.querySelector('#momRoot [data-q]');n.focus();n.setSelectionRange(n.value.length,n.value.length)},250)};
   const oi=root.querySelector('[data-own]');oi.oninput=()=>{ST.owner=oi.value;clearTimeout(oi._t);oi._t=setTimeout(()=>{render(true);const n=document.querySelector('#momRoot [data-own]');n.focus();n.setSelectionRange(n.value.length,n.value.length)},250)};
   root.querySelector('[data-wa]').onclick=async()=>{const txt=(ST.layout==='table'?textByDc:textFor)(F.length?F:open);try{await navigator.clipboard.writeText(txt);toast('Copied. Paste it in WhatsApp.')}catch(e){prompt('Copy this:',txt)}};
-  root.querySelector('[data-csv]').onclick=()=>{const rows=[['Date','MOM point','Owner','DC / Region','Due date','Status','Latest update','Added by','Source']].concat(F.map(m=>[m.date,m.point,m.owner,m.where,m.due,m.status,m.update,m.by,m.source]));
-    const csv=rows.map(r=>r.map(v=>`"${String(v==null?'':v).replace(/"/g,'""')}"`).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download='MOMs '+t+'.csv';a.click()};
+  root.querySelector('[data-csv]').onclick=()=>{const rows=[['Date','MoM point','Owner','DC / Region','Due date','Status','Latest update','Added by','Source']].concat(F.map(m=>[m.date,m.point,m.owner,m.where,m.due,m.status,m.update,m.by,m.source]));
+    const csv=rows.map(r=>r.map(v=>`"${String(v==null?'':v).replace(/"/g,'""')}"`).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download='MoMs '+t+'.csv';a.click()};
   root.querySelector('[data-reload]').onclick=async()=>{await load(true);render(true)};
   root.querySelectorAll('.mom-it').forEach(el=>{const m=ST.list.find(x=>x.id===el.dataset.id);if(!m)return;
     el.querySelector('.ck').onchange=async e=>{const ck=e.target;if(!ST.canEdit){pocTick(el,m,ck);return}ck.disabled=true;try{const r=await API('momSave',{mom:Object.assign({},m,{status:ck.checked?'Done':'Open'})});ST.list=r.moms;if(ck.checked&&X.confetti){const b=ck.getBoundingClientRect();X.confetti(b.left+9,b.top+9,18)}render(true)}catch(x){ck.checked=!ck.checked;ck.disabled=false;toast(x.message||'Couldn’t save')}};
     el.querySelector('[data-ed]')?.addEventListener('click',()=>{const f=document.createElement('form');f.className='mom-edit';f.innerHTML=formHtml(m,false);el.querySelector('.acts').remove();el.appendChild(f);bindForm(f,m,()=>render(true));f.querySelector('.mpt').focus()});
     el.querySelector('[data-del]')?.addEventListener('click',async ev=>{const b=ev.target;if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Delete?';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Delete'}},3000);return}
-      try{const r=await API('momDelete',{id:m.id});ST.list=r.moms;render(true);toast('MOM point deleted')}catch(x){toast(x.message||'Couldn’t delete')}})})}
+      try{const r=await API('momDelete',{id:m.id});ST.list=r.moms;render(true);toast('MoM point deleted')}catch(x){toast(x.message||'Couldn’t delete')}})})}
 // a POC closing one of their own points: they must say what was done; unticking a done point reopens it
 async function pocTick(el,m,ck){
   if(!ck.checked){ck.disabled=true;try{take(await API('momClose',{id:m.id,done:false}));toast('Point reopened');render(true)}catch(x){ck.checked=true;ck.disabled=false;toast(x.message||'Couldn’t reopen')}return}
@@ -3675,14 +3675,14 @@ async function pocTick(el,m,ck){
     catch(x){b.disabled=false;b.textContent='Close point';f.querySelector('.err').textContent=x.message||'Couldn’t close it.'}}}
 // quick add from any view, for the editors
 function fab(){let b=document.getElementById('momFab');if(!ST.canEdit){if(b)b.remove();return}
-  if(!b){b=document.createElement('button');b.id='momFab';b.type='button';b.className='mom-fab';b.title='Add a MOM point (M)';b.innerHTML='<span style="font-size:16px;line-height:1">＋</span> MOM';b.onclick=()=>quick();document.body.appendChild(b)}
+  if(!b){b=document.createElement('button');b.id='momFab';b.type='button';b.className='mom-fab';b.title='Add a MoM point (M)';b.innerHTML='<span style="font-size:16px;line-height:1">＋</span> MoM';b.onclick=()=>quick();document.body.appendChild(b)}
   b.hidden=X.view()==='mom'}
 function quick(pre){if(!ST.canEdit)return;let p=document.getElementById('momPop');if(p)p.remove();p=document.createElement('form');p.id='momPop';p.className='mom-pop';
-  p.innerHTML=`<h4>Add to MOM · ${esc(dLbl(today()))}'s call</h4>`+formHtml(pre||{},true);document.body.appendChild(p);
+  p.innerHTML=`<h4>Add to MoM · ${esc(dLbl(today()))}'s call</h4>`+formHtml(pre||{},true);document.body.appendChild(p);
   bindForm(p,null,r=>{if(r===null)p.remove()});const ta=p.querySelector('.mpt');ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);
   p.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();p.remove()}})}
 
-// ---------- MOM panel beside the Forward / Reverse tables: a short DC-wise view of one call (yesterday's by default) ----------
+// ---------- MoM panel beside the Forward / Reverse tables: a short DC-wise view of one call (yesterday's by default) ----------
 let SIDE_DAY=null;const SIDE_OFF_K='momSideOff';
 const sideOff=()=>{try{return localStorage.getItem(SIDE_OFF_K)==='1'}catch(e){return false}};
 function sidePanels(){
@@ -3695,11 +3695,11 @@ function sidePanels(){
     const older=ST.list.filter(m=>m.status!=='Done'&&m.date<d).length;
     const R=dcRows(pts);
     const ptH=m=>{const late=m.status!=='Done'&&m.due&&m.due<t;return `<div class="pt${m.status==='Done'?' done':''}${late?' late':''}" title="${esc(m.point)}${m.update?'\nUpdate: '+esc(m.update):''}"><i class="dot"></i><span class="tx">${esc(m.point)}</span>${m.status==='Done'?`<span class="mt">✓ Done${m.update?' · '+esc(m.update.slice(0,60)):''}</span>`:m.due?`<span class="mt">Due ${esc(dLbl(m.due))}${late?' · overdue':''}</span>`:''}</div>`};
-    el.innerHTML=`<div class="ms-hd"><div><div class="eyebrow">Floor call MOMs</div><h3>${d?esc(dLbl(d))+"'s call":'No calls yet'}</h3></div>
-      <div class="ms-tools"><span class="ms-nav"><button type="button" data-mprev ${di>0?'':'disabled'} title="Earlier call" aria-label="Earlier call">◀</button><button type="button" data-mnext ${di>=0&&di<days.length-1?'':'disabled'} title="Later call" aria-label="Later call">▶</button></span><button type="button" class="ms-x" data-mhide title="Hide the MOM panel and widen the tables" aria-label="Hide MOMs">⟩</button></div>
+    el.innerHTML=`<div class="ms-hd"><div><div class="eyebrow">Floor pendency call</div><h3>${d?esc(dLbl(d))+"'s MoMs":'No MoMs yet'}</h3></div>
+      <div class="ms-tools"><span class="ms-nav"><button type="button" data-mprev ${di>0?'':'disabled'} title="Earlier call" aria-label="Earlier call">◀</button><button type="button" data-mnext ${di>=0&&di<days.length-1?'':'disabled'} title="Later call" aria-label="Later call">▶</button></span><button type="button" class="ms-x" data-mhide title="Hide the MoM panel and widen the tables" aria-label="Hide MoMs">⟩</button></div>
       <div class="sub">${pts.length?`${pts.length} point${pts.length>1?'s':''} · <b>${open}</b> open · ${R.length} DC${R.length>1?'s':''}`:'No points on this call'}</div></div>
       ${pts.length?`<table><tbody>${R.map(r=>{const who=r.own.length?r.own:r.mapped;return `<tr class="dcrow"><td>${esc(r.dc.replace(/ DC$/,''))}${who.length?`<span class="poc" title="${esc(who.join(', '))}">${esc(who.join(', '))}</span>`:''}</td></tr>`+r.pts.map(m=>`<tr><td>${ptH(m)}</td></tr>`).join('')}).join('')}</tbody></table>`:'<div class="ms-empty">Nothing was noted for this call.</div>'}
-      <div class="ms-ft">${older?`<span>${older} still open from earlier calls</span>`:'<span></span>'}<a href="#mom">Open MOMs →</a></div>`;
+      <div class="ms-ft">${older?`<span>${older} still open from earlier calls</span>`:'<span></span>'}<a href="#mom">Open MoMs →</a></div>`;
     el.querySelector('[data-mprev]').onclick=e=>{e.stopPropagation();SIDE_DAY=days[di-1];sidePanels()};
     el.querySelector('[data-mnext]').onclick=e=>{e.stopPropagation();SIDE_DAY=days[di+1];sidePanels()};
     el.querySelector('[data-mhide]').onclick=e=>{e.stopPropagation();try{localStorage.setItem(SIDE_OFF_K,'1')}catch(x){}sidePanels()};
