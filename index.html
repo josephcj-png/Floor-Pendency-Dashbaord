@@ -2998,7 +2998,7 @@ function* lossRowsAny(){for(const s of ['fwd','rev']){const keep=LS.f;const save
 async function loadLossAll(force){if(LS.busy)return;LS.busy=true;try{await Promise.all(['fwd','rev'].map(s=>loadLoss(s,force).catch(e=>{LS.err[s]='Couldn’t read the '+(s==='rev'?'reverse':'forward')+' base: '+(e.message||e)})))}finally{LS.busy=false}if(X.view()==='loss')renderLoss()}
 
 // ================= Site scorecard: Received at DC misses (Day 6–20) vs average daily processing, forward and reverse =================
-const SC={more:{fwd:false,rev:false},region:new Set(),site:new Set(),view:{fwd:'vol',rev:'vol'},tmpOpen:(()=>{try{return localStorage.getItem('scTmpOpen')==='1'}catch(e){return false}})(),tmpSide:'fwd',tmpPiv:'all'};
+const SC={tab:(()=>{try{return localStorage.getItem('scTab')||'rdc'}catch(e){return 'rdc'}})(),tmpMore:false,more:{fwd:false,rev:false},region:new Set(),site:new Set(),view:{fwd:'vol',rev:'vol'},tmpOpen:(()=>{try{return localStorage.getItem('scTmpOpen')==='1'}catch(e){return false}})(),tmpSide:'fwd',tmpPiv:'all'};
 const scCss=document.createElement('style');scCss.textContent=`
 .sc-card .cd-head{margin-bottom:6px}
 .sc-tog{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -3049,6 +3049,21 @@ table.sct td.ids details summary em{font-style:normal;color:var(--teal-deep);fon
 table.sct td.ids .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 table.sct td.ids .chips span{background:#F3F6F8;border-radius:6px;padding:1px 6px;font-size:11.5px}
 html[data-theme="dark"] .tmp-bar h2{color:#00FF41}
+.sc-tabs{display:flex;gap:2px;border-bottom:2px solid var(--line-strong);margin:0 0 14px;overflow-x:auto}
+.sc-tabs button{appearance:none;border:1px solid var(--line);border-bottom:0;background:var(--bg);color:var(--muted);font:600 13.5px var(--font-ui);padding:9px 18px;border-radius:10px 10px 0 0;cursor:pointer;position:relative;top:2px;white-space:nowrap}
+.sc-tabs button:hover{color:var(--teal-deep);background:var(--teal-soft)}
+.sc-tabs button[aria-selected="true"]{background:var(--panel);color:#0B3D33;border-color:var(--line-strong);border-bottom:2px solid var(--panel);box-shadow:inset 0 3px 0 var(--teal)}
+.sc-pane{animation:scIn .28s ease both}
+table.sct.tmpt td{padding:3px 5px;font-size:12px}table.sct.tmpt th{padding:5px 4px}table.sct.tmpt td.site{min-width:130px}
+table.sct.tmpt td.ids{white-space:nowrap;min-width:0;max-width:340px;width:340px}
+table.sct.tmpt .idl{display:flex;align-items:center;gap:6px;min-width:0}
+table.sct.tmpt .idl .ln{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1 1 auto}
+table.sct.tmpt .idmore{flex:none;appearance:none;border:1px solid var(--line-strong);background:var(--panel);color:var(--teal-deep);font:600 11px var(--font-ui);border-radius:999px;padding:1px 8px;cursor:pointer}
+table.sct.tmpt .idmore:hover{background:var(--teal-soft)}
+table.sct.fold tr.more{display:none}
+.idpop{position:fixed;z-index:420;width:340px;max-height:320px;overflow:auto;background:var(--panel);border:1px solid var(--line-strong);border-radius:12px;box-shadow:0 14px 36px rgba(15,47,41,.22);padding:10px 12px;font-size:12.5px}
+.idpop .hd{display:flex;align-items:center;gap:6px;margin-bottom:8px}.idpop .hd button{margin-left:auto;border:0;background:none;font-size:18px;cursor:pointer;color:var(--muted);line-height:1}
+.idpop .chips{display:flex;flex-wrap:wrap;gap:4px}.idpop .chips span{background:#F3F6F8;border-radius:6px;padding:2px 7px;font-size:12px}
 `;document.head.appendChild(scCss);
 const isoOf=asOf=>{const m=/^(\d{2})-(\d{2})-(\d{4})$/.exec(asOf||'');return m?`${m[3]}-${m[2]}-${m[1]}`:''};
 const dKey=n=>{const k=normDc(n);return [k,k.replace(/ dc$/,''),k+' dc']};
@@ -3135,18 +3150,17 @@ function tmpCard(){
   const tot=M?M.rows.filter(r=>(!SC.region.size||SC.region.has(r.region))&&(!SC.site.size||SC.site.has(r.loc))):[];
   const nA=tot.reduce((a,r)=>a+r.n,0);const short=u=>u.split('@')[0];
   const sideSeg=seg('tmps',[['fwd','Forward'],['rev','Reverse']],SC.tmpSide);
-  let inner;
-  if(!M)inner=`<div class="banner warn" style="margin-top:12px">${scD(SC.tmpSide)?`Upload today's ${SC.tmpSide==='rev'?'reverse':'forward'} base again to fill this table.`:'No base uploaded yet.'}</div>`;
-  else{const mx=Math.max(1,...tot.flatMap(r=>r.a));const AG=[...Array(19)].map((_,i)=>i+2);
-    inner=`<div class="rp-bar" style="margin:12px 0 10px">${sideSeg}<span class="flabel">Bucket</span>${seg('tmpp',[['all','All']].concat(M.pivs.map(p=>[p,TPL[p]||p])),SC.tmpPiv)}<button class="mini" type="button" data-tmpcsv>Download CSV</button></div>
-    ${tot.length?`<div class="sc-wrap"><table class="sct" id="tmpTbl"><thead><tr><th rowspan="2">Rank</th><th rowspan="2">Site</th><th rowspan="2">Region</th><th rowspan="2">Temp IDs used</th><th rowspan="2">AWBs scanned by temp IDs (Day 2–20)</th><th class="grp" colspan="19">Ageing (days)</th><th rowspan="2">Temp IDs (AWBs)</th></tr><tr>${AG.map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>
-      ${tot.map(r=>`<tr><td class="rk">${r.rank}</td><td class="site">${esc(r.loc)}</td><td class="rg">${esc(r.region)}</td><td class="b">${r.ids.length}</td><td class="b" style="${scHeat(r.n,Math.max(...tot.map(x=>x.n)),'42,120,214')}">${fmt(r.n)}</td>${r.a.map(v=>`<td style="${scHeat(v,mx,'214,69,69')}">${v?fmt(v):'–'}</td>`).join('')}
-        <td class="ids">${r.ids.length>3?`<details><summary>${r.ids.slice(0,3).map(([u,c])=>`<span title="${esc(u)}">${esc(short(u))} (${c})</span>`).join(', ')} <em>+${r.ids.length-3} more</em></summary><div class="chips">${r.ids.map(([u,c])=>`<span title="${esc(u)}">${esc(short(u))} · ${c}</span>`).join('')}</div></details>`:r.ids.map(([u,c])=>`<span title="${esc(u)}">${esc(short(u))} (${c})</span>`).join(', ')}</td></tr>`).join('')}
-      <tr class="tot"><td></td><td class="site">Total</td><td></td><td>${new Set(tot.flatMap(r=>r.ids.map(x=>x[0]))).size}</td><td>${fmt(nA)}</td>${AG.map((_,i)=>`<td>${fmt(tot.reduce((a,r)=>a+r.a[i],0))}</td>`).join('')}<td></td></tr></tbody></table></div>`:'<div class="card empty" style="margin:0">No pending AWB aged 2–20 days was scanned by a temp ID for these filters.</div>'}
-    <p class="note" style="margin:8px 2px 0">A temp ID is any action user or last action user with “temp” in its name (e.g. 74TEMP@OneNCR_DC, Temp23@Hyderabad_DC). An AWB counts once even if both columns are temp IDs. Ranked on both the AWBs scanned by temp IDs and the number of temp IDs used (sum of the two ranks; ties go to more AWBs). Base ${esc(M.D.asOf)}.</p>`}
-  const nAll=M?M.rows.length:0;
-  return `<section class="rp-card tmp-card${SC.tmpOpen?' open':''}"><div class="tmp-bar" data-tmptog role="button" tabindex="0" aria-expanded="${SC.tmpOpen}"><span class="arr">▶</span><h2>Temp ID usage</h2>${M?`<span class="tmp-pill">${fmt(nAll)} site${nAll===1?'':'s'} · ${fmt(M.rows.reduce((a,r)=>a+r.n,0))} AWBs</span>`:''}<span class="note">${SC.tmpSide==='rev'?'Reverse':'Forward'} · pending AWBs aged 2–20 days scanned by a temp ID${other&&other.rows.length?` · ${SC.tmpSide==='fwd'?'reverse':'forward'}: ${other.rows.length} sites`:''}</span></div>
-    <div class="tmp-body"><div><div class="tmp-in">${inner}</div></div></div></section>`;
+  if(!M)return `<section class="rp-card"><div class="rp-bar" style="margin:0 0 8px">${sideSeg}</div><div class="banner warn">${scD(SC.tmpSide)?`Upload today's ${SC.tmpSide==='rev'?'reverse':'forward'} base again to fill this table.`:'No base uploaded yet.'}</div></section>`;
+  const mx=Math.max(1,...tot.flatMap(r=>r.a)),mxN=Math.max(1,...tot.map(x=>x.n));const AG=[...Array(19)].map((_,i)=>i+2);
+  const row=(r,k)=>`<tr class="${k>=10?'more':''}"><td class="rk">${r.rank}</td><td class="site">${esc(r.loc)}</td><td class="rg">${esc(r.region)}</td><td class="b">${r.ids.length}</td><td class="b" style="${scHeat(r.n,mxN,'42,120,214')}">${fmt(r.n)}</td>${r.a.map(v=>`<td style="${scHeat(v,mx,'214,69,69')}">${v?fmt(v):'–'}</td>`).join('')}
+    <td class="ids"><div class="idl"><span class="ln" title="${esc(r.ids.map(([u,c])=>`${u} (${c})`).join(', '))}">${r.ids.slice(0,3).map(([u,c])=>`${esc(short(u))} (${c})`).join(', ')}</span>${r.ids.length>3?`<button type="button" class="idmore" data-idloc="${esc(r.loc)}">+${r.ids.length-3} more</button>`:''}</div></td></tr>`;
+  const nMore=Math.max(0,tot.length-10);
+  const body=tot.map(row).join('')+(nMore?`<tr class="gh tgl" data-tmpmore tabindex="0" role="button"><td colspan="25"><span class="car">▶</span>${SC.tmpMore?'Hide':'Show'} the other ${nMore} site${nMore>1?'s':''}<span>${fmt(tot.slice(10).reduce((a,r)=>a+r.n,0))} AWBs</span></td></tr>`:'')
+    +`<tr class="tot"><td></td><td class="site">Total${tot.length>10&&!SC.tmpMore?' (all sites)':''}</td><td></td><td>${new Set(tot.flatMap(r=>r.ids.map(x=>x[0]))).size}</td><td>${fmt(nA)}</td>${AG.map((_,i)=>`<td>${fmt(tot.reduce((a,r)=>a+r.a[i],0))}</td>`).join('')}<td></td></tr>`;
+  return `<section class="rp-card tmp-card"><div class="cd-head"><div><h2>Temp ID usage · ${SC.tmpSide==='rev'?'Reverse':'Forward'}</h2><div class="sub">Pending AWBs aged 2–20 days scanned by a temp ID · ${fmt(M.rows.length)} sites, ${fmt(M.rows.reduce((a,r)=>a+r.n,0))} AWBs · base ${esc(M.D.asOf)}${other&&other.rows.length?` · ${SC.tmpSide==='fwd'?'reverse':'forward'}: ${other.rows.length} sites`:''}</div></div><button class="mini" type="button" data-tmpcsv>Download CSV</button></div>
+    <div class="rp-bar" style="margin:6px 0 8px">${sideSeg}<span class="flabel">Bucket</span>${seg('tmpp',[['all','All']].concat(M.pivs.map(p=>[p,TPL[p]||p])),SC.tmpPiv)}</div>
+    ${tot.length?`<div class="sc-stage" data-tstage><div class="sc-in"><div class="sc-wrap"><table class="sct tmpt${SC.tmpMore?'':' fold'}" id="tmpTbl"><thead><tr><th rowspan="2">Rank</th><th rowspan="2">Site</th><th rowspan="2">Region</th><th rowspan="2">Temp IDs</th><th rowspan="2">AWBs (Day 2–20)</th><th class="grp" colspan="19">Ageing (days)</th><th rowspan="2">Temp IDs (AWBs)</th></tr><tr>${AG.map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div></div></div>`:'<div class="card empty" style="margin:0">No pending AWB aged 2–20 days was scanned by a temp ID for these filters.</div>'}
+    <p class="note" style="margin:8px 2px 0">A temp ID is any action user or last action user with “temp” in its name. An AWB counts once even if both columns are temp IDs. Ranked on both the AWBs scanned and the number of temp IDs used (sum of the two ranks; ties go to more AWBs).</p></section>`;
 }
 function renderScore(){const root=document.getElementById('scoreRoot');if(!root)return;
   if(!DATA){root.innerHTML=head('Site scorecard','Reports','Reading the DC Processing Volumes sheet…');load().then(()=>{if(X.view()==='score')renderScore()}).catch(e=>{root.innerHTML=head('Site scorecard','Reports','')+`<div class="banner warn">${esc(e.message||'Could not read the processing sheet.')}</div>`});return}
@@ -3155,7 +3169,10 @@ function renderScore(){const root=document.getElementById('scoreRoot');if(!root)
   const sites=[...new Set(ms0.flatMap(m=>m.all.filter(o=>!SC.region.size||SC.region.has(o.region)).map(o=>o.name)))].sort((a,b)=>a.localeCompare(b));
   [...SC.site].forEach(x=>{if(!sites.includes(x))SC.site.delete(x)});
   const bar=`<div class="rp-filters"><span class="flabel">Filters</span>${ms('screg','Region',regs.map(r=>({v:r,t:r})),SC.region)}${ms('scsite','Site',sites.map(r=>({v:r,t:r})),SC.site,true)}<button class="reset" type="button" data-screset>Reset</button><span class="note" style="margin-left:auto">Ranks and status stay network-wide when you filter</span></div>`;
-  root.innerHTML=head('Site scorecard','Reports','Received at DC misses aged 6–20 days against each site’s average daily processing (last 15 days)').replace('Refresh from sheet','Refresh processing')+bar+tmpCard()+scCard('fwd')+scCard('rev');
+  const tabs=[['rdc','Site RDC scorecard'],['wptr','WPTR trends'],['tmp','Temp ID usage']];
+  const tabBar=`<div class="sc-tabs" role="tablist">${tabs.map(([k,t])=>`<button type="button" role="tab" data-sctab="${k}" aria-selected="${SC.tab===k}">${t}</button>`).join('')}</div>`;
+  const pane=SC.tab==='tmp'?tmpCard():SC.tab==='wptr'?`<section class="rp-card"><h2>WPTR trends</h2><div class="card empty" style="margin:10px 0 0">The WPTR view is being set up. It will appear here once its logic is added.</div></section>`:scCard('fwd')+scCard('rev');
+  root.innerHTML=head('Site scorecard','Reports',SC.tab==='tmp'?'Sites whose pending AWBs were scanned by temp IDs':SC.tab==='wptr'?'WPTR trends':'Received at DC misses aged 6–20 days against each site’s average daily processing (last 15 days)').replace('Refresh from sheet','Refresh processing')+bar+tabBar+`<div class="sc-pane">${pane}</div>`;
   bindScore(root);
 }
 function scSwap(side){const st=document.querySelector(`[data-stage="${side}"]`);const M=scModel(side);if(!st||M.err){renderScore();return}
@@ -3163,6 +3180,8 @@ function scSwap(side){const st=document.querySelector(`[data-stage="${side}"]`);
   const h0=st.offsetHeight;st.style.height=h0+'px';st.classList.add('anim','out');
   setTimeout(()=>{st.innerHTML=html;st.classList.remove('out');st.classList.add('in');st.style.height='auto';const h1=st.offsetHeight;st.style.height=h0+'px';void st.offsetHeight;st.style.height=h1+'px';
     setTimeout(()=>{st.style.height='';st.classList.remove('anim','in')},380)},170)}
+document.addEventListener('click',()=>document.getElementById('idPop')?.remove());document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('idPop')?.remove()});
+addEventListener('hashchange',()=>document.getElementById('idPop')?.remove());
 function bindScore(root){
   bindHead(root);
   bindMs(root,{screg:SC.region,scsite:SC.site},renderScore);
@@ -3172,11 +3191,17 @@ function bindScore(root){
     const h0=st.offsetHeight;st.style.height=h0+'px';st.classList.add('anim');tb.classList.toggle('fold',!SC.more[side]);tr.setAttribute('aria-expanded',String(SC.more[side]));
     const n=tr.querySelector('td');n.childNodes[1].textContent=n.childNodes[1].textContent.replace(/^(Show|Hide)/,SC.more[side]?'Hide':'Show');
     st.style.height='auto';const h1=st.offsetHeight;st.style.height=h0+'px';void st.offsetHeight;st.style.height=h1+'px';setTimeout(()=>{st.style.height='';st.classList.remove('anim')},380)};
-  root.onclick=e=>{const tr=e.target.closest('[data-scmore]');if(tr)go(tr)};
-  root.onkeydown=e=>{const tr=e.target.closest&&e.target.closest('[data-scmore]');if(tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go(tr)}};
+  const goT=tr=>{SC.tmpMore=!SC.tmpMore;const tb=tr.closest('table'),st=tr.closest('.sc-stage');const h0=st.offsetHeight;st.style.height=h0+'px';st.classList.add('anim');tb.classList.toggle('fold',!SC.tmpMore);
+    const n=tr.querySelector('td');n.childNodes[1].textContent=n.childNodes[1].textContent.replace(/^(Show|Hide)/,SC.tmpMore?'Hide':'Show');
+    st.style.height='auto';const h1=st.offsetHeight;st.style.height=h0+'px';void st.offsetHeight;st.style.height=h1+'px';setTimeout(()=>{st.style.height='';st.classList.remove('anim')},380)};
+  const idPop=b=>{document.getElementById('idPop')?.remove();const M=tmpModel(SC.tmpSide);const r=M&&M.rows.find(x=>x.loc===b.dataset.idloc);if(!r)return;
+    const p=document.createElement('div');p.id='idPop';p.className='idpop';p.innerHTML=`<div class="hd"><b>${esc(r.loc)}</b> · ${r.ids.length} temp IDs<button type="button" aria-label="Close">×</button></div><div class="chips">${r.ids.map(([u,c])=>`<span>${esc(u)} · ${c}</span>`).join('')}</div>`;
+    document.body.appendChild(p);const q=b.getBoundingClientRect();p.style.top=Math.min(innerHeight-p.offsetHeight-8,q.bottom+6)+'px';p.style.left=Math.max(8,Math.min(innerWidth-p.offsetWidth-8,q.right-p.offsetWidth))+'px';
+    p.onclick=e=>e.stopPropagation();p.querySelector('button').onclick=()=>p.remove()};
+  root.onclick=e=>{const tr=e.target.closest('[data-scmore]');if(tr)go(tr);const tt=e.target.closest('[data-tmpmore]');if(tt)goT(tt);const ib=e.target.closest('.idmore');if(ib){e.stopPropagation();idPop(ib)}};
+  root.onkeydown=e=>{const tr=e.target.closest&&e.target.closest('[data-scmore]');if(tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go(tr)}const tt=e.target.closest&&e.target.closest('[data-tmpmore]');if(tt&&(e.key==='Enter'||e.key===' ')){e.preventDefault();goT(tt)}};
   root.querySelectorAll('[data-scv]').forEach(cb=>cb.onchange=()=>{const side=cb.dataset.scv;SC.view[side]=cb.checked?'val':'vol';scSwap(side)});
-  const tg=root.querySelector('[data-tmptog]');if(tg){const t=()=>{SC.tmpOpen=!SC.tmpOpen;try{localStorage.setItem('scTmpOpen',SC.tmpOpen?'1':'0')}catch(e){}const c=tg.closest('.tmp-card');c.classList.toggle('open',SC.tmpOpen);tg.setAttribute('aria-expanded',String(SC.tmpOpen))};
-    tg.onclick=t;tg.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}}}
+  root.querySelectorAll('[data-sctab]').forEach(b=>b.onclick=()=>{SC.tab=b.dataset.sctab;try{localStorage.setItem('scTab',SC.tab)}catch(e){}renderScore()});
   root.querySelectorAll('[data-seg="tmps"]').forEach(b=>b.onclick=()=>{SC.tmpSide=b.dataset.v;SC.tmpPiv='all';renderScore()});
   root.querySelectorAll('[data-seg="tmpp"]').forEach(b=>b.onclick=()=>{SC.tmpPiv=b.dataset.v;renderScore()});
   root.querySelector('[data-tmpcsv]')?.addEventListener('click',()=>X.tableCsv(document.getElementById('tmpTbl'),`Temp ID usage ${SC.tmpSide==='rev'?'reverse':'forward'}`));
