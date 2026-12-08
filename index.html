@@ -610,6 +610,35 @@ html[data-theme="dark"] .theme-tog .ic .moon{opacity:0;transform:rotate(90deg) s
 @media (max-width:1330px){.pvpage.has-mom,.pvpage.has-mom.mom-off{grid-template-columns:minmax(0,1fr)}.momside{position:static;max-height:340px;order:-1}
   .pvpage.mom-off .momside{max-height:none}.pvpage.mom-off .momside::after{writing-mode:horizontal-tb;margin:8px 12px;content:'MoMs · show';text-transform:none}}
 html[data-theme="dark"] .momside .ms-hd .eyebrow,html[data-theme="dark"] .momside .ms-hd h3,html[data-theme="dark"] .momside tr.dcrow td,html[data-theme="dark"] .pvpage.mom-off .momside::after{color:#00FF41}
+
+/* ---- site scorecard / temp IDs / WPTR in dark mode ---- */
+html[data-theme="dark"] table.sct th{background:#06210F;color:#9DF5B0;border-left-color:#0E2616}
+html[data-theme="dark"] table.sct th.grp{background:#041A0B;color:#00FF41}
+html[data-theme="dark"] table.sct td{border-color:var(--line);font-family:var(--font-mono);font-size:11.5px}
+html[data-theme="dark"] table.sct td.site{font-family:var(--font-ui);font-size:12.5px;color:var(--ink)}
+html[data-theme="dark"] table.sct tr.tot td{background:#0A2614;color:#C9F5D3;border-top-color:#17402A}
+html[data-theme="dark"] table.sct tr.gh td{background:var(--raise);color:#3DFF74;border-top-color:var(--line-strong)}
+html[data-theme="dark"] table.sct tr.gh td span{color:var(--muted)}
+html[data-theme="dark"] table.sct tr.gh.tgl td{background:#0A1D11;color:#3DFF74}html[data-theme="dark"] table.sct tr.gh.tgl:hover td{background:#0E2A17}
+html[data-theme="dark"] table.sct tr:hover td{filter:brightness(1.15)}
+html[data-theme="dark"] table.sct .g4{background:#0B6B33;color:#E6FFEC}html[data-theme="dark"] table.sct .g3{background:#11823F;color:#E6FFEC}html[data-theme="dark"] table.sct .g2{background:#1E5C35;color:#C9F5D3}html[data-theme="dark"] table.sct .g1{background:#163D25;color:#9DF5B0}
+html[data-theme="dark"] table.sct .w1{background:#3A3010;color:#FFE08A}html[data-theme="dark"] table.sct .w2{background:#5A4510;color:#FFE08A}html[data-theme="dark"] table.sct .w3{background:#8A6410;color:#FFF3C4}html[data-theme="dark"] table.sct .w4{background:#B07A08;color:#FFF8E1}
+html[data-theme="dark"] table.sct .c1{background:#4A1512;color:#FFB4AC}html[data-theme="dark"] table.sct .c2{background:#6E1C17;color:#FFD0CA}html[data-theme="dark"] table.sct .c3{background:#A8261E;color:#FFF0EE}html[data-theme="dark"] table.sct .c4{background:#D3332A;color:#fff}
+html[data-theme="dark"] .sc-wrap{border-color:var(--line-strong)}
+html[data-theme="dark"] .sc-bench span,html[data-theme="dark"] .w-kp span{background:var(--raise);color:var(--ink);border:1px solid var(--line-strong)}
+html[data-theme="dark"] .sc-bench b,html[data-theme="dark"] .w-kp b{color:#3DFF74}
+html[data-theme="dark"] .sc-legend{color:var(--muted)}
+html[data-theme="dark"] .sc-tabs{border-bottom-color:var(--line-strong)}
+html[data-theme="dark"] .sc-tabs button{background:var(--bg);border-color:var(--line);color:var(--muted);font-family:var(--font-mono)}
+html[data-theme="dark"] .sc-tabs button:hover{background:var(--teal-soft);color:#3DFF74}
+html[data-theme="dark"] .sc-tabs button[aria-selected="true"]{background:var(--panel);color:#00FF41;border-color:var(--line-strong);border-bottom-color:var(--panel);box-shadow:inset 0 3px 0 #00FF41}
+html[data-theme="dark"] .tmp-pill{background:#2C1A0C;color:#F2B48A}
+html[data-theme="dark"] table.sct.tmpt .idmore{background:var(--raise);color:#3DFF74;border-color:var(--line-strong)}
+html[data-theme="dark"] table.sct td.ids .chips span,html[data-theme="dark"] .idpop .chips span{background:var(--raise);color:var(--ink)}
+html[data-theme="dark"] .idpop{background:var(--panel);border-color:var(--line-strong);box-shadow:0 14px 36px rgba(0,0,0,.6)}
+html[data-theme="dark"] table.sct.wpt tr.sec td{background:#041A0B;color:#00FF41}
+html[data-theme="dark"] table.sct.wpt td.r4{background:#4A1512;color:#FF8A80}html[data-theme="dark"] table.sct.wpt td.r3{background:#3A3010;color:#FFE08A}
+html[data-theme="dark"] table.sct.wpt .upc{color:#FF6B5F}html[data-theme="dark"] table.sct.wpt .dnc{color:#3DFF74}
 </style>
 <style>html,body{margin:0;height:100%}img{max-width:100%}</style>
 </head>
@@ -3194,7 +3223,7 @@ function wptrPane(){
   const secs=[...new Set(T.rows.map(r=>r[0]))];
   let body='',low=0;
   const rowH=(r,cls)=>{const v=r[2].slice(b),last=v[v.length-1],prev=v.length>1?v[v.length-2]:null,dl=last!=null&&prev!=null?(last-prev)*100:null,num=v.filter(x=>x!=null),avg=num.length?num.reduce((a,c)=>a+c,0)/num.length:null;
-    return `<tr class="${cls||''}"><td class="site">${esc(r[1])}</td>${v.map(x=>`<td class="${wCls(x)}">${pc(x)}</td>`).join('')}<td class="sp">${num.length>1?spark(v.map(x=>(x||0)*100),cls==='tot'?'#123F3A':'#C0392B',avg*100):''}</td><td class="dlt ${dl>0.005?'upc':dl<-0.005?'dnc':''}">${dl==null?'–':(dl>0?'▲ ':dl<0?'▼ ':'')+Math.abs(dl).toFixed(2)+' pp'}</td><td>${pc(avg)}</td></tr>`};
+    return `<tr class="${cls||''}"><td class="site">${esc(r[1])}</td>${v.map(x=>`<td class="${wCls(x)}">${pc(x)}</td>`).join('')}<td class="sp">${num.length>1?spark(v.map(x=>(x||0)*100),cls==='tot'?(document.documentElement.dataset.theme==='dark'?'#3DFF74':'#123F3A'):'#C0392B',avg*100):''}</td><td class="dlt ${dl>0.005?'upc':dl<-0.005?'dnc':''}">${dl==null?'–':(dl>0?'▲ ':dl<0?'▼ ':'')+Math.abs(dl).toFixed(2)+' pp'}</td><td>${pc(avg)}</td></tr>`};
   secs.forEach(sec=>{const rs=T.rows.filter(r=>r[0]===sec);const gt=rs.find(r=>/grand total/i.test(r[1]));const sites=rs.filter(r=>r!==gt&&sel(r));
     const last=r=>{const v=r[2].slice(b);for(let i=v.length-1;i>=0;i--)if(v[i]!=null)return v[i];return -1};
     sites.sort((x,y)=>last(y)-last(x));
