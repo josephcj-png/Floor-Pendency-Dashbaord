@@ -3799,18 +3799,20 @@ function showGate(html){document.body.classList.add('gated');gate.hidden=false;g
 function hideGate(){document.body.classList.remove('gated');gate.hidden=true;gate.innerHTML=''}
 let lastEmail='';
 function showLogin(err,info){
-  showGate(`<p class="note" style="margin:4px 0 16px">Sign in with your Shadowfax work email. DC POCs use the access code from the central team. Anyone else at Shadowfax: leave the code empty and press Sign in, and we will email you a code.</p>
+  showGate(`<p class="note" style="margin:4px 0 16px">Sign in with your Shadowfax work email. DC POCs use the access code from the central team. Anyone else at Shadowfax: leave the code empty and press Request OTP on mail, then enter the 6-digit code we email you.</p>
    <form class="form" id="loginForm" style="background:none;border:0;padding:0">
     <label>Work email<input type="text" id="lgEmail" inputmode="email" autocomplete="username" placeholder="name@shadowfax.in" value="${esc(lastEmail)}"></label>
-    <label>Access code<input type="text" id="lgCode" autocomplete="one-time-code" placeholder="XXXX-XXXX or 6-digit code" style="text-transform:uppercase;letter-spacing:.12em"></label>
+    <label>Access code / OTP<input type="text" id="lgCode" autocomplete="one-time-code" placeholder="XXXX-XXXX or 6-digit code" style="text-transform:uppercase;letter-spacing:.12em"></label>
     ${err?`<div class="${info?'note ok-note':'err'}">${esc(err)}</div>`:''}
-    <div><button class="btn" type="submit" id="lgBtn" style="width:100%;padding:10px">Sign in</button></div></form>
+    <div><button class="btn" type="submit" id="lgBtn" style="width:100%;padding:10px">Sign in / Request OTP on mail</button></div></form>
    <p class="note" style="margin-top:14px">Lost your code? Ask the central team for a new one.</p>`);
   document.getElementById('loginForm').onsubmit=async e=>{e.preventDefault();
     const email=document.getElementById('lgEmail').value.trim().toLowerCase(),code=document.getElementById('lgCode').value;lastEmail=email;
     if(!email)return showLogin('Enter your work email.');
-    const b=document.getElementById('lgBtn');b.disabled=true;b.textContent='Signing in…';
+    const b=document.getElementById('lgBtn');b.disabled=true;b.textContent=code.trim()?'Signing in…':'Please wait…';
     try{const r=await window.API('login',{email,code});saveToken(r.token);try{sessionStorage.setItem('sfxHub','1')}catch(z){}location.reload()}catch(x){if(x.code!=='auth')showLogin(x.code==='code_sent'?x.message:x.code==='bad_login'?(x.message&&!/match\.$/.test(x.message)&&x.message.indexOf('code')>=0?x.message:'That email and access code don’t match. Check both and try again.'):x.code==='need_code'?'Enter your access code.':x.message,x.code==='code_sent')}};
+  // the button says what will happen: with a code it signs in; without one it signs in a POC or mails an OTP
+  const cIn=document.getElementById('lgCode'),bt=document.getElementById('lgBtn');const lbl=()=>{bt.textContent=cIn.value.trim()?'Sign in':'Sign in / Request OTP on mail'};cIn.addEventListener('input',lbl);lbl();
   setTimeout(()=>document.getElementById(lastEmail?'lgCode':'lgEmail')?.focus(),0);
 }
 
