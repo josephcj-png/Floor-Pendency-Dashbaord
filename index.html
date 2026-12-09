@@ -6,6 +6,8 @@
 <script>
   // Apps Script web app URL (Deploy > Manage deployments > Web app URL)
   window.API_URL = 'https://script.google.com/macros/s/AKfycbyvsaK6-u6mBOoXocEGhCebunDlJz2A9rCkCaTWXsDB_xOflPB4W20ULU8mpEPfAJ0PCQ/exec';
+  // Launcher page after sign-in: paste the other dashboards' links here (leave '' until a link is ready)
+  window.DASH_LINKS = { short: '', lmodc: '' }; // short = Forward short dispatched dashboard, lmodc = LMODC dashboard
   // dark mode chosen earlier in this browser: applied before anything paints
   try{if(localStorage.getItem('sfx-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}
 </script>
@@ -639,6 +641,30 @@ html[data-theme="dark"] .idpop{background:var(--panel);border-color:var(--line-s
 html[data-theme="dark"] table.sct.wpt tr.sec td{background:#041A0B;color:#00FF41}
 html[data-theme="dark"] table.sct.wpt td.r4{background:#4A1512;color:#FF8A80}html[data-theme="dark"] table.sct.wpt td.r3{background:#3A3010;color:#FFE08A}
 html[data-theme="dark"] table.sct.wpt .upc{color:#FF6B5F}html[data-theme="dark"] table.sct.wpt .dnc{color:#3DFF74}
+
+.hub{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:28px 18px;overflow:auto;background:radial-gradient(1200px 500px at 50% -10%,var(--teal-soft),transparent 70%),var(--bg);animation:hubIn .28s ease both}
+@keyframes hubIn{from{opacity:0}}
+.hub.out{opacity:0;transition:opacity .22s ease}
+.hub-in{width:100%;max-width:1040px;text-align:center}
+.hub .eyebrow{color:var(--teal-deep);font-weight:800;letter-spacing:.14em}
+.hub h1{margin:6px 0 4px;font:800 32px var(--font-display);color:#0B3D33}
+.hub .sub{color:var(--muted);margin:0 0 30px;font-size:14px}
+.hub-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.hub-card{appearance:none;text-align:left;display:flex;flex-direction:column;gap:10px;min-height:210px;padding:24px 22px 20px;background:var(--panel);border:1px solid var(--line-strong);border-radius:18px;cursor:pointer;color:var(--ink);font:inherit;text-decoration:none;box-shadow:0 10px 28px rgba(15,47,41,.08);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.hub-card:hover,.hub-card:focus-visible{transform:translateY(-4px);border-color:var(--teal);box-shadow:0 18px 40px rgba(15,47,41,.16);outline:none}
+.hub-card .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal-deep)}
+.hub-card .ic svg{width:26px;height:26px}
+.hub-card b{font:700 19px var(--font-display);color:#0B3D33;line-height:1.25}
+.hub-card span.d{color:var(--muted);font-size:13px;line-height:1.45}
+.hub-card .go{margin-top:auto;font-weight:700;font-size:13px;color:var(--teal-deep);display:flex;align-items:center;gap:6px}
+.hub-card.off{cursor:default;opacity:.6}.hub-card.off:hover{transform:none;box-shadow:0 10px 28px rgba(15,47,41,.08);border-color:var(--line-strong)}
+.hub-card.off .go{color:var(--muted)}
+.hub-foot{margin-top:26px;font-size:13px;color:var(--muted)}.hub-foot button{appearance:none;border:0;background:none;color:var(--teal-deep);font:inherit;font-weight:600;cursor:pointer;text-decoration:underline}
+@media (max-width:820px){.hub-grid{grid-template-columns:minmax(0,1fr)}.hub-card{min-height:0}.hub h1{font-size:25px}}
+html[data-theme="dark"] .hub h1,html[data-theme="dark"] .hub-card b{color:#00FF41;font-family:var(--font-mono)}
+html[data-theme="dark"] .hub-card{box-shadow:none}html[data-theme="dark"] .hub-card:hover{box-shadow:var(--glow)}
+.side-home{display:flex;align-items:center;gap:8px;margin:0 0 6px;padding:7px 10px;border-radius:9px;color:var(--teal-deep);font-weight:600;font-size:13px;text-decoration:none;border:1px dashed var(--line-strong)}
+.side-home:hover{background:var(--teal-soft)}.side-home svg{width:15px;height:15px}
 </style>
 <style>html,body{margin:0;height:100%}img{max-width:100%}</style>
 </head>
@@ -647,6 +673,7 @@ html[data-theme="dark"] table.sct.wpt .upc{color:#FF6B5F}html[data-theme="dark"]
 <aside class="side" id="side" data-collapsed="false" aria-label="Sections">
   <button class="side-toggle" id="sideToggle" type="button" aria-expanded="true" aria-controls="side" title="Collapse sidebar"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Collapse</span></button>
   <nav class="side-nav">
+    <a href="#" class="side-home" data-hub><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="9" y="2" width="5" height="5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="9" width="5" height="5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="9" y="9" width="5" height="5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>All dashboards</a>
     <div class="side-sep"><span>Pendency</span></div>
     <a href="#forward" data-view="forward"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h10M8 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Forward</span></a>
     <a href="#reverse" data-view="reverse"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14 8H4M8 4 4 8l4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Reverse</span></a>
@@ -3783,9 +3810,31 @@ function showLogin(err,info){
     const email=document.getElementById('lgEmail').value.trim().toLowerCase(),code=document.getElementById('lgCode').value;lastEmail=email;
     if(!email)return showLogin('Enter your work email.');
     const b=document.getElementById('lgBtn');b.disabled=true;b.textContent='Signing in…';
-    try{const r=await window.API('login',{email,code});saveToken(r.token);location.reload()}catch(x){if(x.code!=='auth')showLogin(x.code==='code_sent'?x.message:x.code==='bad_login'?(x.message&&!/match\.$/.test(x.message)&&x.message.indexOf('code')>=0?x.message:'That email and access code don’t match. Check both and try again.'):x.code==='need_code'?'Enter your access code.':x.message,x.code==='code_sent')}};
+    try{const r=await window.API('login',{email,code});saveToken(r.token);try{sessionStorage.setItem('sfxHub','1')}catch(z){}location.reload()}catch(x){if(x.code!=='auth')showLogin(x.code==='code_sent'?x.message:x.code==='bad_login'?(x.message&&!/match\.$/.test(x.message)&&x.message.indexOf('code')>=0?x.message:'That email and access code don’t match. Check both and try again.'):x.code==='need_code'?'Enter your access code.':x.message,x.code==='code_sent')}};
   setTimeout(()=>document.getElementById(lastEmail?'lgCode':'lgEmail')?.focus(),0);
 }
+
+// ---------- launcher: shown after sign-in (and when the page is opened without a view in the address) ----------
+const HUB_ICONS={floor:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20V10l7-5 7 5v10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 20v-6h6v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+  short:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="7" cy="18" r="1.8" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17" cy="18" r="1.8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
+  lmodc:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18 10 6l4 8 2-3 4 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 21h18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>'};
+function showHub(name){document.getElementById('hub')?.remove();const L=window.DASH_LINKS||{};
+  const h=new Date().getHours(),hi=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  const card=(k,t,d)=>{const url=k==='floor'?'':L[k];const off=k!=='floor'&&!url;
+    return off?`<div class="hub-card off" aria-disabled="true"><span class="ic">${HUB_ICONS[k]}</span><b>${t}</b><span class="d">${d}</span><span class="go">Link coming soon</span></div>`
+      :k==='floor'?`<button type="button" class="hub-card" data-hubgo="floor"><span class="ic">${HUB_ICONS[k]}</span><b>${t}</b><span class="d">${d}</span><span class="go">Open dashboard →</span></button>`
+      :`<a class="hub-card" href="${esc(url)}" target="_blank" rel="noopener"><span class="ic">${HUB_ICONS[k]}</span><b>${t}</b><span class="d">${d}</span><span class="go">Open in a new tab ↗</span></a>`};
+  const el=document.createElement('div');el.className='hub';el.id='hub';el.setAttribute('role','dialog');el.setAttribute('aria-label','Choose a dashboard');
+  el.innerHTML=`<div class="hub-in"><div class="eyebrow">SHADOWFAX · TRUST &amp; SAFETY</div><h1>${hi}${name?', '+esc(name.split(' ')[0]):''}</h1><p class="sub">Choose a dashboard</p>
+    <div class="hub-grid">${card('floor','Floor pendency dashboard','Forward and reverse floor pendency, site scorecard, reports and MoMs')}${card('short','Forward short dispatched dashboard','Forward short-dispatched shipments')}${card('lmodc','LMODC dashboard','LM-ODC reverse short shipments')}</div>
+    <div class="hub-foot">Signed in. <button type="button" data-hubout>Sign out</button></div></div>`;
+  document.body.appendChild(el);
+  const close=()=>{el.classList.add('out');setTimeout(()=>el.remove(),230)};
+  el.querySelector('[data-hubgo="floor"]').onclick=()=>{if(!location.hash||location.hash==='#')history.replaceState(null,'','#forward');window.SFX&&window.SFX.onView&&window.dispatchEvent(new HashChangeEvent('hashchange'));close()};
+  el.querySelector('[data-hubout]').onclick=()=>window.APP.logout();
+  setTimeout(()=>el.querySelector('.hub-card:not(.off)')?.focus(),50);
+}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-hub]');if(!a)return;e.preventDefault();showHub(window.__ME_NAME||'')});
 window.APP={logout:async()=>{try{await window.API('logout')}catch(e){}saveToken(null);location.hash='';location.reload()}};
 
 // ---------- boot ----------
@@ -3817,6 +3866,9 @@ async function boot(){
   if(!B.data){const nb=document.getElementById('noBase');if(nb){nb.hidden=false;nb.innerHTML=B.me.admin?'No base file has been uploaded yet. <a href="#upload">Upload today’s Forward pendency base</a> to fill the dashboard.':'The central team hasn’t uploaded today’s base file yet. Check back later.'}}
   if(!B.revData){const nb=document.getElementById('rnoBase');if(nb){nb.hidden=false;nb.innerHTML=B.me.admin?'No reverse base has been uploaded yet. <a href="#upload">Upload the Reverse_Overall_Base_Final file</a> to fill this view.':'The central team hasn’t uploaded the reverse base file yet. Check back later.'}}
   RAW=(B.config&&B.config.raw)||{};
+  window.__ME_NAME=(B.me&&B.me.name)||'';
+  let hubNow=!location.hash||location.hash==='#';try{if(sessionStorage.getItem('sfxHub')==='1'){hubNow=true;sessionStorage.removeItem('sfxHub')}}catch(e){}
+  if(hubNow)showHub(window.__ME_NAME);
   // AWB detail for instant double-clicks, fetched quietly after the screens are up
   setTimeout(()=>{const X=window.SFX;if(!X||!X.loadAwbData)return;(B.data?X.loadAwbData('fwd'):Promise.resolve()).then(()=>B.revData&&X.loadAwbData('rev'))},1500);
   setTimeout(()=>backfillProducts(B),2500);
