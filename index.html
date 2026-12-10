@@ -3222,9 +3222,9 @@ function tmpCard(){
     <p class="note" style="margin:8px 2px 0">A temp ID is any action user or last action user with “temp” in its name. An AWB counts once even if both columns are temp IDs. Ranked on both the AWBs scanned and the number of temp IDs used (sum of the two ranks; ties go to more AWBs).</p></section>`;
 }
 // ---------- WPTR trends (from the WPTR Daily Tracker sheet, filled every afternoon from the WPTR Report Summary mail) ----------
-let WD=cRead('wptr'),WLOAD=null,WERR='';
+let WD=cRead('wptr'),WLOAD=null,WERR='',WFRESH=false; // WFRESH: fetched from the server in this page load
 const W={side:'fwd',days:14,more:false};
-function loadW(fresh){if(WLOAD)return WLOAD;WLOAD=API('wptr',{fresh:!!fresh}).then(r=>{WD=r;WERR=(r.errors||[]).join(' ');cWrite('wptr',r);WLOAD=null;return r}).catch(e=>{WLOAD=null;WERR=e.message||'Could not read the WPTR sheet.';throw e});return WLOAD}
+function loadW(fresh){if(WLOAD)return WLOAD;WLOAD=API('wptr',{fresh:!!fresh}).then(r=>{WD=r;WFRESH=true;WERR=(r.errors||[]).join(' ');cWrite('wptr',r);WLOAD=null;return r}).catch(e=>{WLOAD=null;WFRESH=true;WERR=e.message||'Could not read the WPTR sheet.';throw e});return WLOAD}
 const wCss=document.createElement('style');wCss.textContent=`
 table.sct.wpt td{padding:4px 6px}table.sct.wpt td.site{min-width:150px}
 table.sct.wpt td.r4{background:#F4B6B6;color:#7A0F0F;font-weight:700}table.sct.wpt td.r3{background:#FFE7B0;color:#6B4A00}
@@ -3237,7 +3237,9 @@ table.sct.wpt td.dlt{font-weight:700}table.sct.wpt .upc{color:#B42318}table.sct.
 const pc=x=>x==null?'–':(x*100).toFixed(2)+'%';
 const wCls=x=>x==null?'':x>=0.04?'r4':x>=0.03?'r3':'';
 function wptrPane(){
-  if(!WD){loadW(false).then(()=>{if(X.view()==='score'&&SC.tab==='wptr')renderScore()}).catch(()=>{if(X.view()==='score'&&SC.tab==='wptr')renderScore()});
+  // the copy kept in this browser shows at once; the sheet is read again once per page load so new days appear
+  if(!WFRESH&&!WLOAD){const had=!!WD;loadW(false).then(()=>{if(X.view()==='score'&&SC.tab==='wptr')renderScore()}).catch(()=>{if(!had&&X.view()==='score'&&SC.tab==='wptr')renderScore()})}
+  if(!WD){
     return WERR?`<section class="rp-card"><div class="banner warn">${esc(WERR)}</div></section>`:'<section class="rp-card"><div class="card empty" style="margin:0">Reading the WPTR tracker sheet…</div></section>'}
   const T=WD[W.side];const SL=W.side==='rev'?'Reverse':'Forward';
   const bar=`<div class="w-bar">${seg('wside',[['fwd','Forward'],['rev','Reverse']],W.side)}<span class="flabel">Days</span>${seg('wdays',[[7,'7'],[14,'14'],[30,'30']],W.days)}<button class="mini" type="button" data-wrefresh>Refresh WPTR</button>
