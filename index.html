@@ -1946,10 +1946,10 @@ function build(rows,COL,planRows,opts){
    Object.values(SC).forEach(o=>{o[1]=Math.round(o[1]);o[2]=Math.round(o[2]);o[4]=Math.round(o[4])});
    data.sc={fills,rows:SC,reg:Object.fromEntries(Object.keys(SC).map(l=>[l,reg[l]||'']))};
    // ---- temp IDs: pending AWBs aged 2–20 whose action user or last action user is a temp ID ----
+   const nrm=x=>String(x).toLowerCase().replace(/[^a-z0-9]/g,''),ownSite=(u,loc)=>{const at=u.indexOf('@');if(at<0)return false;const a=nrm(u.slice(at+1)),b=nrm(loc);return a===b||a+'dc'===b||a===b+'dc'};
    const TMP=/temp/i,users=r=>REV?[g(r,'action_user'),g(r,'last_action_user'),COL['_au']>=0?r[COL['_au']]:'',COL['dau']>=0?r[COL['dau']]:'']:[g(r,'action_user'),g(r,'last_action_user')];
    const TM={};for(const r of base){const a0=g(r,'Ageing_from_Bag_Rec');if(typeof a0!=='number')continue;const a=Math.trunc(a0);if(a<2||a>20)continue;
-     const ids=[...new Set(users(r).map(s).filter(u=>u&&TMP.test(u)))];if(!ids.length)continue;
-     const loc=s(g(r,'Current_location')),piv=s(g(r,'Pivot'));let o=TM[loc];if(!o){o=TM[loc]={reg:reg[loc]||'',p:{}}}
+     const loc=s(g(r,'Current_location')),piv=s(g(r,'Pivot'));const ids=[...new Set(users(r).map(s).filter(u=>u&&TMP.test(u)&&ownSite(u,loc)))];if(!ids.length)continue;let o=TM[loc];if(!o){o=TM[loc]={reg:reg[loc]||'',p:{}}}
      let q=o.p[piv];if(!q){q=o.p[piv]={n:0,a:new Array(19).fill(0),ids:{}}}q.n++;q.a[a-2]++;ids.forEach(u=>q.ids[u]=(q.ids[u]||0)+1)}
    data.tmp=TM}
   const awbs={asOf,dims:{pivot:pIdx,loc:lIdx,hold:hIdx,md:[...MD.keys()],...Object.fromEntries(Object.keys(AD).map(k=>[k,[...AD[k].keys()]]))},cols:A,loss:LOSS};
@@ -3219,7 +3219,7 @@ function tmpCard(){
   return `<section class="rp-card tmp-card"><div class="cd-head"><div><h2>Temp ID usage · ${SC.tmpSide==='rev'?'Reverse':'Forward'}</h2><div class="sub">Pending AWBs aged 2–20 days scanned by a temp ID · ${fmt(M.rows.length)} sites, ${fmt(M.rows.reduce((a,r)=>a+r.n,0))} AWBs · base ${esc(M.D.asOf)}${other&&other.rows.length?` · ${SC.tmpSide==='fwd'?'reverse':'forward'}: ${other.rows.length} sites`:''}</div></div><button class="mini" type="button" data-tmpcsv>Download CSV</button></div>
     <div class="rp-bar" style="margin:6px 0 8px">${sideSeg}<span class="flabel">Bucket</span>${seg('tmpp',[['all','All']].concat(M.pivs.map(p=>[p,TPL[p]||p])),SC.tmpPiv)}</div>
     ${tot.length?`<div class="sc-stage" data-tstage><div class="sc-in"><div class="sc-wrap"><table class="sct tmpt${SC.tmpMore?'':' fold'}" id="tmpTbl"><thead><tr><th rowspan="2">Rank</th><th rowspan="2">Site</th><th rowspan="2">Region</th><th rowspan="2">Temp IDs</th><th rowspan="2">AWBs (Day 2–20)</th><th class="grp" colspan="19">Ageing (days)</th><th rowspan="2">Temp IDs (AWBs)</th></tr><tr>${AG.map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div></div></div>`:'<div class="card empty" style="margin:0">No pending AWB aged 2–20 days was scanned by a temp ID for these filters.</div>'}
-    <p class="note" style="margin:8px 2px 0">A temp ID is any action user or last action user with “temp” in its name. An AWB counts once even if both columns are temp IDs. Ranked on both the AWBs scanned and the number of temp IDs used (sum of the two ranks; ties go to more AWBs).</p></section>`;
+    <p class="note" style="margin:8px 2px 0">A temp ID is any action user or last action user with “temp” in its name, counted only when its site (the part after @) is the AWB's current location. An AWB counts once even if both columns are temp IDs. Ranked on both the AWBs scanned and the number of temp IDs used (sum of the two ranks; ties go to more AWBs).</p></section>`;
 }
 // ---------- WPTR trends (from the WPTR Daily Tracker sheet, filled every afternoon from the WPTR Report Summary mail) ----------
 let WD=cRead('wptr'),WLOAD=null,WERR='',WFRESH=false; // WFRESH: fetched from the server in this page load
@@ -3284,6 +3284,30 @@ function bindW(root){
   root.querySelector('[data-wrefresh]')?.addEventListener('click',async e=>{e.target.disabled=true;e.target.textContent='Refreshing…';try{await loadW(true);toast('WPTR refreshed from the sheet')}catch(x){toast(x.message||'Refresh failed')}renderScore()});
   root.querySelectorAll('[data-wcsv]').forEach(b=>b.onclick=()=>X.tableCsv(document.getElementById(b.dataset.wcsv==='lay'?'wLay':'wSite'),`WPTR ${b.dataset.wcsv==='lay'?'top layouts':'site-wise'} ${W.side==='rev'?'reverse':'forward'}`));
 }
+// ---------- temp ID daily trend (from the Temp ID Daily tab, written at every upload) ----------
+let TT=cRead('tmptrend'),TTLOAD=null,TTFRESH=false;const TTS={metric:'n',days:14,more:false};
+function loadTT(){if(TTLOAD)return TTLOAD;TTLOAD=API('tmpTrend').then(r=>{TT=r;TTFRESH=true;cWrite('tmptrend',r);TTLOAD=null;return r}).catch(e=>{TTLOAD=null;TTFRESH=true;throw e});return TTLOAD}
+function tmpTrendCard(){
+  if(!TTFRESH&&!TTLOAD)loadTT().then(()=>{if(X.view()==='score'&&SC.tab==='tmp')renderScore()}).catch(()=>{});
+  if(!TT)return `<section class="rp-card"><h2>Temp ID usage · daily trend</h2><div class="card empty" style="margin:10px 0 0">Reading the daily log…</div></section>`;
+  const side=SC.tmpSide,bk=SC.tmpPiv==='all'?'All':SC.tmpPiv,mi=TTS.metric==='ids'?5:4;
+  const R=(TT.rows||[]).filter(r=>r[1]===side&&r[3]===bk);
+  const allD=[...new Set((TT.rows||[]).filter(r=>r[1]===side).map(r=>r[0]))].sort();const dates=allD.slice(-TTS.days);
+  const SL=side==='rev'?'Reverse':'Forward';
+  const bar=`<div class="rp-bar" style="margin:6px 0 8px"><span class="flabel">Show</span>${seg('ttm',[['n','AWBs'],['ids','Temp IDs']],TTS.metric)}<span class="flabel">Days</span>${seg('ttd',[[7,'7'],[14,'14'],[30,'30']],TTS.days)}<button class="mini" type="button" data-ttcsv>Download CSV</button></div>`;
+  if(!dates.length)return `<section class="rp-card"><div class="cd-head"><div><h2>Temp ID usage · daily trend · ${SL}</h2><div class="sub">Each upload adds a day.</div></div></div><div class="card empty" style="margin:0">No days logged yet for ${SL.toLowerCase()}. The next ${SL.toLowerCase()} upload starts the trend.</div></section>`;
+  const by=new Map();R.forEach(r=>{if(!dates.includes(r[0]))return;let o=by.get(r[2]);if(!o){o={loc:r[2],v:{}};by.set(r[2],o)}o.v[r[0]]=r[mi]});
+  let rows=[...by.values()].map(o=>({...o,region:regFor(o.loc)||'Unmapped',arr:dates.map(d=>o.v[d]||0)})).filter(o=>(!SC.region.size||SC.region.has(o.region))&&(!SC.site.size||SC.site.has(o.loc)));
+  const last=dates.length-1;rows.sort((a,b)=>b.arr[last]-a.arr[last]||b.arr.reduce((x,y)=>x+y,0)-a.arr.reduce((x,y)=>x+y,0));
+  const mx=Math.max(1,...rows.flatMap(o=>o.arr));const lbl=TTS.metric==='ids'?'temp IDs used':'AWBs scanned by temp IDs';
+  const row=(o,k)=>{const pv=o.arr[last-1],cu=o.arr[last],dl=last>0?cu-pv:null;return `<tr class="${k>=10?'more':''}"><td class="site">${esc(o.loc)}</td><td class="rg">${esc(o.region)}</td>${o.arr.map(v=>`<td style="${scHeat(v,mx,'214,69,69')}">${v?fmt(v):'–'}</td>`).join('')}<td class="sp">${dates.length>1?spark(o.arr,'#C0392B'):''}</td><td class="dlt ${dl>0?'upc':dl<0?'dnc':''}">${dl==null?'–':(dl>0?'▲ ':dl<0?'▼ ':'')+fmt(Math.abs(dl))}</td></tr>`};
+  const nMore=Math.max(0,rows.length-10);
+  const body=rows.map(row).join('')+(nMore?`<tr class="gh tgl" data-ttmore tabindex="0" role="button"><td colspan="${dates.length+4}"><span class="car">▶</span>${TTS.more?'Hide':'Show'} the other ${nMore} site${nMore>1?'s':''}<span>ordered by the latest day</span></td></tr>`:'')
+    +(TTS.metric==='n'?`<tr class="tot"><td class="site">Total</td><td></td>${dates.map((_,i)=>`<td>${fmt(rows.reduce((a,o)=>a+o.arr[i],0))}</td>`).join('')}<td></td><td></td></tr>`:'');
+  return `<section class="rp-card"><div class="cd-head"><div><h2>Temp ID usage · daily trend · ${SL}</h2><div class="sub">${lbl} each upload day, pending AWBs aged 2–20 · ${bk==='All'?'all buckets':esc(TPL[bk]||bk)} · highest on the latest day first</div></div></div>${bar}
+    ${rows.length?`<div class="sc-stage" data-ttstage><div class="sc-in"><div class="sc-wrap"><table class="sct wpt tmpt${TTS.more?'':' fold'}" id="ttTbl"><thead><tr><th>Site</th><th>Region</th>${dates.map(d=>`<th>${dShort(d)}</th>`).join('')}<th>Trend</th><th>vs previous day</th></tr></thead><tbody>${body}</tbody></table></div></div></div>`:'<div class="card empty" style="margin:0">No temp ID scans logged for these filters.</div>'}
+    <p class="note" style="margin:8px 2px 0">Same rule as the table above: a temp ID counts only at its own site. Days with no upload are skipped.</p></section>`;
+}
 function renderScore(){const root=document.getElementById('scoreRoot');if(!root)return;
   if(!DATA){root.innerHTML=head('Site scorecard','Reports','Reading the DC Processing Volumes sheet…');load().then(()=>{if(X.view()==='score')renderScore()}).catch(e=>{root.innerHTML=head('Site scorecard','Reports','')+`<div class="banner warn">${esc(e.message||'Could not read the processing sheet.')}</div>`});return}
   const ms0=[scModel('fwd'),scModel('rev')].filter(m=>!m.err);const tm=[tmpModel('fwd'),tmpModel('rev')].filter(Boolean);
@@ -3293,7 +3317,7 @@ function renderScore(){const root=document.getElementById('scoreRoot');if(!root)
   const bar=`<div class="rp-filters"><span class="flabel">Filters</span>${ms('screg','Region',regs.map(r=>({v:r,t:r})),SC.region)}${ms('scsite','Site',sites.map(r=>({v:r,t:r})),SC.site,true)}<button class="reset" type="button" data-screset>Reset</button><span class="note" style="margin-left:auto">Ranks and status stay network-wide when you filter</span></div>`;
   const tabs=[['rdc','Site RDC scorecard'],['wptr','WPTR trends'],['tmp','Temp ID usage']];
   const tabBar=`<div class="sc-tabs" role="tablist">${tabs.map(([k,t])=>`<button type="button" role="tab" data-sctab="${k}" aria-selected="${SC.tab===k}">${t}</button>`).join('')}</div>`;
-  const pane=SC.tab==='tmp'?tmpCard():SC.tab==='wptr'?wptrPane():scCard('fwd')+scCard('rev');
+  const pane=SC.tab==='tmp'?tmpCard()+tmpTrendCard():SC.tab==='wptr'?wptrPane():scCard('fwd')+scCard('rev');
   root.innerHTML=head('Site scorecard','Reports',SC.tab==='tmp'?'Sites whose pending AWBs were scanned by temp IDs':SC.tab==='wptr'?'Daily WPTR % by site and the top 10 layouts, from the WPTR Daily Tracker sheet':'Received at DC misses aged 6–20 days against each site’s average daily processing (last 15 days)').replace('Refresh from sheet','Refresh processing')+bar+tabBar+`<div class="sc-pane">${pane}</div>`;
   bindScore(root);
 }
@@ -3316,6 +3340,9 @@ function bindScore(root){
   const goT=tr=>{SC.tmpMore=!SC.tmpMore;const tb=tr.closest('table'),st=tr.closest('.sc-stage');const h0=st.offsetHeight;st.style.height=h0+'px';st.classList.add('anim');tb.classList.toggle('fold',!SC.tmpMore);
     const n=tr.querySelector('td');n.childNodes[1].textContent=n.childNodes[1].textContent.replace(/^(Show|Hide)/,SC.tmpMore?'Hide':'Show');
     st.style.height='auto';const h1=st.offsetHeight;st.style.height=h0+'px';void st.offsetHeight;st.style.height=h1+'px';setTimeout(()=>{st.style.height='';st.classList.remove('anim')},380)};
+  const goTT=tr=>{TTS.more=!TTS.more;const tb=tr.closest('table'),st=tr.closest('.sc-stage');const h0=st.offsetHeight;st.style.height=h0+'px';st.classList.add('anim');tb.classList.toggle('fold',!TTS.more);
+    const n=tr.querySelector('td');n.childNodes[1].textContent=n.childNodes[1].textContent.replace(/^(Show|Hide)/,TTS.more?'Hide':'Show');
+    st.style.height='auto';const h1=st.offsetHeight;st.style.height=h0+'px';void st.offsetHeight;st.style.height=h1+'px';setTimeout(()=>{st.style.height='';st.classList.remove('anim')},380)};
   const goW=tr=>{W.more=!W.more;const tb=tr.closest('table'),st=tr.closest('.sc-stage');const h0=st.offsetHeight;st.style.height=h0+'px';st.classList.add('anim');tb.classList.toggle('fold',!W.more);
     const n=tr.querySelector('td');n.childNodes[1].textContent=n.childNodes[1].textContent.replace(/^(Show|Hide)/,W.more?'Hide':'Show');
     st.style.height='auto';const h1=st.offsetHeight;st.style.height=h0+'px';void st.offsetHeight;st.style.height=h1+'px';setTimeout(()=>{st.style.height='';st.classList.remove('anim')},380)};
@@ -3323,13 +3350,16 @@ function bindScore(root){
     const p=document.createElement('div');p.id='idPop';p.className='idpop';p.innerHTML=`<div class="hd"><b>${esc(r.loc)}</b> · ${r.ids.length} temp IDs<button type="button" aria-label="Close">×</button></div><div class="chips">${r.ids.map(([u,c])=>`<span>${esc(u)} · ${c}</span>`).join('')}</div>`;
     document.body.appendChild(p);const q=b.getBoundingClientRect();p.style.top=Math.min(innerHeight-p.offsetHeight-8,q.bottom+6)+'px';p.style.left=Math.max(8,Math.min(innerWidth-p.offsetWidth-8,q.right-p.offsetWidth))+'px';
     p.onclick=e=>e.stopPropagation();p.querySelector('button').onclick=()=>p.remove()};
-  root.onclick=e=>{const tr=e.target.closest('[data-scmore]');if(tr)go(tr);const tt=e.target.closest('[data-tmpmore]');if(tt)goT(tt);const wm=e.target.closest('[data-wmore]');if(wm)goW(wm);const ib=e.target.closest('.idmore');if(ib){e.stopPropagation();idPop(ib)}};
+  root.onclick=e=>{const tr=e.target.closest('[data-scmore]');if(tr)go(tr);const tt=e.target.closest('[data-tmpmore]');if(tt)goT(tt);const wm=e.target.closest('[data-wmore]');if(wm)goW(wm);const tm=e.target.closest('[data-ttmore]');if(tm)goTT(tm);const ib=e.target.closest('.idmore');if(ib){e.stopPropagation();idPop(ib)}};
   root.onkeydown=e=>{const tr=e.target.closest&&e.target.closest('[data-scmore]');if(tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go(tr)}const tt=e.target.closest&&e.target.closest('[data-tmpmore]');if(tt&&(e.key==='Enter'||e.key===' ')){e.preventDefault();goT(tt)}};
   root.querySelectorAll('[data-scv]').forEach(cb=>cb.onchange=()=>{const side=cb.dataset.scv;SC.view[side]=cb.checked?'val':'vol';scSwap(side)});
   bindW(root);
   root.querySelectorAll('[data-sctab]').forEach(b=>b.onclick=()=>{SC.tab=b.dataset.sctab;try{localStorage.setItem('scTab',SC.tab)}catch(e){}renderScore()});
   root.querySelectorAll('[data-seg="tmps"]').forEach(b=>b.onclick=()=>{SC.tmpSide=b.dataset.v;SC.tmpPiv='all';renderScore()});
   root.querySelectorAll('[data-seg="tmpp"]').forEach(b=>b.onclick=()=>{SC.tmpPiv=b.dataset.v;renderScore()});
+  root.querySelectorAll('[data-seg="ttm"]').forEach(b=>b.onclick=()=>{TTS.metric=b.dataset.v;renderScore()});
+  root.querySelectorAll('[data-seg="ttd"]').forEach(b=>b.onclick=()=>{TTS.days=+b.dataset.v;renderScore()});
+  root.querySelector('[data-ttcsv]')?.addEventListener('click',()=>X.tableCsv(document.getElementById('ttTbl'),`Temp ID daily trend ${SC.tmpSide==='rev'?'reverse':'forward'}`));
   root.querySelector('[data-tmpcsv]')?.addEventListener('click',()=>X.tableCsv(document.getElementById('tmpTbl'),`Temp ID usage ${SC.tmpSide==='rev'?'reverse':'forward'}`));
   root.querySelectorAll('[data-sccsv]').forEach(b=>b.onclick=()=>{const side=b.dataset.sccsv;X.tableCsv(document.querySelector(`table[data-sct="${side}"]`),`Site scorecard ${side==='rev'?'reverse':'forward'} ${SC.view[side]==='val'?'value and debit':'volume'}`)});
 }
