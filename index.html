@@ -3802,7 +3802,7 @@ X.momAdd=pre=>{if(!ST.canEdit)return false;quick(pre);return true};
 X.momCanEdit=()=>ST.canEdit;
 document.addEventListener('keydown',e=>{if((e.key==='m'||e.key==='M')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&ST.canEdit){const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;if(document.getElementById('momPop')||document.querySelector('.fs-ov'))return;e.preventDefault();if(X.view()==='mom'){document.querySelector('#momAdd .mpt')?.focus()}else quick()}});
 const prev=X.onView;X.onView=v=>{prev&&prev(v);fab();if(v==='forward'||v==='reverse'){try{sidePanels()}catch(e){}if(!window.__VIEWER)load(true)}if(v==='mom'){document.getElementById('momPop')?.remove();render();load(true).then(()=>{if(X.view()==='mom')render(true)})}};
-load().then(()=>{if(X.view()==='mom')render()});
+if(!window.__VIEWER)load().then(()=>{if(X.view()==='mom')render()}); // view-only logins never fetch MoMs
 if(X.view()==='mom')render();
 };
 </script>
